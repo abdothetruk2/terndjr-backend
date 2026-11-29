@@ -37,6 +37,8 @@ const ADMIN_SORTS = {
 
 const round2 = (n) => Math.round(n * 100) / 100;
 const IMAGE_PATTERN = /^(https?:\/\/\S+|\/?(media|uploads)\/[\w\-./]+)$/i;
+// Videos may only go in a product's gallery (`images`), never in a main `image`
+const VIDEO_PATTERN = /(\.(mp4|webm|mov|m4v)([?#]|$)|\/video\/upload\/)/i;
 const isCategoryTag = (tag) => typeof tag === "string" && tag.startsWith(CATEGORY_TAG);
 
 function parseId(value) {
@@ -123,7 +125,7 @@ function cleanTags(value) {
 
 const MAX_IMAGES = 12;
 
-// Gallery photos: a list of image paths/URLs (empty strings and repeats dropped)
+// Gallery: a list of image or video paths/URLs (empty strings and repeats dropped)
 function cleanImages(value) {
   if (value === null) return [];
   if (!Array.isArray(value)) throw httpError(400, "images must be a list of image paths");
@@ -137,7 +139,7 @@ function cleanImages(value) {
     }
     if (!list.includes(image)) list.push(image);
   }
-  if (list.length > MAX_IMAGES) throw httpError(400, `images can hold at most ${MAX_IMAGES} photos`);
+  if (list.length > MAX_IMAGES) throw httpError(400, `images can hold at most ${MAX_IMAGES} photos or videos`);
   return list;
 }
 
@@ -192,6 +194,9 @@ async function cleanProductInput(body, { partial }) {
     const image = v.text(body.image, "image", { max: 1000, allowEmpty: true }) ?? "";
     if (image && !IMAGE_PATTERN.test(image)) {
       throw httpError(400, "image must be an http(s) URL or a media/ or uploads/ path");
+    }
+    if (image && VIDEO_PATTERN.test(image)) {
+      throw httpError(400, "The main image cannot be a video (add videos to the gallery)");
     }
     out.image = image;
   }

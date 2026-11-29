@@ -5,7 +5,7 @@ const { getAdminProducts, getAdminProduct } = require("../controllers/productCon
 const { getAdminCategories } = require("../controllers/categoryController");
 const { listCustomers, getCustomer, updateCustomer } = require("../controllers/customerController");
 const { listSubscribers, deleteSubscriber } = require("../controllers/newsletterController");
-const { uploadImage, IMAGE_TYPES, MAX_BYTES } = require("../controllers/uploadController");
+const { uploadMedia, uploadStatus, MEDIA_TYPES, MAX_BYTES } = require("../controllers/uploadController");
 const { translate, translationStatus } = require("../controllers/translateController");
 const { refreshRates } = require("../controllers/currencyController");
 
@@ -27,7 +27,8 @@ router.get("/customers", listCustomers);
 router.get("/customers/:id", getCustomer);
 router.patch("/customers/:id", updateCustomer);
 
-// Optional AI translation of product/category texts (suggestions only, nothing is saved)
+// Translation of product/category texts (suggestions only, nothing is saved):
+// Claude when ANTHROPIC_API_KEY is set, otherwise a free service (MyMemory)
 router.get("/translate/status", translationStatus);
 router.post("/translate", translate);
 
@@ -37,11 +38,14 @@ router.post("/currency/refresh", refreshRates);
 router.get("/subscribers", listSubscribers);
 router.delete("/subscribers/:id", deleteSubscriber);
 
-// Raw image body (no multipart), parsed only after the admin check above
+// Where uploads go (Cloudinary or the local uploads/ folder) and the size limits
+router.get("/uploads/status", uploadStatus);
+
+// Raw image/video body (no multipart), parsed only after the admin check above
 router.post(
   "/uploads",
-  express.raw({ type: Object.keys(IMAGE_TYPES), limit: MAX_BYTES }),
-  uploadImage
+  express.raw({ type: Object.keys(MEDIA_TYPES), limit: MAX_BYTES }),
+  uploadMedia
 );
 
 module.exports = router;

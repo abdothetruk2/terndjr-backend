@@ -6,6 +6,8 @@ const v = require("../utils/validate");
 
 const CATEGORY_TAG = "category-request:";
 const IMAGE_PATTERN = /^(https?:\/\/\S+|\/?(media|uploads)\/[\w\-./]+)$/i;
+// Videos may only go in a product's gallery (`images`), never in a main `image`
+const VIDEO_PATTERN = /(\.(mp4|webm|mov|m4v)([?#]|$)|\/video\/upload\/)/i;
 
 function checkId(id) {
   if (!mongoose.isValidObjectId(id)) throw httpError(400, "Invalid category id");
@@ -53,6 +55,9 @@ async function cleanCategoryInput(body, { partial, current = null }) {
     const image = v.text(body.image, "image", { max: 1000, allowEmpty: true }) ?? "";
     if (image && !IMAGE_PATTERN.test(image)) {
       throw httpError(400, "image must be an http(s) URL or a media/ or uploads/ path");
+    }
+    if (image && VIDEO_PATTERN.test(image)) {
+      throw httpError(400, "The main image cannot be a video (add videos to the gallery)");
     }
     out.image = image;
   }
