@@ -250,8 +250,8 @@ Body: fields from the product object above. Validation:
 | `rating` | number 0 – 5 |
 | `slug` | lowercase letters, numbers and single hyphens; generated from the English name when omitted |
 | `sku` | optional, unique, max 64 characters |
-| `image` | an `http(s)://` URL, or a `media/…` or `uploads/…` path |
-| `images` | list of up to 12 extra photos, each like `image` (empty entries and repeats are dropped); `[]` or `null` removes them |
+| `image` | an `http(s)://` URL, or a `media/…` or `uploads/…` path (a photo: videos are refused with **400**) |
+| `images` | list of up to 12 extra photos **or videos** (`.mp4`, `.webm`, `.mov`, Cloudinary video URLs), each an `http(s)://` URL or `media/…` / `uploads/…` path (empty entries and repeats are dropped); `[]` or `null` removes them |
 | `category` | slug of an existing category, or `null` |
 | `featured`, `flash_sale`, `is_active` | `true` / `false` |
 
@@ -535,7 +535,8 @@ Every route here needs an admin token (**401** without a valid token, **403** fo
 | GET    | `/admin/customers`       | Accounts with order totals (paginated)                   |
 | GET    | `/admin/customers/:id`   | One account with its 10 latest orders                    |
 | PATCH  | `/admin/customers/:id`   | Change `role` and/or `isBlocked`                         |
-| POST   | `/admin/uploads`         | Upload an image                                          |
+| POST   | `/admin/uploads`         | Upload an image or a video                               |
+| GET    | `/admin/uploads/status`  | Where uploads are stored, and the size limits            |
 
 ### GET `/admin/stats?days=30&tz=Europe/Berlin`
 
@@ -592,30 +593,51 @@ login and on every request (**403**) until it is unblocked.
 
 ### POST `/admin/uploads`
 
-Send the image itself as the request body with its type, e.g. `Content-Type: image/jpeg` (no multipart form).
-Only JPEG, PNG, WebP and GIF are accepted, checked against the file's actual content; max 5 MB.
+Send the file itself as the request body with its type, e.g. `Content-Type: image/jpeg` (no multipart form).
+Accepted, checked against the file's actual content: JPEG, PNG, WebP and GIF images (max 10 MB) and
+MP4, WebM and MOV videos (`video/mp4`, `video/webm`, `video/quicktime`, max 50 MB).
 
-**201** — `{ "path": "uploads/3f9c…e1.jpg", "url": "http://localhost:3000/uploads/3f9c…e1.jpg", "size": 48213, "type": "image/jpeg" }`
+**201** — `{ "path": "uploads/3f9c…e1.jpg", "url": "http://localhost:3000/uploads/3f9c…e1.jpg", "size": 48213, "type": "image/jpeg", "kind": "image", "storage": "local" }`
 
-Store `path` in a product's or category's `image`. Files are served at `/uploads/<file>` from the
-backend's `uploads/` folder (back that folder up with the database).
+Store `path` in a product's `image` / `images` (videos: `images` only) or a category's `image`.
+
+Storage (`utils/mediaStorage.js`):
+- **Cloudinary** (free plan, CDN, images and videos) when `CLOUDINARY_URL=cloudinary://<key>:<secret>@<cloud_name>`
+  (or `CLOUDINARY_CLOUD_NAME` + `CLOUDINARY_API_KEY` + `CLOUDINARY_API_SECRET`) is in the backend `.env`;
+  optional `CLOUDINARY_FOLDER` (default `trendjr`). `path` is then a `https://res.cloudinary.com/…` URL
+  (`storage: "cloudinary"`); the frontend adds `f_auto,q_auto` when showing it.
+- Otherwise the backend's `uploads/` folder, served at `/uploads/<file>` (back that folder up with the database;
+  hosts with a temporary disk, such as Render, lose it on redeploy).
+
+### GET `/admin/uploads/status`
+
+**200** — `{ "storage": "cloudinary" | "local", "maxImageBytes": 10485760, "maxVideoBytes": 52428800 }`
 
 ### GET `/admin/translate/status`
 
-**200** — `{ "enabled": true, "model": "claude-opus-5-5" }`. `enabled` is `false` when `ANTHROPIC_API_KEY` is not set.
+**200** — `{ "enabled": true, "provider": "claude" | "deepl" | "libretranslate" | "mymemory", "model": "claude-opus-5-5" | null }`.
+`enabled` is `false` only when `TRANSLATION_PROVIDER=off`.
 
-### POST `/admin/translate`  (optional AI translation)
+### POST `/admin/translate`  (machine translation)
 
 ```json
 { "from": "en", "to": ["de", "ar"], "fields": { "name": "Wireless Headphones", "description": "..." } }
 ```
 
-**200** — `{ "from": "en", "translations": { "de": { "name": "...", "description": "..." }, "ar": { ... } }, "model": "..." }`
+**200** — `{ "from": "en", "translations": { "de": { "name": "...", "description": "..." }, "ar": { ... } }, "provider": "mymemory", "model": null }`
 
 Suggestions only: nothing is saved. The dashboard fills them into **empty** fields (existing translations are
 never overwritten) and marks them as drafts to review before saving. Up to 10 fields, 5000 characters each.
-Needs `ANTHROPIC_API_KEY` in the backend `.env` (optional `TRANSLATION_MODEL`, default `claude-opus-5-5`);
-without it the answer is **503**. **502** / **503** when the translation service fails or is busy, **422** when it declines.
+The dashboard calls it by itself ("Auto-translate", on by default) shortly after the English text changes.
+
+Providers, set in the backend `.env` (`TRANSLATION_PROVIDER`: `auto` (default), `claude`, `free` or `off`):
+- **Claude** when `ANTHROPIC_API_KEY` is set (optional `TRANSLATION_MODEL`, default `claude-opus-5-5`).
+- **Free** otherwise, and as the fallback when Claude fails (`utils/freeTranslate.js`):
+  **DeepL API Free** when `DEEPL_API_KEY` is set (free account, 500,000 characters a month),
+  **LibreTranslate** when `LIBRETRANSLATE_URL` is set (+ `LIBRETRANSLATE_API_KEY` if needed),
+  else **MyMemory** with no setup (5,000 characters a day per server IP; 50,000 with `MYMEMORY_EMAIL`).
+
+**503** when translation is off or the free daily limit is used up, **502** when the service fails, **422** when it declines.
 
 ## Currency — `/api/currency`
 

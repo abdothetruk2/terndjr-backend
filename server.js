@@ -57,7 +57,8 @@ app.use("/api/admin", adminRoutes);
 app.use("/api/newsletter", newsletterRoutes);
 app.use("/api/currency", currencyRoutes);
 
-// Images uploaded from the admin dashboard (POST /api/admin/uploads)
+// Images and videos uploaded from the admin dashboard (POST /api/admin/uploads)
+// when Cloudinary is not set up (see utils/mediaStorage.js)
 app.use("/uploads", express.static(UPLOAD_DIR, {
   index: false,
   maxAge: "30d",
@@ -85,7 +86,7 @@ app.use((err, req, res, next) => {
     status = 409;
     message = `Duplicate value for: ${Object.keys(err.keyValue || {}).join(", ")}`;
   }
-  if (err.type === "entity.too.large") message = "The upload is too large (max 5 MB)";
+  if (err.type === "entity.too.large") message = "The upload is too large (images max 10 MB, videos max 50 MB)";
   if (err.type === "entity.parse.failed") message = "The request body is not valid JSON";
 
   if (status >= 500 && !err.expose) {
