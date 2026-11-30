@@ -81,4 +81,4 @@ async function saveMedia(buffer, { ext, kind, type }) {
   return config ? saveCloudinary(config, buffer, { kind, type }) : saveLocal(buffer, ext);
 }
 
-module.exports = { saveMedia, storageName, UPLOAD_DIR };
+module.exports = { saveMedia, storageName, cloudinaryConfig, UPLOAD_DIR };

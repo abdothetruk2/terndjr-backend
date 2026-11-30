@@ -4,6 +4,7 @@ const Category = require("../modules/category");
 const httpError = require("../utils/httpError");
 const v = require("../utils/validate");
 const { STOCK_FILTERS } = require("../utils/inventory");
+const events = require("../utils/events");
 
 const DEFAULT_LIMIT = 20;
 const MAX_LIMIT = 100;
@@ -292,16 +293,16 @@ async function getOneProduct(req, res) {
 
 // GET /api/admin/products?search=&category=&status=&stock=&flag=&sort=&page=&limit=   (admin)
 // Includes hidden products. Always paginated; the total is in X-Total-Count.
-async function getAdminProducts(req, res) {
-  const { search, category } = req.query;
-  const status = v.oneOf(req.query.status, "status", ["active", "inactive"]);
+// MongoDB filter for the admin product list (also used by bulk actions and export):
+// ?search=&category=&status=&stock=&flag=&translation=
+async function adminFilter(query = {}) {
+  const { search, category } = query;
+  const status = v.oneOf(query.status, "status", ["active", "inactive"]);
   // "none" is the old name of "out"
-  const stockParam = req.query.stock === "none" ? "out" : req.query.stock;
+  const stockParam = query.stock === "none" ? "out" : query.stock;
   const stock = v.oneOf(stockParam, "stock", Object.keys(STOCK_FILTERS));
-  const flag = v.oneOf(req.query.flag, "flag", ["featured", "flash", "discounted"]);
-  const translation = v.oneOf(req.query.translation, "translation", Object.keys(TRANSLATION_FILTERS));
-  const sort = v.oneOf(req.query.sort, "sort", Object.keys(ADMIN_SORTS));
-  const { limit, skip } = v.pagination(req.query, { defaultLimit: DEFAULT_LIMIT, maxLimit: MAX_LIMIT });
+  const flag = v.oneOf(query.flag, "flag", ["featured", "flash", "discounted"]);
+  const translation = v.oneOf(query.translation, "translation", Object.keys(TRANSLATION_FILTERS));
 
   const and = [];
   const term = typeof search === "string" ? search.trim() : "";
@@ -320,8 +321,14 @@ async function getAdminProducts(req, res) {
   if (flag === "flash") and.push({ flash_sale: true });
   if (flag === "discounted") and.push({ discount: { $gt: 0 } });
   if (translation) and.push(TRANSLATION_FILTERS[translation]);
+  return and.length ? { $and: and } : {};
+}
 
-  const filter = and.length ? { $and: and } : {};
+async function getAdminProducts(req, res) {
+  const sort = v.oneOf(req.query.sort, "sort", Object.keys(ADMIN_SORTS));
+  const { limit, skip } = v.pagination(req.query, { defaultLimit: DEFAULT_LIMIT, maxLimit: MAX_LIMIT });
+  const filter = await adminFilter(req.query);
+
   // "Name A–Z" in the admin's language (English for products without that translation)
   const sortSpec = sort === "name-asc" ? { [`name.${req.lang || "en"}`]: 1, "name.en": 1, id: 1 } : null;
   const [[count], docs] = await Promise.all([
@@ -350,6 +357,7 @@ async function getAdminProduct(req, res) {
 // POST /api/products   (admin)
 async function createProduct(req, res) {
   const data = await cleanProductInput(req.body, { partial: false });
+  await events.runHooks("product:beforeSave", { data, existing: null, source: "admin" });
 
   // Use the given numeric id, or the next free one
   if (req.body?.id !== undefined) {
@@ -367,6 +375,7 @@ async function createProduct(req, res) {
   }
 
   const product = await Product.create(data);
+  events.emit("product:created", { product: product.toJSON(), source: "admin" });
   res.status(201).json(product);
 }
 
@@ -375,6 +384,11 @@ async function updateProduct(req, res) {
   const id = parseId(req.params.id);
   const data = await cleanProductInput(req.body, { partial: true });
   if (Object.keys(data).length === 0) throw httpError(400, "No valid fields to update");
+  if (events.HOOKS.length) {
+    const existing = await Product.findOne({ id }).lean();
+    if (!existing) throw httpError(404, "Product not found");
+    await events.runHooks("product:beforeSave", { data, existing, source: "admin" });
+  }
 
   const $set = {};
   const $unset = {};
@@ -409,6 +423,7 @@ async function updateProduct(req, res) {
 
   const product = await Product.findOneAndUpdate({ id }, update, { returnDocument: "after", runValidators: true });
   if (!product) throw httpError(404, "Product not found");
+  events.emit("product:updated", { product: product.toJSON(), source: "admin" });
   res.json(product);
 }
 
@@ -417,10 +432,18 @@ async function updateProduct(req, res) {
 async function deleteProduct(req, res) {
   const product = await Product.findOneAndDelete({ id: parseId(req.params.id) });
   if (!product) throw httpError(404, "Product not found");
+  events.emit("product:deleted", { product: product.toJSON() });
   res.json({ message: "Product deleted", id: product.id });
 }
 
 module.exports = {
+  adminFilter,
+  toAdminJSON,
+  cleanProductInput,
+  uniqueSlug,
+  isCategoryTag,
+  IMAGE_PATTERN,
+  VIDEO_PATTERN,
   getAllProducts,
   getFlashProducts,
   getOneProduct,

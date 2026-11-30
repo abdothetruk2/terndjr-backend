@@ -8,6 +8,12 @@ const { listSubscribers, deleteSubscriber } = require("../controllers/newsletter
 const { uploadMedia, uploadStatus, MEDIA_TYPES, MAX_BYTES } = require("../controllers/uploadController");
 const { translate, translationStatus } = require("../controllers/translateController");
 const { refreshRates } = require("../controllers/currencyController");
+const settings = require("../controllers/settingsController");
+const media = require("../controllers/mediaController");
+const importer = require("../controllers/importController");
+const bulk = require("../controllers/bulkController");
+const cache = require("../utils/cache");
+const plugins = require("../utils/plugins");
 
 const router = express.Router();
 
@@ -18,6 +24,8 @@ router.use(protect, admin);
 router.get("/stats", getStats);
 router.get("/inventory/summary", getInventorySummary);
 
+router.get("/products/export", bulk.exportProducts); // before "/products/:id"
+router.post("/products/bulk", express.json({ limit: "1mb" }), bulk.bulkProducts);
 router.get("/products", getAdminProducts);
 router.get("/products/:id", getAdminProduct);
 
@@ -34,6 +42,35 @@ router.post("/translate", translate);
 
 // Fetch fresh exchange rates now (they also refresh by themselves)
 router.post("/currency/refresh", refreshRates);
+
+// Appearance: colors, fonts, logo, banner, custom code
+router.get("/settings", settings.getAdminSettings);
+router.put("/settings", express.json({ limit: "1mb" }), settings.updateSettings);
+
+// Plugins: list, turn on/off, configure; admin routes of a plugin at /plugins/<name>/api/...
+router.get("/plugins", settings.listPlugins);
+router.put("/plugins/:name", settings.updatePlugin);
+router.use("/plugins/:plugin/api", plugins.adminHandler);
+
+// Media manager: files, where each image is used, replace a path everywhere
+router.get("/media", media.listMedia);
+router.get("/media/references", media.getReferences);
+router.post("/media/replace", media.replaceMedia);
+router.delete("/media", media.deleteMedia);
+router.post("/media/delete", media.deleteMany);
+router.post("/media/attach", bulk.attachMedia);
+
+// Bulk product import from Excel / CSV / Word / PDF
+router.get("/import/template.xlsx", importer.template);
+router.post("/import/parse", express.raw({ type: () => true, limit: "25mb" }), importer.parse);
+router.post("/import/commit", express.json({ limit: "10mb" }), importer.commit);
+
+// Response cache (Redis or memory)
+router.get("/cache", async (req, res) => res.json(await cache.info()));
+router.post("/cache/clear", async (req, res) => {
+  await cache.clear();
+  res.json(await cache.info());
+});
 
 router.get("/subscribers", listSubscribers);
 router.delete("/subscribers/:id", deleteSubscriber);

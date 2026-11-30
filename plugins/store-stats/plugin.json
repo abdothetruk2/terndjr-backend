@@ -1,0 +1,11 @@
+{
+  "name": "store-stats",
+  "title": "Store stats (developer example)",
+  "version": "1.0.0",
+  "description": "Example plugin for developers: a public API route with caching, an admin route, settings and an event listener. Read plugins/store-stats/index.js.",
+  "author": "Trend Jr",
+  "enabledByDefault": true,
+  "settings": [
+    { "key": "lowStock", "label": "Low stock warning at", "type": "number", "default": 3, "help": "Logs a warning when an order leaves a product with this many or fewer" }
+  ]
+}

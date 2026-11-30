@@ -1,0 +1,322 @@
+// Store appearance and plugin settings (Admin > Appearance, Admin > Plugins).
+//
+// GET  /api/settings                 public: theme, branding, banner, customCode, plugins (no secrets)
+// GET  /api/admin/settings           admin: the same + defaults
+// PUT  /api/admin/settings           admin: { theme?, branding?, banner?, customCode? } (each section replaced)
+// GET  /api/admin/plugins            admin: backend plugins with their state
+// PUT  /api/admin/plugins/:name      admin: { enabled?, config? } (frontend-only plugins too)
+const Setting = require("../modules/setting");
+const baseHttpError = require("../utils/httpError");
+const v = require("../utils/validate");
+const plugins = require("../utils/plugins");
+const events = require("../utils/events");
+
+const httpError = (status, message) => Object.assign(baseHttpError(status, message), { expose: true });
+const KEY = "site";
+const LANGS = v.STORE_LANGUAGES || ["en", "de", "ar", "fr", "es"];
+
+const { SCHEMA, DEFAULTS: SCHEMA_DEFAULTS } = require("../config/settingsSchema");
+
+const DEFAULTS = Object.freeze({
+  ...SCHEMA_DEFAULTS,
+  banner: {
+    mode: "default", // default | custom | hidden
+    heightDesktop: 520,
+    heightMobile: 420,
+    autoplay: true,
+    interval: 6,
+    slides: [],
+  },
+  customCode: {
+    enabled: true,
+    css: "",
+    head: "",
+    body: "",
+  },
+});
+
+const COLOR = /^#[0-9a-f]{6}$/i;
+const FONT = /^[A-Za-z0-9 ]{2,40}$/;
+const IMAGE = /^(https?:\/\/\S+|\/?(media|uploads)\/[\w\-./]+)?$/i;
+const LINK = /^(\/(?!\/)\S*|https?:\/\/\S+|mailto:\S+|tel:[+\d\s-]+)$/i;
+
+function color(value, field, fallback) {
+  if (value === undefined || value === null || value === "") return fallback;
+  if (typeof value !== "string" || !COLOR.test(value.trim())) throw httpError(400, `${field} must be a color like #4e0d6c`);
+  return value.trim().toLowerCase();
+}
+function int(value, field, min, max, fallback) {
+  if (value === undefined || value === null || value === "") return fallback;
+  return v.number(value, field, { min, max, integer: true });
+}
+function image(value, field) {
+  const text = v.text(value ?? "", field, { max: 1000, allowEmpty: true }) ?? "";
+  if (!IMAGE.test(text)) throw httpError(400, `${field} must be an http(s) URL or a media/ or uploads/ path`);
+  return text;
+}
+function localizedShort(value, field, max) {
+  if (value === undefined || value === null || value === "") return {};
+  if (typeof value === "string") value = { en: value };
+  if (!v.isPlainObject(value)) throw httpError(400, `${field} must be text per language`);
+  const out = {};
+  for (const lang of LANGS) {
+    const text = v.text(value[lang] ?? "", `${field}.${lang}`, { max, allowEmpty: true });
+    if (text) out[lang] = text;
+  }
+  return out;
+}
+
+// One value checked against its schema entry (config/settingsSchema.js)
+function cleanValue(spec, value, field) {
+  if (value === undefined) return structuredClone(spec.default);
+  switch (spec.type) {
+    case "color": return color(value, field, spec.default);
+    case "colorOpt": return value === "" || value === null ? "" : color(value, field, "");
+    case "text": return v.text(value ?? "", field, { max: spec.max, allowEmpty: true }) ?? "";
+    case "localized": return localizedShort(value, field, spec.max);
+    case "int": return int(value, field, spec.min, spec.max, spec.default);
+    case "bool": return value === null ? spec.default : v.boolean(value, field);
+    case "oneOf": return v.oneOf(value === null || value === "" ? spec.default : String(value), field, spec.options);
+    case "image": return image(value, field);
+    case "url": {
+      const text = v.text(value ?? "", field, { max: 500, allowEmpty: true }) ?? "";
+      if (text && !/^https?:\/\/\S+$/i.test(text)) throw httpError(400, `${field} must start with http:// or https://`);
+      return text;
+    }
+    case "email": {
+      const text = v.text(value ?? "", field, { max: 200, allowEmpty: true }) ?? "";
+      if (text && !/^\S+@\S+\.\S+$/.test(text)) throw httpError(400, `${field} must be an email address`);
+      return text;
+    }
+    case "font": {
+      const text = v.text(value ?? "", field, { max: 40, allowEmpty: true }) ?? "";
+      if (text && !FONT.test(text)) throw httpError(400, "Font names may only use letters, digits and spaces");
+      return text || spec.default;
+    }
+    case "links": {
+      if (value === null) return [];
+      if (!Array.isArray(value)) throw httpError(400, `${field} must be a list`);
+      if (value.length > spec.max) throw httpError(400, `${field}: at most ${spec.max} links`);
+      return value.map((item, i) => {
+        if (!v.isPlainObject(item)) throw httpError(400, `${field}[${i}] must be an object`);
+        const url = v.text(item.url ?? "", `${field}[${i}].url`, { max: 500, allowEmpty: true }) ?? "";
+        if (!url || !LINK.test(url)) throw httpError(400, `${field}[${i}]: a link must start with /, https://, mailto: or tel:`);
+        const label = localizedShort(item.label, `${field}[${i}].label`, 60);
+        if (!Object.keys(label).length) throw httpError(400, `${field}[${i}]: the link needs a label`);
+        return { label, url, newTab: item.newTab === true };
+      });
+    }
+    case "sections": {
+      if (!Array.isArray(value)) throw httpError(400, `${field} must be a list`);
+      const seen = new Set();
+      const out = [];
+      for (const item of value) {
+        const id = v.isPlainObject(item) ? item.id : null;
+        if (!spec.ids.includes(id) || seen.has(id)) continue;
+        seen.add(id);
+        out.push({ id, enabled: item.enabled !== false });
+      }
+      for (const id of spec.ids) if (!seen.has(id)) out.push({ id, enabled: true }); // sections added later
+      return out;
+    }
+    case "multi": {
+      if (!Array.isArray(value)) throw httpError(400, `${field} must be a list`);
+      const out = spec.options.filter((o) => value.includes(o));
+      if (!out.length) throw httpError(400, `${field}: choose at least one`);
+      return out;
+    }
+    default: throw new Error(`Unknown setting type ${spec.type}`);
+  }
+}
+
+function cleanSection(section, body) {
+  if (!v.isPlainObject(body)) throw httpError(400, `${section} must be an object`);
+  const out = {};
+  for (const [key, spec] of Object.entries(SCHEMA[section])) out[key] = cleanValue(spec, body[key], `${section}.${key}`);
+  return out;
+}
+
+function cleanBanner(body) {
+  if (!v.isPlainObject(body)) throw httpError(400, "banner must be an object");
+  const d = DEFAULTS.banner;
+  const slides = body.slides ?? [];
+  if (!Array.isArray(slides)) throw httpError(400, "banner.slides must be a list");
+  if (slides.length > 8) throw httpError(400, "At most 8 banner slides");
+  return {
+    mode: v.oneOf(body.mode ?? d.mode, "banner.mode", ["default", "custom", "hidden"]),
+    heightDesktop: int(body.heightDesktop, "banner.heightDesktop", 160, 900, d.heightDesktop),
+    heightMobile: int(body.heightMobile, "banner.heightMobile", 120, 900, d.heightMobile),
+    autoplay: body.autoplay === undefined ? d.autoplay : v.boolean(body.autoplay, "banner.autoplay"),
+    interval: int(body.interval, "banner.interval", 2, 30, d.interval),
+    slides: slides.map((slide, i) => {
+      if (!v.isPlainObject(slide)) throw httpError(400, `banner.slides[${i}] must be an object`);
+      const link = v.text(slide.buttonLink ?? "", `slides[${i}].buttonLink`, { max: 500, allowEmpty: true }) ?? "";
+      if (link && !/^(\/(?!\/)|https?:\/\/)/i.test(link)) throw httpError(400, "A button link must start with / or http(s)://");
+      return {
+        image: image(slide.image, `slides[${i}].image`),
+        mobileImage: image(slide.mobileImage, `slides[${i}].mobileImage`),
+        title: localizedShort(slide.title, `slides[${i}].title`, 120),
+        subtitle: localizedShort(slide.subtitle, `slides[${i}].subtitle`, 240),
+        buttonText: localizedShort(slide.buttonText, `slides[${i}].buttonText`, 40),
+        buttonLink: link,
+        align: v.oneOf(slide.align ?? "start", `slides[${i}].align`, ["start", "center", "end"]),
+        textColor: v.oneOf(slide.textColor ?? "light", `slides[${i}].textColor`, ["light", "dark"]),
+        overlay: int(slide.overlay, `slides[${i}].overlay`, 0, 80, 35),
+      };
+    }),
+  };
+}
+
+function cleanCustomCode(body) {
+  if (!v.isPlainObject(body)) throw httpError(400, "customCode must be an object");
+  const code = (value, field, max) => {
+    if (value === undefined || value === null) return "";
+    if (typeof value !== "string") throw httpError(400, `${field} must be text`);
+    if (value.length > max) throw httpError(400, `${field} must be at most ${max} characters`);
+    return value;
+  };
+  return {
+    enabled: body.enabled === undefined ? true : v.boolean(body.enabled, "customCode.enabled"),
+    css: code(body.css, "customCode.css", 50000),
+    head: code(body.head, "customCode.head", 20000),
+    body: code(body.body, "customCode.body", 20000),
+  };
+}
+
+const CLEANERS = {
+  ...Object.fromEntries(Object.keys(SCHEMA).map((section) => [section, (body) => cleanSection(section, body)])),
+  banner: cleanBanner,
+  customCode: cleanCustomCode,
+};
+
+// Cross-field rules
+function checkTogether(update, current) {
+  const advanced = update.advanced;
+  if (advanced && !advanced.languages.includes(advanced.defaultLanguage)) {
+    throw httpError(400, "The default language must be one of the enabled languages");
+  }
+  const product = update.product;
+  if (product && product.deliveryMin > product.deliveryMax) {
+    throw httpError(400, "The earliest delivery day can't be after the latest one");
+  }
+  return current;
+}
+
+async function loadSettings() {
+  const doc = await Setting.findOne({ key: KEY }).lean();
+  return doc || { key: KEY };
+}
+
+// Saved values over the defaults
+function merged(doc) {
+  const out = {};
+  for (const section of Object.keys(DEFAULTS)) out[section] = { ...DEFAULTS[section], ...(doc[section] || {}) };
+  out.banner.slides = Array.isArray(doc.banner?.slides) ? doc.banner.slides : [];
+  return out;
+}
+
+// Plugin state for the storefront: secret settings removed
+function publicPlugins(state = {}) {
+  const out = {};
+  for (const [name, entry] of Object.entries(state)) {
+    const secrets = new Set((plugins.manifestOf(name)?.settings || []).filter((f) => f.secret).map((f) => f.key));
+    const config = {};
+    for (const [key, value] of Object.entries(entry?.config || {})) if (!secrets.has(key)) config[key] = value;
+    out[name] = { enabled: entry?.enabled === true, config };
+  }
+  // Backend plugins turned on by default but never saved
+  for (const plugin of plugins.list()) {
+    if (!out[plugin.name]) out[plugin.name] = { enabled: plugin.enabled, config: {} };
+  }
+  return out;
+}
+
+async function getPublicSettings(req, res) {
+  const doc = await loadSettings();
+  res.json({ ...merged(doc), plugins: publicPlugins(doc.plugins), updatedAt: doc.updatedAt || null });
+}
+
+async function getAdminSettings(req, res) {
+  const doc = await loadSettings();
+  res.json({ ...merged(doc), defaults: DEFAULTS, schema: SCHEMA, updatedAt: doc.updatedAt || null });
+}
+
+async function updateSettings(req, res) {
+  const body = req.body;
+  if (!v.isPlainObject(body)) throw httpError(400, "Request body must be a JSON object");
+  const update = {};
+  for (const [section, clean] of Object.entries(CLEANERS)) {
+    if (body[section] !== undefined) update[section] = clean(body[section]);
+  }
+  if (!Object.keys(update).length) throw httpError(400, "Nothing to save");
+  checkTogether(update);
+  const doc = await Setting.findOneAndUpdate({ key: KEY }, { $set: update }, { upsert: true, new: true, setDefaultsOnInsert: true }).lean();
+  events.emit("settings:updated", { settings: merged(doc) });
+  res.json({ ...merged(doc), defaults: DEFAULTS, updatedAt: doc.updatedAt });
+}
+
+// ----- plugins -----
+
+const MASK = "••••••";
+
+function maskedConfig(name, config = {}) {
+  const secrets = new Set((plugins.manifestOf(name)?.settings || []).filter((f) => f.secret).map((f) => f.key));
+  const out = {};
+  for (const [key, value] of Object.entries(config)) out[key] = secrets.has(key) && value ? MASK : value;
+  return out;
+}
+
+async function listPlugins(req, res) {
+  const doc = await loadSettings();
+  const state = doc.plugins || {};
+  const backend = plugins.list().map((p) => ({ ...p, config: maskedConfig(p.name, { ...plugins.getConfig(p.name) }) }));
+  // State saved for frontend-only plugins (the dashboard merges it with the frontend's own list)
+  const saved = Object.fromEntries(Object.entries(state).map(([name, entry]) => [name, {
+    enabled: entry?.enabled === true,
+    config: maskedConfig(name, entry?.config || {}),
+  }]));
+  res.json({ backend, saved, events: events.EVENTS, hooks: events.HOOKS });
+}
+
+async function updatePlugin(req, res) {
+  const name = String(req.params.name || "");
+  if (!plugins.NAME_PATTERN.test(name)) throw httpError(400, "Invalid plugin name");
+  const body = req.body;
+  if (!v.isPlainObject(body)) throw httpError(400, "Request body must be a JSON object");
+
+  const doc = await loadSettings();
+  const state = { ...(doc.plugins || {}) };
+  const current = state[name] || { enabled: plugins.isEnabled(name), config: {} };
+  const next = { enabled: current.enabled === true, config: { ...(current.config || {}) } };
+
+  if (body.enabled !== undefined) next.enabled = v.boolean(body.enabled, "enabled");
+  if (body.config !== undefined) {
+    if (!v.isPlainObject(body.config)) throw httpError(400, "config must be an object");
+    const entries = Object.entries(body.config);
+    if (entries.length > 40) throw httpError(400, "Too many settings");
+    for (const [key, value] of entries) {
+      if (!/^[a-zA-Z][\w]{0,39}$/.test(key)) throw httpError(400, `Invalid setting name: ${key}`);
+      if (value === MASK) continue; // secret left unchanged
+      if (value === null || value === "") { next.config[key] = ""; continue; }
+      if (typeof value === "string") {
+        if (value.length > 5000) throw httpError(400, `${key} is too long`);
+        next.config[key] = value;
+      } else if (typeof value === "number" && Number.isFinite(value)) next.config[key] = value;
+      else if (typeof value === "boolean") next.config[key] = value;
+      else throw httpError(400, `${key} must be text, a number or true/false`);
+    }
+  }
+  state[name] = next;
+  await Setting.updateOne({ key: KEY }, { $set: { plugins: state } }, { upsert: true });
+  plugins.setState(state);
+  events.emit("settings:updated", { plugin: name });
+  res.json({ name, enabled: next.enabled, config: maskedConfig(name, next.config) });
+}
+
+// Called at start-up so plugin on/off state is known before the first request
+async function initPluginState() {
+  const doc = await loadSettings();
+  plugins.setState(doc.plugins || {});
+}
+
+module.exports = { getPublicSettings, getAdminSettings, updateSettings, listPlugins, updatePlugin, initPluginState, DEFAULTS };
