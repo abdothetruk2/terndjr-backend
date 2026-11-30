@@ -3,6 +3,7 @@ const Order = require("../modules/order");
 const Product = require("../modules/product");
 const User = require("../modules/user");
 const Coupon = require("../modules/coupon");
+const events = require("../utils/events");
 const httpError = require("../utils/httpError");
 const v = require("../utils/validate");
 const { isTracked } = require("../utils/inventory");
@@ -359,6 +360,19 @@ async function createOrder(req, res) {
     throw httpError(first.code === "stock" ? 409 : 400, first.message);
   }
   if (quote.couponError) throw httpError(400, quote.couponError);
+
+  // Plugins may refuse the order (e.g. a minimum order value) before stock is reserved
+  await events.runHooks("order:beforeCreate", {
+    user: { id: String(req.user._id), email: req.user.email, username: req.user.username },
+    items: quote.lines.map((line) => ({ productId: line.product.id, name: line.product.name, sku: line.product.sku, price: line.price, quantity: line.quantity, subtotal: line.subtotal })),
+    subtotal: quote.subtotal,
+    shippingFee: quote.shippingFee,
+    discount: quote.discount,
+    total: quote.total,
+    shippingAddress: address,
+    couponCode: couponCode || "",
+    notes: cleanNotes,
+  });
   const display = await displayAmounts(quote, currency);
 
   await reserveStock(quote.lines);
@@ -399,6 +413,7 @@ async function createOrder(req, res) {
         }
         : undefined,
     });
+    events.emit("order:created", { order: order.toJSON ? order.toJSON() : order });
     res.status(201).json(order);
   } catch (err) {
     // The order wasn't saved: give the stock and the coupon use back

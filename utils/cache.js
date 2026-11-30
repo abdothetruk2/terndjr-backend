@@ -13,7 +13,7 @@
 const crypto = require("crypto");
 
 const TTL = Math.max(5, Number(process.env.CACHE_TTL) || 300);
-const PREFIX = "trendjr:cache:";
+const PREFIX = "trendjr:cache:e:"; // entries (kept apart from the generation counter)
 const GEN_KEY = "trendjr:cache:generation";
 const MEMORY_MAX = 500;
 
@@ -99,7 +99,7 @@ async function clear() {
   await bump();
   if (redisReady()) {
     try {
-      for await (const keys of redis.scanIterator({ MATCH: `${PREFIX}g*`, COUNT: 500 })) {
+      for await (const keys of redis.scanIterator({ MATCH: `${PREFIX}*`, COUNT: 500 })) {
         const list = Array.isArray(keys) ? keys : [keys];
         if (list.length) await redis.del(list);
       }
@@ -114,7 +114,7 @@ async function info() {
   if (redisReady()) {
     try {
       keys = 0;
-      for await (const batch of redis.scanIterator({ MATCH: `${PREFIX}g*`, COUNT: 500 })) {
+      for await (const batch of redis.scanIterator({ MATCH: `${PREFIX}*`, COUNT: 500 })) {
         keys += Array.isArray(batch) ? batch.length : 1;
       }
     } catch { /* keep memory count */ }
@@ -132,10 +132,12 @@ async function info() {
 }
 
 // Express middleware: caches the JSON answer of a public GET request.
-// Requests with a login token are never cached (they may see more).
-function cacheResponse({ ttl = TTL } = {}) {
+// publicRoute: the routes answer the same with or without a login token (products,
+// categories, settings); otherwise requests with a token are never cached.
+function cacheResponse({ ttl = TTL, publicRoute = false } = {}) {
   return async (req, res, next) => {
-    if (process.env.CACHE_DISABLED === "true" || req.method !== "GET" || req.get("authorization")) return next();
+    if (process.env.CACHE_DISABLED === "true" || req.method !== "GET") return next();
+    if (!publicRoute && req.get("authorization")) return next();
     const gen = await generation();
     const raw = `${req.lang || "en"}|${req.originalUrl}`;
     const key = `g${gen}:${crypto.createHash("sha1").update(raw).digest("hex")}`;
@@ -160,8 +162,10 @@ function cacheResponse({ ttl = TTL } = {}) {
 }
 
 // Express middleware: after any successful change under /api, outdated entries are dropped
+const READ_ONLY_POSTS = /^\/api\/admin\/(translate|import\/parse|uploads|cache)/;
 function invalidateOnWrite(req, res, next) {
   if (req.method === "GET" || req.method === "HEAD" || req.method === "OPTIONS") return next();
+  if (READ_ONLY_POSTS.test(req.originalUrl)) return next();
   res.on("finish", () => {
     if (res.statusCode < 400) bump().catch(() => {});
   });

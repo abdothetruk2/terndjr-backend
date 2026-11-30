@@ -13,6 +13,9 @@ const newsletterRoutes = require("./router/newsletter");
 const currencyRoutes = require("./router/currency");
 const { UPLOAD_DIR } = require("./controllers/uploadController");
 const { languageMiddleware } = require("./utils/lang");
+const cache = require("./utils/cache");
+const plugins = require("./utils/plugins");
+const { getPublicSettings, initPluginState } = require("./controllers/settingsController");
 const cors = require("cors");
 const PORT = process.env.PORT || 3000;
 const MONGO_URI = process.env.MONGO_URI || "mongodb://127.0.0.1:27017/trendjr";
@@ -42,20 +45,34 @@ app.use(cors({
   credentials: true,
   exposedHeaders: ["X-Total-Count"], // lets the frontend read the total of a paginated list
 }));
-app.use(express.json());
+// Large JSON bodies only where they are needed (bulk import, appearance settings);
+// those routes parse their own body after the admin check (router/admin.js).
+const LARGE_JSON_ROUTES = new Set(["/api/admin/import/commit", "/api/admin/settings"]);
+const jsonParser = express.json();
+app.use((req, res, next) => (LARGE_JSON_ROUTES.has(req.path) ? next() : jsonParser(req, res, next)));
 app.use(express.urlencoded({ extended: true }));
 app.use(languageMiddleware); // req.lang: en | de | ar (Accept-Language)
+
+// Any successful change drops the cached answers (utils/cache.js)
+app.use(["/api/products", "/api/categories", "/api/admin", "/api/orders", "/api/coupons", "/api/plugins"], cache.invalidateOnWrite);
 
 // Routes
 
 app.use("/api/auth", authRoutes);
-app.use("/api/products", productRoutes);
+app.use("/api/products", cache.cacheResponse({ publicRoute: true }), productRoutes);
 app.use("/api/orders", orderRoutes);
-app.use("/api/categories", categoryRoutes);
+app.use("/api/categories", cache.cacheResponse({ publicRoute: true }), categoryRoutes);
 app.use("/api/coupons", couponRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/newsletter", newsletterRoutes);
 app.use("/api/currency", currencyRoutes);
+
+// Store appearance (colors, fonts, logo, banner, custom code) and plugin switches
+app.get("/api/settings", cache.cacheResponse({ publicRoute: true }), getPublicSettings);
+
+// Backend plugins (plugins/<name>/): public routes at /api/plugins/<name>/...
+plugins.load(app);
+app.use("/api/plugins/:plugin", plugins.publicHandler);
 
 // Images and videos uploaded from the admin dashboard (POST /api/admin/uploads)
 // when Cloudinary is not set up (see utils/mediaStorage.js)
@@ -100,6 +117,11 @@ async function start() {
   try {
     await mongoose.connect(MONGO_URI);
     console.log("MongoDB connected");
+    await initPluginState();
+    // Plugin on/off state is also re-read every minute (edits made straight in the
+    // database, or by another server instance, are picked up)
+    setInterval(() => initPluginState().catch(() => {}), 60 * 1000).unref();
+    await cache.connect();
     app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
   } catch (err) {
     console.error("Failed to connect to MongoDB:", err.message);

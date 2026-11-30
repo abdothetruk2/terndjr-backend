@@ -1,0 +1,11 @@
+{
+  "name": "my-plugin",
+  "title": "My plugin",
+  "version": "1.0.0",
+  "description": "Copy this folder to plugins/my-plugin (no leading underscore) and restart the backend.",
+  "author": "",
+  "enabledByDefault": false,
+  "settings": [
+    { "key": "message", "label": "Message", "type": "text", "default": "Hello" }
+  ]
+}

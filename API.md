@@ -537,6 +537,23 @@ Every route here needs an admin token (**401** without a valid token, **403** fo
 | PATCH  | `/admin/customers/:id`   | Change `role` and/or `isBlocked`                         |
 | POST   | `/admin/uploads`         | Upload an image or a video                               |
 | GET    | `/admin/uploads/status`  | Where uploads are stored, and the size limits            |
+| GET/PUT | `/admin/settings`       | Every store option (Appearance page)                     |
+| POST   | `/admin/products/bulk`   | Bulk action on many products                             |
+| GET    | `/admin/products/export` | Products as Excel / CSV (re-importable)                  |
+| POST   | `/admin/media/attach`    | Put uploaded photos on products by file name             |
+| POST   | `/admin/media/delete`    | Delete many uploaded files                               |
+| GET    | `/admin/plugins`         | Backend plugins with their state                         |
+| PUT    | `/admin/plugins/:name`   | Turn a plugin on/off, save its settings                  |
+| *      | `/admin/plugins/:name/api/...` | A plugin's own admin routes                        |
+| GET    | `/admin/media`           | Uploaded files with how often each is used               |
+| GET    | `/admin/media/references`| Every image path used by products and categories         |
+| POST   | `/admin/media/replace`   | Replace / remove one image path everywhere               |
+| DELETE | `/admin/media?path=`     | Delete an uploaded file                                  |
+| POST   | `/admin/import/parse`    | Read an Excel / CSV / Word / PDF product list            |
+| POST   | `/admin/import/commit`   | Create / update products from mapped rows                |
+| GET    | `/admin/import/template.xlsx` | Example spreadsheet                                 |
+| GET    | `/admin/cache`           | Cache status (Redis or memory)                           |
+| POST   | `/admin/cache/clear`     | Empty the cache                                          |
 
 ### GET `/admin/stats?days=30&tz=Europe/Berlin`
 
@@ -638,6 +655,132 @@ Providers, set in the backend `.env` (`TRANSLATION_PROVIDER`: `auto` (default), 
   else **MyMemory** with no setup (5,000 characters a day per server IP; 50,000 with `MYMEMORY_EMAIL`).
 
 **503** when translation is off or the free daily limit is used up, **502** when the service fails, **422** when it declines.
+
+### GET `/settings`  (public) · GET / PUT `/admin/settings`
+
+Store appearance, edited in Admin > Appearance:
+
+```json
+{
+  "theme": { "primary": "#4e0d6c", "secondary": "#111a2e", "accent": "#8ac926", "background": "#f6f7fb",
+             "font": "Plus Jakarta Sans", "headingFont": "", "fontScale": 100, "roundness": "default" },
+  "branding": { "siteName": "", "logo": "", "logoHeight": 40, "showName": true, "favicon": "" },
+  "banner": { "mode": "default", "heightDesktop": 520, "heightMobile": 420, "autoplay": true, "interval": 6,
+              "slides": [{ "image": "uploads/x.jpg", "mobileImage": "", "title": { "en": "Sale" }, "subtitle": {},
+                           "buttonText": { "en": "Shop now" }, "buttonLink": "/shop", "align": "start",
+                           "textColor": "light", "overlay": 35 }] },
+  "customCode": { "enabled": true, "css": "", "head": "", "body": "" },
+  "plugins": { "announcement-bar": { "enabled": true, "config": { "text": "..." } } }
+}
+```
+
+`GET /settings` (cached) also holds `plugins` (secret plugin settings removed). `PUT /admin/settings` takes any
+of `theme`, `branding`, `banner`, `customCode` (each replaces that whole section; max 1 MB body):
+colors are `#rrggbb`, fonts letters/digits/spaces (any Google Fonts name), `fontScale` 80–130, `roundness`
+`sharp|default|round`, `logoHeight` 20–120, banner `mode` `default|custom|hidden`, heights 160–900 (desktop) and
+120–900 (phone), up to 8 slides, slide links start with `/` or `http(s)://`. `customCode.css` max 50 000
+characters, `head` / `body` max 20 000 (HTML; scripts run on the storefront for every visitor). The admin answer
+also has `defaults`.
+
+Since the store builder, `/settings` has more sections, all checked against
+`config/settingsSchema.js` (the admin GET also returns that `schema`): `store` (tagline, email, phone, whatsapp,
+address, mapUrl, promoCode), `header` (sticky, menu links, which buttons show), `home` (section order and visibility,
+titles), `product` (products per page, columns, card and product-page elements, delivery days), `footer` (texts,
+own links, which columns show), `social` (profile URLs), `seo` (default title/description, share image, noindex),
+`advanced` (maintenance mode + message, store languages, default language), and more `theme` options (text, sale,
+header and footer colors, button shape, page width, shadows, reduced motion). Links must start with `/`,
+`https://`, `mailto:` or `tel:`; the default language must be one of the enabled languages.
+
+### Bulk products — POST `/admin/products/bulk`
+
+```json
+{ "action": "saleStart", "value": 20, "ids": [18801, 18802] }
+{ "action": "delete", "query": { "search": "ring", "category": "accessories-rings", "status": "inactive" } }
+```
+
+`ids` (max 5000) or `query` (the same filters as `GET /admin/products`: every matching product).
+Actions: `activate`, `deactivate`, `feature`, `unfeature`, `flashOn`, `flashOff`, `delete`,
+`setStock` (value: whole number), `setCategory` (value: slug, or `""` for none; drops imported category tags),
+`priceChange` (value: percent, −90…500), `saleStart` (value: percent off 1…90; the regular price becomes
+`old_price`), `saleEnd` (price back to `old_price`). Discounts are recalculated. **200** — `{ action, matched, modified }`.
+
+### Export — GET `/admin/products/export?format=xlsx|csv&<list filters>`
+
+A spreadsheet (or UTF-8 CSV) with the import's column names (`ID`, `Name`, `Name DE`, …, `Price`, `Old price`,
+`SKU`, `Category`, `Image`, `Images`, `Active`, …): edit it and import it again with mode `update`.
+
+### Photos by file name — POST `/admin/media/attach`
+
+`{ "files": [{ "path": "uploads/x.jpg", "name": "NECK-001-2.jpg" }], "matchBy": "sku"|"slug"|"id", "replaceMain": false }`
+— the whole file name is tried first (`SET-12.jpg` → SKU `SET-12`), else a trailing `-2` / `_2` is the photo
+position (`NECK-001-2.jpg` → SKU `NECK-001`, photo 2). Position 1 becomes the main photo when the product has none
+(or always with `replaceMain`); the rest go to the gallery (max 12). **200** — `{ matched: [{ productId, name, sku, files }], unmatched: [names] }`.
+
+### Delete many files — POST `/admin/media/delete`
+
+`{ "paths": ["uploads/a.jpg"], "force": true }` → `{ deleted: [...], failed: [{ path, message }] }` (without
+`force`, files still in use are refused).
+
+### Import: delete mode
+
+`POST /admin/import/commit` also takes `options.mode: "delete"`: every row that matches a product (by `matchBy`)
+deletes it; other rows are skipped. The summary then has `deleted`.
+
+### Plugins — GET `/admin/plugins`, PUT `/admin/plugins/:name`
+
+**200** — `{ backend: [{ name, title, version, description, author, settings, enabled, error, config }], saved: { [name]: { enabled, config } }, events: [...], hooks: [...] }`.
+Secret settings come back as `"••••••"`; sending that value back leaves the secret unchanged.
+
+`PUT /admin/plugins/:name` with `{ "enabled": true }` and/or `{ "config": { "key": "value" } }` (text, numbers or
+true/false; frontend-only plugin names are accepted too). Plugin routes: public `/api/plugins/<name>/...`,
+admin `/api/admin/plugins/<name>/api/...` (404 while the plugin is off). How to write one: `PLUGINS.md`.
+
+### Media — `/admin/media`
+
+- `GET /admin/media` → `{ storage, files: [{ path, name, size, createdAt, kind, storage, usedBy }] }`
+  (local `uploads/` files, plus Cloudinary files when it is set up).
+- `GET /admin/media/references` → `[{ kind: "product"|"category", id, name, slug, active, field: "image"|"images", index, path }]`
+  (one entry per image; products without a main image have `path: ""`).
+- `POST /admin/media/replace` `{ "from": "media/a.jpg", "to": "uploads/b.jpg" }` → `{ from, to, products, categories }`.
+  `to: ""` removes the path: from galleries, and from main images (the first gallery photo then becomes the
+  main image). A video `to` only goes into galleries. Optional `only: [{ kind, id }]` limits it to some items.
+- `DELETE /admin/media?path=uploads/x.jpg` deletes an uploaded file (local or Cloudinary). **409** while it
+  is still used, unless `&force=1`.
+
+### Bulk import — `/admin/import`
+
+1. `POST /admin/import/parse?filename=products.xlsx[&sheet=Sheet1]` with the file as the raw body (max 25 MB):
+   Excel `.xlsx`, CSV, Word `.docx` or PDF (old `.xls` / `.doc`: **415**, save as .xlsx / .docx).
+   **200** — `{ format, sheets, sheet, columns, rows, mapping, fields, warnings }`. `mapping` suggests a product field
+   for each column (English, German, French, Spanish and Arabic header names are recognised). Pictures placed on
+   Excel rows or inside Word table rows are saved as uploads and returned in a `Pictures (in file)` column.
+   **422** when no product rows are found.
+2. `POST /admin/import/commit` (max 10 MB, 500 rows per call):
+
+```json
+{ "rows": [{ "name.en": "Gold ring", "name.de": "Goldring", "price": "12,99 €", "sku": "R-1", "stock": "5",
+             "category": "Accessories > Rings", "image": "ring.jpg", "images": "https://…/a.jpg\nhttps://…/b.jpg" }],
+  "options": { "mode": "upsert", "matchBy": "sku", "createCategories": false, "hidden": true,
+               "defaultCategory": "", "firstRow": 0 } }
+```
+
+   Field keys: `name.<lang>`, `description.<lang>`, `price`, `old_price`, `discount`, `sku`, `brand`, `slug`, `stock`,
+   `category` (slug or name in any language; "Parent > Child" uses the last part), `image`, `images` (several
+   separated by new lines, `;` or `|`), `featured`, `flash_sale`, `is_active` (yes/no, true/false, 1/0, ja/nein,
+   oui/non, sí/no, نعم/لا), `rating`, `reviews_count`, `reward_points`. Prices accept `12,99`, `1.299,90`, `€ 12.99`.
+   A bare file name like `ring.jpg` becomes `media/ring.jpg`. Empty cells never change existing data.
+   `mode`: `upsert` (add + update), `create` (skip existing), `update` (skip new); `matchBy`: `sku`, `slug` or `name`
+   (English, case-insensitive). `hidden` adds new products with `is_active: false`.
+   **200** — `{ created, updated, skipped, failed: [{ row, message }], results: [{ row, status, id, message }] }`.
+3. `GET /admin/import/template.xlsx` — an example spreadsheet with every column.
+
+### Cache — GET `/admin/cache`, POST `/admin/cache/clear`
+
+`GET /products…`, `GET /categories…` and `GET /settings` answers are cached (header `X-Cache: HIT|MISS`), in
+Redis when `REDIS_URL` is set (e.g. `redis://127.0.0.1:6379`), otherwise in memory. Any successful
+POST/PUT/PATCH/DELETE under `/api/products`, `/api/categories`, `/api/admin`, `/api/orders`, `/api/coupons` or
+`/api/plugins` makes every cached answer outdated at once. `.env`: `CACHE_TTL` (seconds, default 300),
+`CACHE_DISABLED=true`. **200** — `{ backend: "redis"|"memory", redisConfigured, redisError, enabled, ttl, generation, keys, hits, misses, sets, bumps }`.
 
 ## Currency — `/api/currency`
 
