@@ -3,6 +3,11 @@ const bcrypt = require("bcrypt");
 const User = require("../modules/user");
 const httpError = require("../utils/httpError");
 const loginLimiter = require("../utils/loginLimiter");
+const events = require("../utils/events");
+const Setting = require("../modules/setting");
+const { DEFAULTS } = require("../config/settingsSchema");
+const { verifyGoogleIdToken } = require("../utils/googleAuth");
+const { verifyFacebookToken } = require("../utils/facebookAuth");
 
 const SALT_ROUNDS = 12;
 const MIN_PASSWORD_LENGTH = 8;
@@ -27,6 +32,23 @@ function signToken(user) {
   );
 }
 
+// Sign-in options from Admin > Appearance > Advanced (settings.auth)
+async function authSettings() {
+  const doc = await Setting.findOne({ key: "site" }, { auth: 1 }).lean();
+  const auth = { ...DEFAULTS.auth, ...(doc?.auth || {}) };
+  const clientId = auth.googleClientId || process.env.GOOGLE_CLIENT_ID || "";
+  const fbId = auth.facebookAppId || process.env.FACEBOOK_APP_ID || "";
+  const fbSecret = auth.facebookAppSecret || process.env.FACEBOOK_APP_SECRET || "";
+  return {
+    ...auth,
+    googleClientId: clientId,
+    googleReady: Boolean(auth.googleLogin && clientId),
+    facebookAppId: fbId,
+    facebookAppSecret: fbSecret,
+    facebookReady: Boolean(auth.facebookLogin && fbId && fbSecret),
+  };
+}
+
 // Strip sensitive fields before sending a user to the client
 function publicUser(user) {
   return {
@@ -36,7 +58,22 @@ function publicUser(user) {
     phone: user.phone,
     role: user.role,
     addresses: user.addresses,
+    avatar: user.avatar || "",
+    google: Boolean(user.googleId),
+    facebook: Boolean(user.facebookId),
+    // false for accounts made with Google that never set a password
+    hasPassword: user.hasPassword ?? true,
   };
+}
+
+// A free username based on the Google name / email ("sara.ali" -> "sara.ali", "sara.ali2", …)
+async function freeUsername(base) {
+  const clean = String(base || "user").normalize("NFKD").replace(/[^\w.-]/g, "").slice(0, 24) || "user";
+  for (let i = 0; i < 50; i += 1) {
+    const candidate = i === 0 ? clean : `${clean}${i + 1}`;
+    if (!(await User.exists({ username: candidate }))) return candidate;
+  }
+  return `${clean}${Date.now().toString(36)}`;
 }
 
 // POST /api/auth/register
@@ -47,6 +84,7 @@ async function register(req, res) {
   if (!username || !email || !password) {
     throw httpError(400, "username, email and password are required");
   }
+  if (!(await authSettings()).allowRegistration) throw httpError(403, "New accounts are not accepted right now");
   if (password.length < MIN_PASSWORD_LENGTH) {
     throw httpError(400, `Password must be at least ${MIN_PASSWORD_LENGTH} characters`);
   }
@@ -60,6 +98,9 @@ async function register(req, res) {
     throw httpError(409, "An account with this email already exists");
   }
 
+  // Plugins may check or refuse a sign-up (throw api.error(400, "…"))
+  await events.runHooks("user:beforeRegister", { data: { username, email, phone }, source: "password" });
+
   // Only whitelisted fields are accepted, so a client can't register as admin
   const hashedPassword = await bcrypt.hash(password, SALT_ROUNDS);
   const user = await User.create({
@@ -70,6 +111,7 @@ async function register(req, res) {
     isActive: true,
   });
 
+  events.emit("user:registered", { user: publicUser(user), source: "password" });
   res.status(201).json({ token: signToken(user), user: publicUser(user) });
 }
 
@@ -86,8 +128,9 @@ async function login(req, res) {
 
   const user = await User.findOne({ username }).select("+password");
 
-  // Same message for both cases so attackers can't discover valid usernames
-  if (!user || !(await bcrypt.compare(password, user.password))) {
+  // Same message for every case so attackers can't discover valid usernames
+  // (an account made with Google has no password: it signs in with Google)
+  if (!user || !user.password || !(await bcrypt.compare(password, user.password))) {
     loginLimiter.recordFailure(req, username);
     throw httpError(401, "Invalid username or password");
   }
@@ -98,7 +141,85 @@ async function login(req, res) {
   user.isActive = true;
   await user.save();
 
+  events.emit("user:login", { user: publicUser(user), method: "password" });
   res.json({ token: signToken(user), user: publicUser(user) });
+}
+
+// GET /api/auth/options   (public)
+// What the sign-in and sign-up pages offer. The Google client ID is public by design.
+async function authOptions(req, res) {
+  const auth = await authSettings();
+  res.json({
+    google: auth.googleReady ? { clientId: auth.googleClientId } : null,
+    facebook: auth.facebookReady ? { appId: auth.facebookAppId } : null,
+    allowRegistration: auth.allowRegistration,
+  });
+}
+
+// POST /api/auth/google   { credential }   (public)
+// `credential` is the ID token from Google Identity Services. Signs in the account
+// linked to that Google account, else links it to the account with the same (verified)
+// email, else creates a new account (when sign-ups are allowed).
+async function googleLogin(req, res) {
+  const { credential } = req.body ?? {};
+  assertStrings({ credential });
+  if (!credential) throw httpError(400, "credential is required");
+
+  const auth = await authSettings();
+  if (!auth.googleReady) throw httpError(403, "Google sign-in is turned off");
+
+  const profile = await verifyGoogleIdToken(credential, auth.googleClientId);
+  if (!profile.emailVerified) throw httpError(403, "Your Google email address is not verified");
+
+  await socialSignIn(res, auth, "google", { id: profile.googleId, email: profile.email, picture: profile.picture, profile });
+}
+
+// POST /api/auth/facebook   { accessToken }   (public)
+// `accessToken` comes from the Facebook JS SDK (FB.login). Same rules as Google: the
+// linked account, else the account with the same email, else a new account.
+async function facebookLogin(req, res) {
+  const { accessToken } = req.body ?? {};
+  assertStrings({ accessToken });
+  if (!accessToken) throw httpError(400, "accessToken is required");
+
+  const auth = await authSettings();
+  if (!auth.facebookReady) throw httpError(403, "Facebook sign-in is turned off");
+
+  const profile = await verifyFacebookToken(accessToken, auth.facebookAppId, auth.facebookAppSecret);
+  await socialSignIn(res, auth, "facebook", { id: profile.facebookId, email: profile.email, picture: profile.picture, profile });
+}
+
+// Shared by Google and Facebook. provider: "google" | "facebook"
+const ID_FIELD = { google: "googleId", facebook: "facebookId" };
+async function socialSignIn(res, auth, provider, { id, email, picture, profile }) {
+  const field = ID_FIELD[provider];
+  let user = await User.findOne({ [field]: id }).select("+password");
+  let created = false;
+  if (!user && email) {
+    user = await User.findOne({ email }).select("+password");
+    if (user) {
+      // Same (provider-confirmed) email: link the provider to the existing account
+      user[field] = id;
+      if (!user.avatar && picture) user.avatar = picture;
+    }
+  }
+  if (!user) {
+    if (!email) throw httpError(400, "Your account doesn't share an email address. Please sign up with your email instead.");
+    if (!auth.allowRegistration) throw httpError(403, "New accounts are not accepted right now");
+    const data = { username: await freeUsername(email.split("@")[0]), email, phone: null };
+    await events.runHooks("user:beforeRegister", { data, source: provider, profile });
+    user = new User({ ...data, [field]: id, avatar: picture, isActive: true });
+    created = true;
+  }
+  if (user.isBlocked) throw httpError(403, "This account has been blocked");
+
+  user.isActive = true;
+  await user.save();
+
+  const out = publicUser(Object.assign(user, { hasPassword: Boolean(user.password) }));
+  if (created) events.emit("user:registered", { user: out, source: provider });
+  events.emit("user:login", { user: out, method: provider });
+  res.status(created ? 201 : 200).json({ token: signToken(user), user: out, created });
 }
 
 // POST /api/auth/logout   (protected)
@@ -109,6 +230,8 @@ async function logout(req, res) {
 
 // GET /api/auth/me   (protected)
 async function me(req, res) {
+  const withPassword = await User.exists({ _id: req.user._id, password: { $type: "string" } });
+  req.user.hasPassword = Boolean(withPassword);
   res.json({ user: publicUser(req.user) });
 }
 
@@ -156,7 +279,8 @@ async function updateMe(req, res) {
   if (addresses !== undefined) updates.addresses = addresses;
   if (Object.keys(updates).length === 0) throw httpError(400, "No valid fields to update");
 
-  const user = await User.findByIdAndUpdate(req.user._id, { $set: updates }, { returnDocument: "after", runValidators: true });
+  const user = await User.findByIdAndUpdate(req.user._id, { $set: updates }, { returnDocument: "after", runValidators: true }).select("+password");
+  user.hasPassword = Boolean(user.password);
   res.json({ user: publicUser(user) });
 }
 
@@ -166,7 +290,11 @@ async function resetPassword(req, res) {
   const { currentPassword, newPassword } = req.body ?? {};
   assertStrings({ currentPassword, newPassword });
 
-  if (!currentPassword || !newPassword) {
+  const user = await User.findById(req.user._id).select("+password");
+  // An account made with Google sets its first password without a current one
+  const firstPassword = !user.password;
+
+  if ((!currentPassword && !firstPassword) || !newPassword) {
     throw httpError(400, "currentPassword and newPassword are required");
   }
   if (newPassword.length < MIN_PASSWORD_LENGTH) {
@@ -176,10 +304,9 @@ async function resetPassword(req, res) {
     throw httpError(400, `Password must be at most ${MAX_PASSWORD_LENGTH} characters`);
   }
 
-  const user = await User.findById(req.user._id).select("+password");
   // 400, not 401: the session itself is valid, only the typed password is wrong
   // (a 401 makes the frontend sign the user out).
-  if (!(await bcrypt.compare(currentPassword, user.password))) {
+  if (!firstPassword && !(await bcrypt.compare(currentPassword, user.password))) {
     throw httpError(400, "Current password is incorrect");
   }
 
@@ -189,4 +316,4 @@ async function resetPassword(req, res) {
   res.json({ message: "Password updated" });
 }
 
-module.exports = { register, login, logout, me, updateMe, resetPassword };
+module.exports = { register, login, logout, me, updateMe, resetPassword, googleLogin, facebookLogin, authOptions, publicUser };

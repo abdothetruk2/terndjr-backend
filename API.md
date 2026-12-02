@@ -88,6 +88,9 @@ Every error returns a JSON body with a `message`:
 | GET    | `/auth/me`            | User   | Get the current user           |
 | PATCH  | `/auth/me`            | User   | Update own email / phone       |
 | POST   | `/auth/resetPassword` | User   | Change the current user's password |
+| GET    | `/auth/options`       | Public | Sign-in options (Google client ID, sign-ups open) |
+| POST   | `/auth/google`        | Public | Sign in / sign up with Google  |
+| POST   | `/auth/facebook`      | Public | Sign in / sign up with Facebook |
 
 `username`, `email`, `password` and `phone` must be text: anything else (e.g. an object such as
 `{ "$ne": null }`) is refused with **400**.
@@ -161,6 +164,48 @@ Changes the password of the logged-in user (this is not a "forgot password" flow
 
 **200** — `{ "message": "Password updated" }`
 **400** — `Current password is incorrect` (400, not 401: the session itself is still valid).
+
+An account created with Google has no password yet (`user.hasPassword: false`): it sets its
+first one with only `{ "newPassword": "…" }`.
+
+### GET `/auth/options`
+
+**200** — `{ "google": { "clientId": "1234-abc.apps.googleusercontent.com" } | null, "facebook": { "appId": "1234567" } | null, "allowRegistration": true }`
+
+Set in **Admin > Appearance > Advanced > Sign-in** (`settings.auth`): `googleLogin`,
+`googleClientId`, `facebookLogin`, `facebookAppId`, `facebookAppSecret`, `allowRegistration`.
+`GOOGLE_CLIENT_ID`, `FACEBOOK_APP_ID` and `FACEBOOK_APP_SECRET` in the backend `.env` are used
+when the dashboard fields are empty. The App Secret is a `secret` setting: never part of
+`GET /api/settings`, shown as `••••••` in `GET /api/admin/settings`; sending `••••••` back
+keeps the saved value.
+
+### POST `/auth/google`
+
+```json
+{ "credential": "<ID token from Google Identity Services>" }
+```
+
+The backend checks the token's signature against Google's public keys, its issuer, expiry
+and audience (= the client ID). Then it signs in the account linked to that Google account;
+otherwise it links the account with the same (Google-verified) email; otherwise it creates a
+new account (username from the email, no password) when sign-ups are allowed.
+
+**200 / 201** — `{ "token", "user", "created" }` (201 = new account).
+**403** — Google sign-in off, email not verified at Google, sign-ups closed, or account blocked.
+**401** — invalid or expired credential. **502** — Google could not be reached.
+
+### POST `/auth/facebook`
+
+```json
+{ "accessToken": "<user access token from the Facebook JS SDK (FB.login)>" }
+```
+
+The backend asks Facebook (`debug_token` with the app token) whether the token is valid and
+was made for this app, then reads the profile (`/me` with `appsecret_proof`). Same account
+rules and answers as `/auth/google`. A Facebook account that shares no email address can't
+create a new account (**400**).
+
+The user object now also has `avatar`, `google`, `facebook` (linked accounts) and `hasPassword`.
 
 ---
 

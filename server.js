@@ -72,6 +72,8 @@ app.get("/api/settings", cache.cacheResponse({ publicRoute: true }), getPublicSe
 
 // Backend plugins (plugins/<name>/): public routes at /api/plugins/<name>/...
 plugins.load(app);
+// Public values a plugin stored under "public.*" keys (also for React-only plugins)
+app.get("/api/plugins/:plugin/_store/:key", require("./controllers/pluginStoreController").getPublicKey);
 app.use("/api/plugins/:plugin", plugins.publicHandler);
 
 // Images and videos uploaded from the admin dashboard (POST /api/admin/uploads)

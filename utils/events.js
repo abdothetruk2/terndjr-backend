@@ -7,6 +7,10 @@
 //   settings:updated   { settings }                    Appearance / plugin settings saved
 //   import:finished    { created, updated, deleted, failed }  a bulk import batch ended
 //   products:bulk      { action, ids, value }          a bulk action in Admin > Products
+//   order:statusChanged  { order, from, to, by }      by: "admin" | "user" (a customer cancelled)
+//   order:paymentChanged { order, from, to }
+//   user:registered    { user, source }                a new account; source: "password" | "google"
+//   user:login         { user, method }                method: "password" | "google"
 //
 // Listeners run after the response is sent and can never break a request:
 // errors are logged and swallowed.
@@ -17,6 +21,8 @@
 //   order:beforeCreate   { user, items, subtotal, shippingFee, discount, total, shippingAddress, couponCode, notes }
 //                        throw to refuse the order (the message is shown to the customer)
 //   product:beforeSave   { data, existing, source }   change `data` (the fields being saved) or throw
+//   user:beforeRegister  { data, source, profile? }   data: { username, email, phone }; throw to refuse the sign-up
+// Plugins can also run hooks of their own: api.runHooks("my-plugin:beforeX", payload)
 const listeners = new Map(); // event -> Set<{ handler, owner }>
 
 function on(event, handler, owner = "core") {
@@ -71,8 +77,8 @@ async function runHooks(name, payload) {
   return payload;
 }
 
-const HOOKS = ["order:beforeCreate", "product:beforeSave"];
+const HOOKS = ["order:beforeCreate", "product:beforeSave", "user:beforeRegister"];
 
-const EVENTS = ["order:created", "product:created", "product:updated", "product:deleted", "products:bulk", "settings:updated", "import:finished"];
+const EVENTS = ["order:created", "order:statusChanged", "order:paymentChanged", "product:created", "product:updated", "product:deleted", "products:bulk", "settings:updated", "import:finished", "user:registered", "user:login"];
 
 module.exports = { on, emit, hook, runHooks, setActiveCheck, EVENTS, HOOKS };

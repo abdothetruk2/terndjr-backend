@@ -6,7 +6,7 @@ const { SCHEMA } = require("../config/settingsSchema");
 // controllers/settingsController.js against config/settingsSchema.js, so each
 // section is stored as a flexible object.
 const sections = Object.fromEntries(
-  [...Object.keys(SCHEMA), "banner", "customCode"].map((name) => [name, { type: mongoose.Schema.Types.Mixed, default: {} }])
+  [...Object.keys(SCHEMA), "banner", "customCode", "texts"].map((name) => [name, { type: mongoose.Schema.Types.Mixed, default: {} }])
 );
 
 const settingSchema = new mongoose.Schema(

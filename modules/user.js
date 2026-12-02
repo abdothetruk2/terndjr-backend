@@ -17,11 +17,30 @@ const userSchema = new mongoose.Schema(
       match: [/^\S+@\S+\.\S+$/, "Invalid email"],
     },
 
+    // Accounts created with "Sign in with Google" have no password until the user
+    // sets one (Profile > Password)
     password: {
       type: String,
-      required: true,
+      required: function requiredUnlessSocial() { return !this.googleId && !this.facebookId; },
       minlength: 8,
       select: false, // never returned unless explicitly requested
+    },
+
+    // Google account id ("sub" of the ID token) once linked
+    googleId: {
+      type: String,
+      default: undefined,
+    },
+
+    // Facebook user id (app-scoped) once linked
+    facebookId: {
+      type: String,
+      default: undefined,
+    },
+
+    avatar: {
+      type: String,
+      default: "",
     },
 
     phone: {
@@ -68,6 +87,16 @@ const userSchema = new mongoose.Schema(
 userSchema.index(
   { username: 1 },
   { unique: true, partialFilterExpression: { username: { $type: "string" } } }
+);
+
+userSchema.index(
+  { googleId: 1 },
+  { unique: true, partialFilterExpression: { googleId: { $type: "string" } } }
+);
+
+userSchema.index(
+  { facebookId: 1 },
+  { unique: true, partialFilterExpression: { facebookId: { $type: "string" } } }
 );
 
 module.exports = mongoose.model("User", userSchema);
