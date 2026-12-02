@@ -17,6 +17,13 @@
 //   api.cache                      { get, set, bump } (Redis or memory)
 //   api.error(status, message)     an error whose message the customer / admin sees
 //   api.getConfig(), api.isEnabled(), api.log(...)
+//   api.setConfig(patch)           save some of the plugin's own settings (as if edited in the dashboard)
+//   api.auth                       middleware: requireUser, requireAdmin, optionalUser (req.user)
+//   api.siteSettings               get() the store settings · update({ section: values }) (validated)
+//   api.plugins                    other plugins: list(), isEnabled(name), getConfig(name)
+//   api.runHooks(name, payload)    run your own hook ("my-plugin:beforeX") so other plugins can change it
+//   api.media.save(buffer, { ext, kind: "image"|"video", type }) -> { url, … } (Cloudinary or uploads/)
+//   api.publicUser(user)           a user without sensitive fields (for your responses)
 // A turned-off plugin's routes answer 404, and its listeners, hooks and jobs don't run.
 const fs = require("fs");
 const path = require("path");
@@ -28,7 +35,7 @@ const baseHttpError = require("./httpError");
 
 const PLUGIN_DIR = path.join(__dirname, "..", "plugins");
 const NAME_PATTERN = /^[a-z0-9][a-z0-9-]{0,48}$/;
-const FIELD_TYPES = ["text", "textarea", "url", "color", "number", "boolean", "select"];
+const FIELD_TYPES = ["text", "textarea", "url", "color", "number", "boolean", "select", "image", "localized", "list", "date", "email"];
 
 const registry = new Map(); // name -> { manifest, router, adminRouter, error }
 let state = {}; // Setting.plugins: { [name]: { enabled, config } }
@@ -53,6 +60,8 @@ function cleanManifest(raw, folder) {
         default: field.default ?? (field.type === "boolean" ? false : ""),
         help: field.help ? String(field.help) : "",
         options: Array.isArray(field.options) ? field.options.map(String) : undefined,
+        group: field.group ? String(field.group) : "",
+        multiline: field.multiline === true, // "localized": a text box instead of one line
         secret: field.secret === true, // never sent to the storefront, masked in the dashboard
       })),
   };
@@ -102,6 +111,32 @@ function makeApi(name, router, adminRouter) {
     emit: (event, payload) => events.emit(event, payload),
     getConfig: () => getConfig(name),
     isEnabled: () => isEnabled(name),
+    async setConfig(patch) {
+      const { savePluginState } = require("../controllers/settingsController");
+      return (await savePluginState(name, { config: patch })).config;
+    },
+    auth: (() => {
+      const { protect, admin, optionalUser } = require("../middleware/auth");
+      return { requireUser: protect, requireAdmin: [protect, admin], optionalUser };
+    })(),
+    siteSettings: {
+      get: () => require("../controllers/settingsController").readSettings(),
+      update: async (patch) => (await require("../controllers/settingsController").saveSettings(patch)).settings,
+    },
+    plugins: {
+      list: () => list().map(({ name: n, title, enabled }) => ({ name: n, title, enabled })),
+      isEnabled: (other) => isEnabled(other),
+      getConfig: (other) => {
+        // other plugins' secrets stay hidden
+        const secrets = new Set((manifestOf(other)?.settings || []).filter((f) => f.secret).map((f) => f.key));
+        return Object.fromEntries(Object.entries(getConfig(other)).filter(([key]) => !secrets.has(key)));
+      },
+    },
+    runHooks: (hookName, payload) => events.runHooks(hookName, payload),
+    media: {
+      save: (buffer, options) => require("./mediaStorage").saveMedia(buffer, options),
+    },
+    publicUser: (user) => require("../controllers/authController").publicUser(user),
     error: (status, message) => Object.assign(baseHttpError(status, message), { expose: true }),
     log: (...args) => console.log(`[plugin ${name}]`, ...args),
     models: {
@@ -110,6 +145,8 @@ function makeApi(name, router, adminRouter) {
       Order: require("../modules/order"),
       User: require("../modules/user"),
       Setting: require("../modules/setting"),
+      Coupon: require("../modules/coupon"),
+      Subscriber: require("../modules/subscriber"),
     },
     cache: { get: cache.get, set: cache.set, bump: cache.bump },
     store: {

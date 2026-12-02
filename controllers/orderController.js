@@ -456,8 +456,10 @@ async function cancelOrder(req, res) {
     throw httpError(400, `Order cannot be cancelled when status is "${order.status}"`);
   }
 
+  const from = order.status;
   const cancelled = await cancelAndRestock(order, CANCELLABLE);
   if (!cancelled) throw httpError(409, "This order changed meanwhile. Please reload it.");
+  events.emit("order:statusChanged", { order: cancelled.toJSON ? cancelled.toJSON() : cancelled, from, to: "cancelled", by: req.user.role });
   res.json(cancelled);
 }
 
@@ -528,13 +530,16 @@ async function updateOrderStatus(req, res) {
     throw httpError(400, "A cancelled order can't be reopened. The customer can place a new order.");
   }
 
+  const from = order.status;
   if (status === "cancelled") {
     const cancelled = await cancelAndRestock(order, ORDER_STATUSES.filter((s) => s !== "cancelled"));
+    if (cancelled) events.emit("order:statusChanged", { order: cancelled.toJSON ? cancelled.toJSON() : cancelled, from, to: status, by: "admin" });
     return res.json(cancelled ?? (await Order.findById(order._id)));
   }
 
   order.status = status;
   await order.save();
+  events.emit("order:statusChanged", { order: order.toJSON(), from, to: status, by: "admin" });
   res.json(order);
 }
 
@@ -546,8 +551,10 @@ async function updatePaymentStatus(req, res) {
   }
 
   const order = await findOrderOr404(req.params.id);
+  const from = order.paymentStatus;
   order.paymentStatus = paymentStatus;
   await order.save();
+  if (from !== paymentStatus) events.emit("order:paymentChanged", { order: order.toJSON(), from, to: paymentStatus });
   res.json(order);
 }
 

@@ -36,4 +36,20 @@ function admin(req, res, next) {
   next();
 }
 
-module.exports = { protect, admin };
+// Sets req.user when a valid token is sent, and carries on without one (no error).
+// For routes that work for everybody but do more for signed-in users.
+async function optionalUser(req, res, next) {
+  const [scheme, token] = (req.headers.authorization || "").split(" ");
+  if (scheme === "Bearer" && token) {
+    try {
+      const decoded = jwt.verify(token, process.env.JWT_SECRET);
+      const user = await User.findById(decoded.id).select("-password");
+      if (user && !user.isBlocked) req.user = user;
+    } catch {
+      // invalid / expired token: treated as a visitor
+    }
+  }
+  next();
+}
+
+module.exports = { protect, admin, optionalUser };

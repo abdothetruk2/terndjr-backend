@@ -9,7 +9,7 @@ const LANGS = ["en", "de", "ar", "fr", "es"];
 const f = {
   color: (d) => ({ type: "color", default: d }),
   colorOpt: () => ({ type: "colorOpt", default: "" }), // "" = automatic
-  text: (d = "", max = 200) => ({ type: "text", default: d, max }),
+  text: (d = "", max = 200, pattern = null, patternMessage = "") => ({ type: "text", default: d, max, pattern, patternMessage }),
   loc: (max = 200) => ({ type: "localized", default: {}, max }),
   int: (min, max, d) => ({ type: "int", min, max, default: d }),
   bool: (d) => ({ type: "bool", default: d }),
@@ -17,6 +17,8 @@ const f = {
   image: () => ({ type: "image", default: "" }),
   url: () => ({ type: "url", default: "" }), // https://… only
   email: () => ({ type: "email", default: "" }),
+  // Kept on the server: never in GET /api/settings, masked in the dashboard
+  secret: (pattern, patternMessage) => ({ type: "secret", default: "", pattern, patternMessage }),
   font: (d) => ({ type: "font", default: d }),
   links: (max) => ({ type: "links", max, default: [] }), // [{ label: { en, … }, url: "/x" | "https://…" }]
   sections: (ids) => ({ type: "sections", ids, default: ids.map((id) => ({ id, enabled: true })) }),
@@ -121,6 +123,21 @@ const SCHEMA = {
     description: f.loc(170),
     ogImage: f.image(),
     noindex: f.bool(false),
+  },
+  // Sign-in options (Login / Register pages). googleClientId: OAuth client ID from
+  // Google Cloud Console > APIs & Services > Credentials (type "Web application").
+  auth: {
+    googleLogin: f.bool(false),
+    googleClientId: f.text("", 200, /^([\w-]+\.apps\.googleusercontent\.com)?$/, "must look like 1234-abc.apps.googleusercontent.com"),
+    // Facebook: developers.facebook.com > My Apps > (app) > App settings > Basic
+    facebookLogin: f.bool(false),
+    facebookAppId: f.text("", 20, /^(\d{5,20})?$/, "must be the numeric App ID"),
+    facebookAppSecret: f.secret(/^([a-f0-9]{32})?$/i, "must be the 32-character App Secret"),
+    allowRegistration: f.bool(true),
+  },
+  // Outside services (Admin > Sign-in & services)
+  integrations: {
+    deeplApiKey: f.secret(/^([\w-]{20,60}(:fx)?)?$/, "must be a DeepL API key (like 1234…-abcd:fx)"),
   },
   advanced: {
     maintenance: f.bool(false),

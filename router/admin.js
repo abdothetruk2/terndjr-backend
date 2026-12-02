@@ -6,7 +6,7 @@ const { getAdminCategories } = require("../controllers/categoryController");
 const { listCustomers, getCustomer, updateCustomer } = require("../controllers/customerController");
 const { listSubscribers, deleteSubscriber } = require("../controllers/newsletterController");
 const { uploadMedia, uploadStatus, MEDIA_TYPES, MAX_BYTES } = require("../controllers/uploadController");
-const { translate, translationStatus } = require("../controllers/translateController");
+const { translate, translationStatus, testDeepl } = require("../controllers/translateController");
 const { refreshRates } = require("../controllers/currencyController");
 const settings = require("../controllers/settingsController");
 const media = require("../controllers/mediaController");
@@ -14,6 +14,7 @@ const importer = require("../controllers/importController");
 const bulk = require("../controllers/bulkController");
 const cache = require("../utils/cache");
 const plugins = require("../utils/plugins");
+const pluginStore = require("../controllers/pluginStoreController");
 
 const router = express.Router();
 
@@ -39,6 +40,7 @@ router.patch("/customers/:id", updateCustomer);
 // Claude when ANTHROPIC_API_KEY is set, otherwise a free service (MyMemory)
 router.get("/translate/status", translationStatus);
 router.post("/translate", translate);
+router.post("/translate/test", testDeepl);
 
 // Fetch fresh exchange rates now (they also refresh by themselves)
 router.post("/currency/refresh", refreshRates);
@@ -50,6 +52,11 @@ router.put("/settings", express.json({ limit: "1mb" }), settings.updateSettings)
 // Plugins: list, turn on/off, configure; admin routes of a plugin at /plugins/<name>/api/...
 router.get("/plugins", settings.listPlugins);
 router.put("/plugins/:name", settings.updatePlugin);
+// Key-value storage of a plugin (used by React plugin pages: usePluginStore)
+router.get("/plugins/:name/store", pluginStore.listKeys);
+router.get("/plugins/:name/store/:key", pluginStore.getKey);
+router.put("/plugins/:name/store/:key", express.json({ limit: "300kb" }), pluginStore.putKey);
+router.delete("/plugins/:name/store/:key", pluginStore.deleteKey);
 router.use("/plugins/:plugin/api", plugins.adminHandler);
 
 // Media manager: files, where each image is used, replace a path everywhere

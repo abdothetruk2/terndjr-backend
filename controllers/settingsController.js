@@ -33,11 +33,17 @@ const DEFAULTS = Object.freeze({
     head: "",
     body: "",
   },
+  // Text overrides (Admin > Appearance > Texts): { [lang]: { "about.title": "…" } }
+  // Any storefront text (src/locales/<lang>/common.json) can be replaced per language.
+  texts: {},
 });
 
 const COLOR = /^#[0-9a-f]{6}$/i;
 const FONT = /^[A-Za-z0-9 ]{2,40}$/;
 const IMAGE = /^(https?:\/\/\S+|\/?(media|uploads)\/[\w\-./]+)?$/i;
+const SECRET_MASK = "••••••"; // what the dashboard sees instead of a saved secret
+const PLUGIN_SECTION = /^plugin:[a-z0-9][a-z0-9-]{0,48}:[\w-]{1,40}$/;
+const TEXT_KEY = /^[A-Za-z0-9_][\w.-]{0,119}$/;
 const LINK = /^(\/(?!\/)\S*|https?:\/\/\S+|mailto:\S+|tel:[+\d\s-]+)$/i;
 
 function color(value, field, fallback) {
@@ -72,7 +78,11 @@ function cleanValue(spec, value, field) {
   switch (spec.type) {
     case "color": return color(value, field, spec.default);
     case "colorOpt": return value === "" || value === null ? "" : color(value, field, "");
-    case "text": return v.text(value ?? "", field, { max: spec.max, allowEmpty: true }) ?? "";
+    case "text": {
+      const text = v.text(value ?? "", field, { max: spec.max, allowEmpty: true }) ?? "";
+      if (spec.pattern && !spec.pattern.test(text)) throw httpError(400, `${field} ${spec.patternMessage || "is not valid"}`);
+      return text;
+    }
     case "localized": return localizedShort(value, field, spec.max);
     case "int": return int(value, field, spec.min, spec.max, spec.default);
     case "bool": return value === null ? spec.default : v.boolean(value, field);
@@ -81,6 +91,12 @@ function cleanValue(spec, value, field) {
     case "url": {
       const text = v.text(value ?? "", field, { max: 500, allowEmpty: true }) ?? "";
       if (text && !/^https?:\/\/\S+$/i.test(text)) throw httpError(400, `${field} must start with http:// or https://`);
+      return text;
+    }
+    case "secret": {
+      if (value === SECRET_MASK) return SECRET_MASK; // unchanged: saveSettings keeps the saved one
+      const text = v.text(value ?? "", field, { max: 200, allowEmpty: true }) ?? "";
+      if (spec.pattern && !spec.pattern.test(text)) throw httpError(400, `${field} ${spec.patternMessage || "is not valid"}`);
       return text;
     }
     case "email": {
@@ -110,9 +126,11 @@ function cleanValue(spec, value, field) {
       if (!Array.isArray(value)) throw httpError(400, `${field} must be a list`);
       const seen = new Set();
       const out = [];
-      for (const item of value) {
+      for (const item of value.slice(0, 40)) {
         const id = v.isPlainObject(item) ? item.id : null;
-        if (!spec.ids.includes(id) || seen.has(id)) continue;
+        // Built-in sections, or a plugin's section ("plugin:<plugin>:<section>", see PLUGINS.md)
+        const known = spec.ids.includes(id) || (typeof id === "string" && PLUGIN_SECTION.test(id));
+        if (!known || seen.has(id)) continue;
         seen.add(id);
         out.push({ id, enabled: item.enabled !== false });
       }
@@ -183,17 +201,64 @@ function cleanCustomCode(body) {
   };
 }
 
+function cleanTexts(body) {
+  if (!v.isPlainObject(body)) throw httpError(400, "texts must be an object");
+  const out = {};
+  for (const lang of LANGS) {
+    const list = body[lang];
+    if (list === undefined || list === null) continue;
+    if (!v.isPlainObject(list)) throw httpError(400, `texts.${lang} must be an object`);
+    const entries = Object.entries(list);
+    if (entries.length > 2000) throw httpError(400, `texts.${lang}: at most 2000 texts`);
+    const clean = {};
+    for (const [key, value] of entries) {
+      if (!TEXT_KEY.test(key)) throw httpError(400, `texts.${lang}: invalid key "${key}"`);
+      if (value === null || value === "") continue; // back to the built-in text
+      if (typeof value !== "string") throw httpError(400, `texts.${lang}.${key} must be text`);
+      if (value.length > 3000) throw httpError(400, `texts.${lang}.${key} must be at most 3000 characters`);
+      clean[key] = value;
+    }
+    if (Object.keys(clean).length) out[lang] = clean;
+  }
+  return out;
+}
+
 const CLEANERS = {
   ...Object.fromEntries(Object.keys(SCHEMA).map((section) => [section, (body) => cleanSection(section, body)])),
   banner: cleanBanner,
   customCode: cleanCustomCode,
+  texts: cleanTexts,
 };
+
+// Secret settings (type "secret"): [[section, key], …]
+const SECRET_FIELDS = Object.entries(SCHEMA).flatMap(([section, fields]) =>
+  Object.entries(fields).filter(([, spec]) => spec.type === "secret").map(([key]) => [section, key]));
+
+// For the storefront: secrets removed. For the dashboard: secrets masked.
+function withoutSecrets(settings, mask = false) {
+  const out = { ...settings };
+  for (const [section, key] of SECRET_FIELDS) {
+    if (!out[section]) continue;
+    out[section] = { ...out[section] };
+    if (mask && out[section][key]) out[section][key] = SECRET_MASK;
+    else delete out[section][key];
+  }
+  return out;
+}
 
 // Cross-field rules
 function checkTogether(update, current) {
   const advanced = update.advanced;
   if (advanced && !advanced.languages.includes(advanced.defaultLanguage)) {
     throw httpError(400, "The default language must be one of the enabled languages");
+  }
+  const auth = update.auth;
+  if (auth && auth.googleLogin && !auth.googleClientId && !process.env.GOOGLE_CLIENT_ID) {
+    throw httpError(400, "Enter the Google client ID to turn on Google sign-in");
+  }
+  if (auth && auth.facebookLogin
+    && (!(auth.facebookAppId || process.env.FACEBOOK_APP_ID) || !(auth.facebookAppSecret || process.env.FACEBOOK_APP_SECRET))) {
+    throw httpError(400, "Enter the Facebook App ID and App Secret to turn on Facebook sign-in");
   }
   const product = update.product;
   if (product && product.deliveryMin > product.deliveryMax) {
@@ -233,26 +298,45 @@ function publicPlugins(state = {}) {
 
 async function getPublicSettings(req, res) {
   const doc = await loadSettings();
-  res.json({ ...merged(doc), plugins: publicPlugins(doc.plugins), updatedAt: doc.updatedAt || null });
+  res.json({ ...withoutSecrets(merged(doc)), plugins: publicPlugins(doc.plugins), updatedAt: doc.updatedAt || null });
 }
 
 async function getAdminSettings(req, res) {
   const doc = await loadSettings();
-  res.json({ ...merged(doc), defaults: DEFAULTS, schema: SCHEMA, updatedAt: doc.updatedAt || null });
+  res.json({ ...withoutSecrets(merged(doc), true), defaults: DEFAULTS, schema: SCHEMA, updatedAt: doc.updatedAt || null });
 }
 
-async function updateSettings(req, res) {
-  const body = req.body;
+// Validates and saves { section: values, … } (each given section replaced). Also used by
+// plugins (api.siteSettings.update). Returns the merged settings.
+async function saveSettings(body) {
   if (!v.isPlainObject(body)) throw httpError(400, "Request body must be a JSON object");
   const update = {};
   for (const [section, clean] of Object.entries(CLEANERS)) {
     if (body[section] !== undefined) update[section] = clean(body[section]);
   }
   if (!Object.keys(update).length) throw httpError(400, "Nothing to save");
+  // A masked secret means "keep the saved one"
+  if (SECRET_FIELDS.some(([section, key]) => update[section]?.[key] === SECRET_MASK)) {
+    const saved = await loadSettings();
+    for (const [section, key] of SECRET_FIELDS) {
+      if (update[section]?.[key] === SECRET_MASK) update[section][key] = saved[section]?.[key] || "";
+    }
+  }
   checkTogether(update);
   const doc = await Setting.findOneAndUpdate({ key: KEY }, { $set: update }, { upsert: true, new: true, setDefaultsOnInsert: true }).lean();
-  events.emit("settings:updated", { settings: merged(doc) });
-  res.json({ ...merged(doc), defaults: DEFAULTS, updatedAt: doc.updatedAt });
+  const settings = merged(doc);
+  events.emit("settings:updated", { settings, sections: Object.keys(update) });
+  return { settings, updatedAt: doc.updatedAt };
+}
+
+// The current settings, defaults filled in (plugins: api.siteSettings.get())
+async function readSettings() {
+  return merged(await loadSettings());
+}
+
+async function updateSettings(req, res) {
+  const { settings, updatedAt } = await saveSettings(req.body);
+  res.json({ ...withoutSecrets(settings, true), defaults: DEFAULTS, updatedAt });
 }
 
 // ----- plugins -----
@@ -278,10 +362,9 @@ async function listPlugins(req, res) {
   res.json({ backend, saved, events: events.EVENTS, hooks: events.HOOKS });
 }
 
-async function updatePlugin(req, res) {
-  const name = String(req.params.name || "");
+// Saves { enabled?, config? } for a plugin (dashboard, and api.setConfig in a plugin)
+async function savePluginState(name, body) {
   if (!plugins.NAME_PATTERN.test(name)) throw httpError(400, "Invalid plugin name");
-  const body = req.body;
   if (!v.isPlainObject(body)) throw httpError(400, "Request body must be a JSON object");
 
   const doc = await loadSettings();
@@ -293,23 +376,49 @@ async function updatePlugin(req, res) {
   if (body.config !== undefined) {
     if (!v.isPlainObject(body.config)) throw httpError(400, "config must be an object");
     const entries = Object.entries(body.config);
-    if (entries.length > 40) throw httpError(400, "Too many settings");
+    if (entries.length > 60) throw httpError(400, "Too many settings");
     for (const [key, value] of entries) {
       if (!/^[a-zA-Z][\w]{0,39}$/.test(key)) throw httpError(400, `Invalid setting name: ${key}`);
       if (value === MASK) continue; // secret left unchanged
-      if (value === null || value === "") { next.config[key] = ""; continue; }
-      if (typeof value === "string") {
-        if (value.length > 5000) throw httpError(400, `${key} is too long`);
-        next.config[key] = value;
-      } else if (typeof value === "number" && Number.isFinite(value)) next.config[key] = value;
-      else if (typeof value === "boolean") next.config[key] = value;
-      else throw httpError(400, `${key} must be text, a number or true/false`);
+      next.config[key] = cleanPluginValue(key, value);
     }
   }
   state[name] = next;
   await Setting.updateOne({ key: KEY }, { $set: { plugins: state } }, { upsert: true });
   plugins.setState(state);
   events.emit("settings:updated", { plugin: name });
+  return next;
+}
+
+// text, number, true/false, text per language ({ en, ar, … }) or a list of those
+function cleanPluginValue(key, value, depth = 0) {
+  if (value === null || value === "") return "";
+  if (typeof value === "string") {
+    if (value.length > 20000) throw httpError(400, `${key} is too long`);
+    return value;
+  }
+  if (typeof value === "number" && Number.isFinite(value)) return value;
+  if (typeof value === "boolean") return value;
+  if (depth < 3 && Array.isArray(value)) {
+    if (value.length > 100) throw httpError(400, `${key}: at most 100 items`);
+    return value.map((item) => cleanPluginValue(key, item, depth + 1));
+  }
+  if (depth < 3 && v.isPlainObject(value)) {
+    const entries = Object.entries(value);
+    if (entries.length > 40) throw httpError(400, `${key}: too many fields`);
+    const out = {};
+    for (const [k, item] of entries) {
+      if (!/^[a-zA-Z][\w-]{0,39}$/.test(k)) throw httpError(400, `${key}: invalid field "${k}"`);
+      out[k] = cleanPluginValue(key, item, depth + 1);
+    }
+    return out;
+  }
+  throw httpError(400, `${key} must be text, a number, true/false, a list or an object`);
+}
+
+async function updatePlugin(req, res) {
+  const name = String(req.params.name || "");
+  const next = await savePluginState(name, req.body);
   res.json({ name, enabled: next.enabled, config: maskedConfig(name, next.config) });
 }
 
@@ -319,4 +428,4 @@ async function initPluginState() {
   plugins.setState(doc.plugins || {});
 }
 
-module.exports = { getPublicSettings, getAdminSettings, updateSettings, listPlugins, updatePlugin, initPluginState, DEFAULTS };
+module.exports = { getPublicSettings, getAdminSettings, updateSettings, listPlugins, updatePlugin, initPluginState, saveSettings, readSettings, savePluginState, DEFAULTS };
