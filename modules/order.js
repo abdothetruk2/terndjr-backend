@@ -56,7 +56,14 @@ const orderSchema = new mongoose.Schema({
       subtotal: {
         type: Number,
         required: true
-      }
+      },
+
+      // Gift options of this line (the same product with other gift options is a line of
+      // its own). Not a gift: no wrapping and no message. Older orders have none of these
+      // fields; they read as "not a gift".
+      isGift: { type: Boolean, default: false },
+      giftWrap: { type: Boolean, default: false },
+      giftMessage: { type: String, trim: true, maxlength: 200, default: "" }
     }
   ],
 

@@ -15,6 +15,11 @@ const MAX_ITEMS = 100;
 const MAX_QUANTITY = 1000;
 const SHIPPING_FEE = 0; // the store promises free shipping on every order
 const PHONE_PATTERN = /^[+\d][\d\s()./-]{3,29}$/;
+const GIFT_MESSAGE_MAX = Order.schema.path("items").schema.path("giftMessage").options.maxlength;
+// Control characters (line breaks are kept) and the direction overrides that could
+// disguise a text, removed from gift messages
+// eslint-disable-next-line no-control-regex
+const HIDDEN_CHARACTERS = /[\u0000-\u0009\u000B-\u001F\u007F-\u009F‪-‮⁦-⁩]/g;
 
 const round2 = (n) => Math.round(n * 100) / 100;
 const { localizedText } = require("../utils/lang");
@@ -67,11 +72,46 @@ function assertOwnerOrAdmin(order, user) {
 }
 
 // ---------------------------------------------------------------------------
+// Gift options of an order line
+// ---------------------------------------------------------------------------
+
+const NOT_A_GIFT = Object.freeze({ isGift: false, giftWrap: false, giftMessage: "" });
+
+// true / false ("true" / "false" too); missing means false
+const flag = (value, field) => (value === undefined || value === null ? false : v.boolean(value, field));
+
+// Trimmed, line breaks kept (at most one empty line in a row), hidden characters removed
+function cleanGiftMessage(value) {
+  if (value === undefined || value === null) return "";
+  if (typeof value !== "string") throw httpError(400, "Gift message must be text");
+  const message = value
+    .replace(/\r\n?/g, "\n")
+    .replace(/\t/g, " ")
+    .replace(HIDDEN_CHARACTERS, "")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+  if (message.length > GIFT_MESSAGE_MAX) throw httpError(400, `Gift message must be at most ${GIFT_MESSAGE_MAX} characters`);
+  return message;
+}
+
+// { isGift, giftWrap, giftMessage } of one requested item. Not a gift: no wrapping and
+// no message, whatever else was sent.
+function cleanGift(item) {
+  if (!flag(item?.isGift, "isGift")) return NOT_A_GIFT;
+  return { isGift: true, giftWrap: flag(item.giftWrap, "giftWrap"), giftMessage: cleanGiftMessage(item.giftMessage) };
+}
+
+// Same product, same gift options: the same order line
+const giftKey = (gift) => (gift.isGift ? `gift:${gift.giftWrap ? 1 : 0}:${gift.giftMessage}` : "");
+
+// ---------------------------------------------------------------------------
 // Pricing (shared by POST /orders/quote and POST /orders)
 // ---------------------------------------------------------------------------
 
 // Validates the requested items and loads their products in one query.
-// Repeated products are merged so stock is checked against the total quantity.
+// One line per product and gift options: requests for the same product with the same
+// gift options are merged, other gift options stay a line of their own. Stock and the
+// quantity limit count every line of a product together.
 // Every line comes back priced from the database; a line that can't be bought
 // has `problem` set ("no longer available", "only 2 left", "out of stock").
 async function loadLines(items) {
@@ -89,9 +129,10 @@ async function loadLines(items) {
     if (quantity > MAX_QUANTITY) throw httpError(400, `Quantity can be at most ${MAX_QUANTITY} per item`);
 
     const ref = item?.product;
-    if (typeof ref === "string" && /^[a-f\d]{24}$/i.test(ref)) wanted.push({ _id: ref, quantity });
+    const gift = cleanGift(item);
+    if (typeof ref === "string" && /^[a-f\d]{24}$/i.test(ref)) wanted.push({ _id: ref, quantity, gift });
     else if ((typeof ref === "number" || typeof ref === "string") && /^\d{1,12}$/.test(String(ref))) {
-      wanted.push({ id: Number(ref), quantity });
+      wanted.push({ id: Number(ref), quantity, gift });
     } else throw httpError(400, `Invalid product reference: ${ref}`);
   }
 
@@ -109,19 +150,23 @@ async function loadLines(items) {
   const byObjectId = new Map(products.map((p) => [String(p._id), p]));
 
   const merged = new Map();
+  const totals = new Map(); // units of each product over all its lines
   for (const w of wanted) {
     const product = w.id !== undefined ? byId.get(w.id) : byObjectId.get(String(w._id));
     const ref = w.id ?? w._id;
-    const key = product ? String(product._id) : `missing:${ref}`;
+    const productKey = product ? String(product._id) : `missing:${ref}`;
+    const key = `${productKey}|${giftKey(w.gift)}`;
     const entry = merged.get(key);
     if (entry) entry.quantity += w.quantity;
-    else merged.set(key, { product, ref, quantity: w.quantity });
+    else merged.set(key, { product, ref, productKey, quantity: w.quantity, gift: w.gift });
+    totals.set(productKey, (totals.get(productKey) || 0) + w.quantity);
   }
 
-  return [...merged.values()].map(({ product, ref, quantity }) => {
-    if (quantity > MAX_QUANTITY) throw httpError(400, `Quantity can be at most ${MAX_QUANTITY} per item`);
+  return [...merged.values()].map(({ product, ref, productKey, quantity, gift }) => {
+    const total = totals.get(productKey);
+    if (total > MAX_QUANTITY) throw httpError(400, `Quantity can be at most ${MAX_QUANTITY} per item`);
     if (!product || product.is_active === false) {
-      return { ref, quantity, price: 0, subtotal: 0, available: false, code: "unavailable", problem: "This product is no longer available" };
+      return { ref, quantity, ...gift, price: 0, subtotal: 0, available: false, code: "unavailable", problem: "This product is no longer available" };
     }
     const price = Number(product.price);
     if (!Number.isFinite(price)) throw httpError(500, `Product ${product.id} has an invalid price`);
@@ -130,7 +175,7 @@ async function loadLines(items) {
     const tracked = isTracked(product);
     const stock = Math.max(0, Math.floor(Number(product.stock) || 0));
     let problem = null;
-    if (tracked && stock < quantity) problem = stock > 0 ? `Only ${stock} left of ${title}` : `${title} is out of stock`;
+    if (tracked && stock < total) problem = stock > 0 ? `Only ${stock} left of ${title}` : `${title} is out of stock`;
 
     return {
       _id: product._id,
@@ -138,6 +183,7 @@ async function loadLines(items) {
       ref,
       title,
       quantity,
+      ...gift,
       price,
       subtotal: round2(price * quantity),
       tracked,
@@ -170,7 +216,14 @@ async function buildQuote(items, couponCode) {
     }
   }
 
-  const problems = lines.filter((line) => line.problem).map((line) => ({ product: line.product?.id ?? line.ref, code: line.code, message: line.problem }));
+  // One per product (its lines with other gift options share the same stock)
+  const problems = [];
+  for (const line of lines) {
+    const product = line.product?.id ?? line.ref;
+    if (line.problem && !problems.some((p) => String(p.product) === String(product))) {
+      problems.push({ product, code: line.code, message: line.problem });
+    }
+  }
   return {
     lines,
     problems,
@@ -307,6 +360,9 @@ function quoteLineJSON(line) {
     price: line.price,
     quantity: line.quantity,
     subtotal: line.subtotal,
+    isGift: line.isGift,
+    giftWrap: line.giftWrap,
+    giftMessage: line.giftMessage,
     tracked: Boolean(line.tracked),
     stock: line.tracked ? line.stock : null,
     available: line.available,
@@ -319,7 +375,8 @@ function quoteLineJSON(line) {
 // ---------------------------------------------------------------------------
 
 // POST /api/orders/quote
-// Body: { items: [{ product, quantity }], couponCode? } -> server prices, stock and totals.
+// Body: { items: [{ product, quantity, isGift?, giftWrap?, giftMessage? }], couponCode? }
+// -> server prices, stock and totals.
 // Nothing is reserved; the checkout page shows this before the order is placed.
 async function quoteOrder(req, res) {
   const { items, couponCode, currency } = req.body ?? {};
@@ -343,7 +400,8 @@ async function quoteOrder(req, res) {
 }
 
 // POST /api/orders
-// Body: { items: [{ product: <numeric id or _id>, quantity }], shippingAddress, paymentMethod?, notes?, couponCode? }
+// Body: { items: [{ product: <numeric id or _id>, quantity, isGift?, giftWrap?, giftMessage? }],
+//         shippingAddress, paymentMethod?, notes?, couponCode? }
 // Prices, stock and the coupon discount are always checked here, never taken from the client.
 async function createOrder(req, res) {
   const { items, shippingAddress, paymentMethod, notes, couponCode, currency } = req.body ?? {};
@@ -364,7 +422,10 @@ async function createOrder(req, res) {
   // Plugins may refuse the order (e.g. a minimum order value) before stock is reserved
   await events.runHooks("order:beforeCreate", {
     user: { id: String(req.user._id), email: req.user.email, username: req.user.username },
-    items: quote.lines.map((line) => ({ productId: line.product.id, name: line.product.name, sku: line.product.sku, price: line.price, quantity: line.quantity, subtotal: line.subtotal })),
+    items: quote.lines.map((line) => ({
+      productId: line.product.id, name: line.product.name, sku: line.product.sku, price: line.price, quantity: line.quantity, subtotal: line.subtotal,
+      isGift: line.isGift, giftWrap: line.giftWrap, giftMessage: line.giftMessage,
+    })),
     subtotal: quote.subtotal,
     shippingFee: quote.shippingFee,
     discount: quote.discount,
@@ -392,6 +453,9 @@ async function createOrder(req, res) {
         price: line.price,
         quantity: line.quantity,
         subtotal: line.subtotal,
+        isGift: line.isGift,
+        giftWrap: line.giftWrap,
+        giftMessage: line.giftMessage,
       })),
       shippingAddress: address,
       paymentMethod: "cash",

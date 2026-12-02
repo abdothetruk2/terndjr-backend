@@ -1,8 +1,9 @@
 const httpError = require("../utils/httpError");
 const { saveMedia, storageName, UPLOAD_DIR } = require("../utils/mediaStorage");
+const { isAvailable: canOptimize, MAX_SIZE: MAX_IMAGE_SIZE } = require("../utils/imageOptimizer");
 
-const MAX_IMAGE_BYTES = 10 * 1024 * 1024; // Cloudinary free plan: 10 MB per image
-const MAX_VIDEO_BYTES = 50 * 1024 * 1024; // Cloudinary free plan: 100 MB per video
+const MAX_IMAGE_BYTES = 10 * 1024 * 1024; // before optimization (a phone photo is 2–8 MB)
+const MAX_VIDEO_BYTES = 50 * 1024 * 1024; // videos are stored as they are
 const MAX_BYTES = MAX_VIDEO_BYTES; // largest body the upload route accepts
 
 // Allowed Content-Types -> { ext, kind }. SVG is deliberately not allowed
@@ -37,9 +38,11 @@ function sniff(buf) {
 // POST /api/admin/uploads   (admin)
 // The request body is the file itself, sent with its Content-Type: an image
 // (JPEG, PNG, WebP, GIF, max 10 MB) or a video (MP4, WebM, MOV, max 50 MB).
-//   -> 201 { path, url, size, type, kind, storage }
-// Save `path` in a product's `image` / `images` (videos: `images` only) or a category's `image`.
-// It is "uploads/<file>" (local disk) or a https://res.cloudinary.com/… URL (Cloudinary).
+//   -> 201 { path, url, size, originalSize, width, height, type, kind, storage, optimized }
+// Save `path` ("uploads/<file>") in a product's `image` / `images` (videos: `images` only),
+// a category's `image` or an image setting. Photos are optimized on this server first
+// (utils/imageOptimizer.js): `size` is what was stored, `originalSize` what was sent, and
+// the extension can differ from the upload's (a PNG photo is stored as a JPEG).
 async function uploadMedia(req, res) {
   const type = String(req.get("content-type") || "").split(";")[0].trim().toLowerCase();
   const info = MEDIA_TYPES[type];
@@ -61,23 +64,37 @@ async function uploadMedia(req, res) {
   const saved = await saveMedia(body, { ext: real, kind: info.kind, type });
   res.status(201).json({
     path: saved.path,
-    url: saved.storage === "local" ? `${req.protocol}://${req.get("host")}/${saved.path}` : saved.path,
-    size: body.length,
-    type,
+    url: `${req.protocol}://${req.get("host")}/${saved.path}`,
+    size: saved.size,
+    originalSize: saved.originalSize,
+    width: saved.width,
+    height: saved.height,
+    type: saved.type,
     kind: info.kind,
     storage: saved.storage,
+    optimized: saved.optimized,
   });
 }
 
-// GET /api/admin/uploads/status -> { storage: "cloudinary" | "local", maxImageBytes, maxVideoBytes }
+// GET /api/admin/uploads/status
+//   -> { storage: "local", optimize, maxImageBytes, maxVideoBytes, maxImageSize }
+// optimize: false when the image library could not load on this server (files are then
+// stored unchanged); maxImageSize: longest side of a stored photo in pixels.
 async function uploadStatus(req, res) {
-  res.json({ storage: storageName(), maxImageBytes: MAX_IMAGE_BYTES, maxVideoBytes: MAX_VIDEO_BYTES });
+  res.json({
+    storage: storageName(),
+    optimize: canOptimize(),
+    maxImageBytes: MAX_IMAGE_BYTES,
+    maxVideoBytes: MAX_VIDEO_BYTES,
+    maxImageSize: MAX_IMAGE_SIZE,
+  });
 }
 
 module.exports = {
   uploadMedia,
   uploadImage: uploadMedia, // old name
   uploadStatus,
+  sniff,
   UPLOAD_DIR,
   MEDIA_TYPES,
   IMAGE_TYPES,

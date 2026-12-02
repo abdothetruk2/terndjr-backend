@@ -12,7 +12,10 @@ back to the ECB rates of api.frankfurter.dev), caches in memory and in the `exch
 the time of the last successful update, and refreshes every 6 hours (`RATES_TTL_HOURS`). When the rates
 services are down, the saved rates are used; with none saved, only USD is offered.
 
-Configuration (`.env`, all optional): `BASE_CURRENCY=USD`, `DEFAULT_CURRENCY=USD`,
+The store's main currency and the currencies shoppers can pick are chosen in Admin > Currency & language
+(`settings.localization`, see `GET /settings`).
+
+Configuration (`.env`, all optional): `BASE_CURRENCY=USD`, `DEFAULT_CURRENCY=EUR` (main currency until one is chosen in the dashboard),
 `SUPPORTED_CURRENCIES=USD,EUR,GBP,EGP,SAR,AED,KWD,QAR,CHF,TRY,CAD,AUD`,
 `COUNTRY_CURRENCY_MAP={"MA":"MAD"}` (merged over the built-in country map), `RATES_TTL_HOURS=6`.
 
@@ -71,8 +74,8 @@ Every error returns a JSON body with a `message`:
 | 403    | Not an admin, not the owner of the order, or the account is blocked |
 | 404    | Resource or route not found                            |
 | 409    | Duplicate value (e.g. username, email, slug already used), or a delete that would break other data |
-| 413    | Upload larger than 5 MB                                |
-| 415    | Upload that is not a JPEG, PNG, WebP or GIF image      |
+| 413    | Upload too large (images 10 MB, videos 50 MB)          |
+| 415    | Upload that is not a JPEG, PNG, WebP or GIF image, or an MP4, WebM or MOV video |
 | 429    | Too many failed sign-ins from this address (10 within 15 minutes) |
 | 500    | Server error (the message is always just `Server error`; details go to the server log) |
 
@@ -411,6 +414,7 @@ All order routes require login. Orders are looked up by MongoDB `_id`.
 {
   "items": [
     { "product": 12, "quantity": 2 },
+    { "product": 12, "quantity": 1, "isGift": true, "giftWrap": true, "giftMessage": "Alles Gute!" },
     { "product": "665f1c2e9b1d4a0012345678", "quantity": 1 }
   ],
   "shippingAddress": {
@@ -429,7 +433,12 @@ All order routes require login. Orders are looked up by MongoDB `_id`.
 
 - `items` is required and must not be empty (at most 100 items).
 - `product` can be the product's numeric `id` or its MongoDB `_id`.
-- `quantity` must be a whole number from 1 to 1000.
+- `quantity` must be a whole number from 1 to 1000 (for one product, over all its lines).
+- Gift options, optional per item: `isGift` and `giftWrap` (`true` / `false`), `giftMessage` (text, at most 200
+  characters; trimmed, line breaks kept, control characters removed). Without `isGift: true` the line is not a gift:
+  `giftWrap` becomes `false` and `giftMessage` `""`, whatever was sent. The same product with other gift options is a
+  separate order line; the same product with the same options is one line. Stock is checked over all lines of a product.
+  `POST /orders/quote` takes the same items and returns these three fields on each line.
 - `paymentMethod`: `cash` (default) or `card`.
 - `couponCode` is optional; an unknown, inactive, expired, not-yet-valid or used-up code, or a subtotal below
   the coupon's minimum, gives **400** with the reason. A valid coupon's use is counted atomically.
@@ -452,7 +461,10 @@ All order routes require login. Orders are looked up by MongoDB `_id`.
       "image": "https://...",
       "price": 4.99,
       "quantity": 2,
-      "subtotal": 9.98
+      "subtotal": 9.98,
+      "isGift": true,
+      "giftWrap": true,
+      "giftMessage": "Alles Gute!"
     }
   ],
   "shippingAddress": { "fullName": "...", "phone": "...", "country": "...", "city": "...", "address": "...", "postalCode": "..." },
@@ -594,6 +606,7 @@ Every route here needs an admin token (**401** without a valid token, **403** fo
 | GET    | `/admin/media/references`| Every image path used by products and categories         |
 | POST   | `/admin/media/replace`   | Replace / remove one image path everywhere               |
 | DELETE | `/admin/media?path=`     | Delete an uploaded file                                  |
+| POST   | `/admin/media/import-cloudinary` | Move images still on Cloudinary to this server   |
 | POST   | `/admin/import/parse`    | Read an Excel / CSV / Word / PDF product list            |
 | POST   | `/admin/import/commit`   | Create / update products from mapped rows                |
 | GET    | `/admin/import/template.xlsx` | Example spreadsheet                                 |
@@ -659,21 +672,26 @@ Send the file itself as the request body with its type, e.g. `Content-Type: imag
 Accepted, checked against the file's actual content: JPEG, PNG, WebP and GIF images (max 10 MB) and
 MP4, WebM and MOV videos (`video/mp4`, `video/webm`, `video/quicktime`, max 50 MB).
 
-**201** — `{ "path": "uploads/3f9c…e1.jpg", "url": "http://localhost:3000/uploads/3f9c…e1.jpg", "size": 48213, "type": "image/jpeg", "kind": "image", "storage": "local" }`
+**201** — `{ "path": "uploads/3f9c…e1.jpg", "url": "http://localhost:3000/uploads/3f9c…e1.jpg", "size": 48213, "originalSize": 3254120, "width": 1500, "height": 2000, "type": "image/jpeg", "kind": "image", "storage": "local", "optimized": true }`
 
-Store `path` in a product's `image` / `images` (videos: `images` only) or a category's `image`.
+Store `path` in a product's `image` / `images` (videos: `images` only), a category's `image` or an image setting.
 
-Storage (`utils/mediaStorage.js`):
-- **Cloudinary** (free plan, CDN, images and videos) when `CLOUDINARY_URL=cloudinary://<key>:<secret>@<cloud_name>`
-  (or `CLOUDINARY_CLOUD_NAME` + `CLOUDINARY_API_KEY` + `CLOUDINARY_API_SECRET`) is in the backend `.env`;
-  optional `CLOUDINARY_FOLDER` (default `trendjr`). `path` is then a `https://res.cloudinary.com/…` URL
-  (`storage: "cloudinary"`); the frontend adds `f_auto,q_auto` when showing it.
-- Otherwise the backend's `uploads/` folder, served at `/uploads/<file>` (back that folder up with the database;
-  hosts with a temporary disk, such as Render, lose it on redeploy).
+Files are stored on the backend server (`utils/mediaStorage.js`), in its `uploads/` folder or the folder set
+with `UPLOADS_DIR`, and served at `/uploads/<file>` (cached for 30 days: names are never reused). Back the folder
+up with the database, and on hosts that replace the app folder on every deploy put it outside the app.
+
+Photos are optimized first (`utils/imageOptimizer.js`, sharp): turned upright, metadata (camera, GPS) removed,
+at most 2000 px on the longest side (`IMAGE_MAX_SIZE`), photos saved as JPEG (quality 82, `IMAGE_QUALITY`),
+transparent photos as WebP, logos and graphics as PNG, animated GIFs unchanged. The extension can therefore differ
+from the upload's; `size` is what was stored, `originalSize` what was sent. Two smaller WebP copies are made
+for the store pages: `/uploads/w480/<name>.webp` and `/uploads/w960/<name>.webp` (copies of older photos are made
+the first time they are asked for, or all at once with `npm run media:optimize`; add `-- --originals` to also
+shrink the stored photos). Videos are stored unchanged.
 
 ### GET `/admin/uploads/status`
 
-**200** — `{ "storage": "cloudinary" | "local", "maxImageBytes": 10485760, "maxVideoBytes": 52428800 }`
+**200** — `{ "storage": "local", "optimize": true, "maxImageBytes": 10485760, "maxVideoBytes": 52428800, "maxImageSize": 2000 }`
+(`optimize` is `false` when the image library could not load on the server: files are then stored unchanged.)
 
 ### GET `/admin/translate/status`
 
@@ -732,9 +750,12 @@ Since the store builder, `/settings` has more sections, all checked against
 address, mapUrl, promoCode), `header` (sticky, menu links, which buttons show), `home` (section order and visibility,
 titles), `product` (products per page, columns, card and product-page elements, delivery days), `footer` (texts,
 own links, which columns show), `social` (profile URLs), `seo` (default title/description, share image, noindex),
-`advanced` (maintenance mode + message, store languages, default language), and more `theme` options (text, sale,
-header and footer colors, button shape, page width, shadows, reduced motion). Links must start with `/`,
-`https://`, `mailto:` or `tel:`; the default language must be one of the enabled languages.
+`advanced` (maintenance mode + message), `localization` (Admin > Currency & language: `defaultLanguage`,
+`languages`, `detectLanguage`, `defaultCurrency`, `currencies` — the store's main language and currency and
+the ones shoppers can switch to), and more `theme` options (text, sale, header and footer colors, button shape,
+page width, shadows, reduced motion). Links must start with `/`, `https://`, `mailto:` or `tel:`; the default
+language must be one of the enabled languages and the default currency one of the enabled currencies. The answers
+still repeat `languages` / `defaultLanguage` inside `advanced` for older dashboards.
 
 ### Bulk products — POST `/admin/products/bulk`
 
@@ -782,15 +803,22 @@ admin `/api/admin/plugins/<name>/api/...` (404 while the plugin is off). How to 
 
 ### Media — `/admin/media`
 
-- `GET /admin/media` → `{ storage, files: [{ path, name, size, createdAt, kind, storage, usedBy }] }`
-  (local `uploads/` files, plus Cloudinary files when it is set up).
+- `GET /admin/media` → `{ storage: "local", files: [{ path, name, size, createdAt, kind, storage, usedBy }], cloudinaryImages }`
+  (the uploaded files, plus files left on Cloudinary while its settings are still in `.env`; `usedBy` counts
+  products, categories and the store's logo, favicon, sharing image and banner slides; `cloudinaryImages`: how many
+  Cloudinary files the store still uses).
 - `GET /admin/media/references` → `[{ kind: "product"|"category", id, name, slug, active, field: "image"|"images", index, path }]`
   (one entry per image; products without a main image have `path: ""`).
-- `POST /admin/media/replace` `{ "from": "media/a.jpg", "to": "uploads/b.jpg" }` → `{ from, to, products, categories }`.
+- `POST /admin/media/replace` `{ "from": "media/a.jpg", "to": "uploads/b.jpg" }` → `{ from, to, products, categories, settings }`
+  (also in the logo, favicon, sharing image and banner slides, unless `only` is given).
   `to: ""` removes the path: from galleries, and from main images (the first gallery photo then becomes the
   main image). A video `to` only goes into galleries. Optional `only: [{ kind, id }]` limits it to some items.
-- `DELETE /admin/media?path=uploads/x.jpg` deletes an uploaded file (local or Cloudinary). **409** while it
-  is still used, unless `&force=1`.
+- `DELETE /admin/media?path=uploads/x.jpg` deletes an uploaded file and its WebP copies (or a Cloudinary file).
+  **409** while it is still used, unless `&force=1`.
+- `POST /admin/media/import-cloudinary` `{ "limit": 5, "skip": ["https://res.cloudinary.com/…"] }` downloads up to
+  `limit` (1–20) Cloudinary files the store still uses, stores them like new uploads (photos optimized) and swaps every
+  reference (products, categories, store images). → `{ moved: [{ from, to, size, originalSize }], failed: [{ from, message }], remaining }`.
+  Call it again, with the failed URLs in `skip`, until `remaining` is 0. The files on Cloudinary are not deleted.
 
 ### Bulk import — `/admin/import`
 
@@ -833,8 +861,9 @@ POST/PUT/PATCH/DELETE under `/api/products`, `/api/categories`, `/api/admin`, `/
 
 Everything the store needs at start-up: `{ base, rates: { USD: 1, EUR: 0.91, EGP: 54.2, ... }, provider, providerUpdatedAt,
 updatedAt, stale, default, currencies: [{ code, decimals }] }`. `updatedAt` is the last successful update; `stale` is
-`true` when the rates are older than `RATES_TTL_HOURS` (a refresh then runs in the background). Only currencies with a
-rate are listed.
+`true` when the rates are older than `RATES_TTL_HOURS` (a refresh then runs in the background). `default` is the store's
+main currency and `currencies` the ones shoppers can pick (both chosen in Admin > Currency & language); only currencies
+with a rate are listed.
 
 ### GET `/currency/currencies`
 
@@ -848,7 +877,8 @@ rate are listed.
 
 The visitor's country and its currency: `{ "country": "EG", "currency": "EGP", "source": "ip-lookup" }`.
 `source` is `header` (a CDN country header such as `CF-IPCountry`), `ip-lookup` (api.country.is, then ipapi.co;
-cached per IP for a day) or `default` (unknown country, local address or no rate: `DEFAULT_CURRENCY`). Limited to
+cached per IP for a day) or `default` (unknown country, a currency the store doesn't offer, local address or no rate:
+the store's main currency). Limited to
 30 requests a minute per visitor. Outside production `?ip=<address>` tests another visitor's address.
 
 ### GET `/currency/convert?amount=19.99&to=EGP[&from=USD]`

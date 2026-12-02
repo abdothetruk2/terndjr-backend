@@ -25,6 +25,7 @@ const Product = require("../modules/product");
 const Category = require("../modules/category");
 const Coupon = require("../modules/coupon");
 const Subscriber = require("../modules/subscriber");
+const { UPLOAD_DIR, deleteLocal } = require("../utils/mediaStorage");
 
 const rand = crypto.randomBytes(3).toString("hex");
 const password = `Zz-${crypto.randomBytes(9).toString("base64url")}`;
@@ -313,11 +314,18 @@ async function main() {
   check("unblock", r.status === 200 && r.data.isBlocked === false);
 
   const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
+  const uploadStatus = await req("GET", "/api/admin/uploads/status", { token: adminToken });
+  check("uploads are stored on this server", uploadStatus.status === 200 && uploadStatus.data.storage === "local", JSON.stringify(uploadStatus.data));
   r = await req("POST", "/api/admin/uploads", { token: adminToken, raw: png, type: "image/png" });
   check("upload an image (201)", r.status === 201 && /^uploads\/[a-f0-9]{32}\.png$/.test(r.data.path), JSON.stringify(r.data));
   if (r.data?.path) created.uploads.push(r.data.path);
   const served = r.data?.path ? await fetch(`${BASE}/${r.data.path}`) : null;
   check("uploaded image is served", served?.status === 200 && served.headers.get("content-type") === "image/png");
+  if (uploadStatus.data?.optimize && r.data?.path) {
+    // Small WebP copies for the store pages (utils/mediaStorage.js)
+    const copy = await fetch(`${BASE}/${r.data.path.replace(/^uploads\//, "uploads/w480/").replace(/\.\w+$/, ".webp")}`);
+    check("its WebP copy is served", copy.status === 200 && copy.headers.get("content-type") === "image/webp");
+  }
   r = await req("POST", "/api/admin/uploads", { token: adminToken, raw: Buffer.from("<svg/>"), type: "image/png" });
   check("fake image refused (415)", r.status === 415);
 
@@ -342,6 +350,56 @@ async function main() {
   r = await req("PATCH", `/api/orders/${order3._id}/cancel`, { token: otherToken });
   p = await Product.collection.findOne({ _id: importedId });
   check("cancelling restocks it (1 → 2, sold 0)", r.status === 200 && p.stock === 2 && p.sold_count === 0, JSON.stringify({ status: r.status, stock: p.stock, sold: p.sold_count }));
+
+  // ------------------------------------------------------------------
+  section("Gift options");
+  const quote = (items) => req("POST", "/api/orders/quote", { token: otherToken, body: { items } });
+  r = await quote([
+    { product: untracked.id, quantity: 1 },
+    { product: untracked.id, quantity: 2, isGift: true, giftWrap: true, giftMessage: "  Alles Gute!\r\n\r\n\r\n\r\nDein Max‮  " },
+  ]);
+  const giftLines = r.data.items || [];
+  check("gift and plain lines of one product stay apart", r.status === 200 && giftLines.length === 2 && r.data.subtotal === 12 && giftLines[0].isGift === false && giftLines[1].isGift === true && giftLines[1].quantity === 2, JSON.stringify(r.data).slice(0, 300));
+  check("gift message cleaned (trimmed, one empty line at most, hidden characters removed)", giftLines[1]?.giftMessage === "Alles Gute!\n\nDein Max" && giftLines[1]?.giftWrap === true, JSON.stringify(giftLines[1]?.giftMessage));
+  r = await quote([
+    { product: untracked.id, quantity: 1, isGift: true, giftMessage: "Hi" },
+    { product: untracked.id, quantity: 2, isGift: true, giftMessage: " Hi " },
+  ]);
+  check("identical gift options are one line", r.status === 200 && r.data.items?.length === 1 && r.data.items[0].quantity === 3, JSON.stringify(r.data.items));
+  r = await quote([{ product: untracked.id, quantity: 1, isGift: false, giftWrap: true, giftMessage: "not a gift" }]);
+  check("not a gift: no wrapping and no message", r.status === 200 && r.data.items?.[0]?.giftWrap === false && r.data.items[0].giftMessage === "", JSON.stringify(r.data.items));
+  r = await quote([{ product: tracked.id, quantity: 2 }, { product: tracked.id, quantity: 2, isGift: true }]);
+  check("stock counts gift and plain lines together (2 + 2 of 3)", r.status === 200 && r.data.ok === false && r.data.problems.length === 1 && /Only 3 left/.test(r.data.problems[0].message), JSON.stringify(r.data.problems));
+  r = await quote([{ product: untracked.id, quantity: 1, isGift: true, giftMessage: "x".repeat(201) }]);
+  check("gift message over 200 characters (400)", r.status === 400 && r.data.message === "Gift message must be at most 200 characters", JSON.stringify(r.data));
+  r = await quote([{ product: untracked.id, quantity: 1, isGift: true, giftMessage: "x".repeat(200) }]);
+  check("gift message of exactly 200 characters", r.status === 200 && r.data.items?.[0]?.giftMessage.length === 200);
+  r = await quote([{ product: untracked.id, quantity: 1, isGift: "yes" }]);
+  check("isGift must be true or false (400)", r.status === 400, JSON.stringify(r.data));
+  r = await quote([{ product: untracked.id, quantity: 1, isGift: true, giftMessage: { $gt: "" } }]);
+  check("gift message must be text (400)", r.status === 400, JSON.stringify(r.data));
+
+  r = await req("POST", "/api/orders", {
+    token: otherToken,
+    body: { items: [{ product: untracked.id, quantity: 1, isGift: true, giftWrap: true, giftMessage: "Für Oma ❤" }, { product: untracked.id, quantity: 1 }], shippingAddress: address },
+  });
+  const giftOrder = r.data;
+  check("order with a gift line (201)", r.status === 201 && giftOrder.items?.length === 2, JSON.stringify(r.data).slice(0, 300));
+  r = await req("GET", `/api/orders/${giftOrder._id}`, { token: adminToken });
+  const savedLines = r.data.items || [];
+  check("gift options saved on its line, the plain line has none", savedLines[0]?.isGift === true && savedLines[0]?.giftWrap === true && savedLines[0]?.giftMessage === "Für Oma ❤" && savedLines[1]?.isGift === false && savedLines[1]?.giftWrap === false && savedLines[1]?.giftMessage === "", JSON.stringify(savedLines));
+  // An order saved before gift options existed (no gift fields at all)
+  const otherUser = await User.findOne({ username: other }).select("_id").lean();
+  const oldOrder = await Order.collection.insertOne({
+    user: otherUser._id, orderNumber: `ORD-ZZ-${rand}`.toUpperCase(),
+    items: [{ product: untracked._id ?? untracked.id, productId: untracked.id, name: { en: "Old line" }, price: 4, quantity: 1, subtotal: 4 }],
+    subtotal: 4, shippingFee: 0, discount: 0, totalPrice: 4, paymentMethod: "cash", paymentStatus: "pending", status: "pending",
+    createdAt: new Date(), updatedAt: new Date(),
+  });
+  r = await req("GET", `/api/orders/${oldOrder.insertedId}`, { token: otherToken });
+  check("an older order without gift fields still loads, as not a gift", r.status === 200 && r.data.items?.[0]?.isGift === false && r.data.items[0].giftMessage === "", JSON.stringify(r.data.items));
+  r = await req("GET", `/api/orders?search=${encodeURIComponent(`ORD-ZZ-${rand}`)}`, { token: adminToken });
+  check("the admin order list loads it too", r.status === 200 && r.data.length === 1, JSON.stringify(r.data).slice(0, 200));
 }
 
 async function cleanup() {
@@ -357,8 +415,8 @@ async function cleanup() {
     let files = 0;
     for (const upload of created.uploads) {
       const name = path.basename(upload);
-      const file = path.join(__dirname, "..", "uploads", name);
-      if (fs.existsSync(file)) { fs.unlinkSync(file); files++; }
+      if (fs.existsSync(path.join(UPLOAD_DIR, name))) files++;
+      await deleteLocal(name).catch(() => {}); // the file and its WebP copies
       if (mongoose.connection.db) {
         const bucket = new mongoose.mongo.GridFSBucket(mongoose.connection.db, { bucketName: "uploads" });
         for (const doc of await bucket.find({ filename: name }).toArray()) { await bucket.delete(doc._id); files++; }

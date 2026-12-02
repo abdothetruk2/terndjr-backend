@@ -4,6 +4,8 @@
 //
 // To add an option: add it here, add the same key to src/settings/schema.js in the
 // frontend (form + default), then read it with useSiteSettings() where it applies.
+const { SUPPORTED_CURRENCIES, DEFAULT_CURRENCY } = require("./currency");
+
 const LANGS = ["en", "de", "ar", "fr", "es"];
 
 const f = {
@@ -142,8 +144,17 @@ const SCHEMA = {
   advanced: {
     maintenance: f.bool(false),
     maintenanceMessage: f.loc(300),
-    languages: f.multi(LANGS, LANGS),
+  },
+  // The store's main language and currency, and which ones shoppers can switch to
+  // (Admin > Currency & language). Prices stay stored in BASE_CURRENCY (config/currency.js);
+  // the currencies are shown with daily exchange rates.
+  localization: {
     defaultLanguage: f.oneOf(LANGS, "en"),
+    languages: f.multi(LANGS, LANGS),
+    // New visitors get their browser's language when the store offers it (else the main one)
+    detectLanguage: f.bool(true),
+    defaultCurrency: f.oneOf(SUPPORTED_CURRENCIES, DEFAULT_CURRENCY),
+    currencies: f.multi(SUPPORTED_CURRENCIES, SUPPORTED_CURRENCIES),
   },
 };
 

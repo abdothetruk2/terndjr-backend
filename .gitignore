@@ -28,3 +28,7 @@ coverage/
 # Temporary files
 *.tmp
 *.temp
+
+# WebP copies of uploaded photos (the server makes them again when missing)
+uploads/w480/
+uploads/w960/

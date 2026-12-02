@@ -88,7 +88,7 @@ the dashboard (API keys, webhook secrets).
 | `siteSettings` | `await get()` the store settings (theme, texts, home sections…), `await update({ section: values })` — validated like the dashboard |
 | `plugins` | other plugins: `list()`, `isEnabled(name)`, `getConfig(name)` (their secrets hidden) |
 | `runHooks(name, payload)` | run a hook of your own (`"my-plugin:beforeX"`) so other plugins can change or stop it |
-| `media.save(buffer, { ext, kind, type })` | store an image/video like a dashboard upload (Cloudinary or `uploads/`) → `{ url, … }` |
+| `media.save(buffer, { ext, kind })` | store an image/video like a dashboard upload (photos optimized, in `uploads/`) → `{ path, size, type, width, height, … }` |
 
 ### Events (`api.on`) — after the fact
 
@@ -111,7 +111,7 @@ Listeners run after the response is sent. An error in a listener is only logged.
 
 | Hook | Payload | Use it to |
 | --- | --- | --- |
-| `order:beforeCreate` | `{ user, items, subtotal, shippingFee, discount, total, shippingAddress, couponCode, notes }` | refuse an order: `throw api.error(400, "…")` — the customer sees the message |
+| `order:beforeCreate` | `{ user, items, subtotal, shippingFee, discount, total, shippingAddress, couponCode, notes }` (each item: `{ productId, name, sku, price, quantity, subtotal, isGift, giftWrap, giftMessage }`) | refuse an order: `throw api.error(400, "…")` — the customer sees the message |
 | `product:beforeSave` | `{ data, existing, source }` | change `data` (the fields being saved: add a SKU, round prices…) or refuse with an error |
 | `user:beforeRegister` | `{ data: { username, email, phone }, source, profile? }` | refuse a sign-up (blocked domains, invite-only…) or change `data`; `profile` is the Google profile for Google sign-ups |
 

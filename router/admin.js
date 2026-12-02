@@ -66,6 +66,7 @@ router.post("/media/replace", media.replaceMedia);
 router.delete("/media", media.deleteMedia);
 router.post("/media/delete", media.deleteMany);
 router.post("/media/attach", bulk.attachMedia);
+router.post("/media/import-cloudinary", media.importCloudinary);
 
 // Bulk product import from Excel / CSV / Word / PDF
 router.get("/import/template.xlsx", importer.template);
@@ -82,10 +83,11 @@ router.post("/cache/clear", async (req, res) => {
 router.get("/subscribers", listSubscribers);
 router.delete("/subscribers/:id", deleteSubscriber);
 
-// Where uploads go (Cloudinary or the local uploads/ folder) and the size limits
+// Where uploads go (this server's uploads folder), whether photos are optimized, size limits
 router.get("/uploads/status", uploadStatus);
 
-// Raw image/video body (no multipart), parsed only after the admin check above
+// Raw image/video body (no multipart), parsed only after the admin check above.
+// Photos are optimized on this server (utils/imageOptimizer.js).
 router.post(
   "/uploads",
   express.raw({ type: Object.keys(MEDIA_TYPES), limit: MAX_BYTES }),
