@@ -1,8 +1,8 @@
 // Store appearance and plugin settings (Admin > Appearance, Admin > Plugins).
 //
-// GET  /api/settings                 public: theme, branding, banner, customCode, plugins (no secrets)
+// GET  /api/settings                 public: theme, branding, banner, customCode, localization, plugins (no secrets)
 // GET  /api/admin/settings           admin: the same + defaults
-// PUT  /api/admin/settings           admin: { theme?, branding?, banner?, customCode? } (each section replaced)
+// PUT  /api/admin/settings           admin: { theme?, branding?, banner?, customCode?, localization?, … } (each section replaced)
 // GET  /api/admin/plugins            admin: backend plugins with their state
 // PUT  /api/admin/plugins/:name      admin: { enabled?, config? } (frontend-only plugins too)
 const Setting = require("../modules/setting");
@@ -16,6 +16,7 @@ const KEY = "site";
 const LANGS = v.STORE_LANGUAGES || ["en", "de", "ar", "fr", "es"];
 
 const { SCHEMA, DEFAULTS: SCHEMA_DEFAULTS } = require("../config/settingsSchema");
+const { SUPPORTED_CURRENCIES, DEFAULT_CURRENCY } = require("../config/currency");
 
 const DEFAULTS = Object.freeze({
   ...SCHEMA_DEFAULTS,
@@ -248,9 +249,12 @@ function withoutSecrets(settings, mask = false) {
 
 // Cross-field rules
 function checkTogether(update, current) {
-  const advanced = update.advanced;
-  if (advanced && !advanced.languages.includes(advanced.defaultLanguage)) {
+  const localization = update.localization;
+  if (localization && !localization.languages.includes(localization.defaultLanguage)) {
     throw httpError(400, "The default language must be one of the enabled languages");
+  }
+  if (localization && !localization.currencies.includes(localization.defaultCurrency)) {
+    throw httpError(400, "The default currency must be one of the enabled currencies");
   }
   const auth = update.auth;
   if (auth && auth.googleLogin && !auth.googleClientId && !process.env.GOOGLE_CLIENT_ID) {
@@ -272,12 +276,59 @@ async function loadSettings() {
   return doc || { key: KEY };
 }
 
+// The store languages used to be part of `advanced` (until Dec 2026). Saved values that
+// were never moved to `localization` (migrateSettings) still count.
+function legacyLanguages(doc) {
+  if (doc.localization && Object.keys(doc.localization).length) return {};
+  const { languages, defaultLanguage } = doc.advanced || {};
+  return {
+    ...(Array.isArray(languages) && languages.length ? { languages } : {}),
+    ...(typeof defaultLanguage === "string" ? { defaultLanguage } : {}),
+  };
+}
+
+// Only languages and currencies this server knows (SUPPORTED_CURRENCIES can change in
+// .env), never an empty list, and the main ones always included
+function cleanLocalization(value) {
+  const pick = (list, options) => (Array.isArray(list) ? options.filter((o) => list.includes(o)) : []);
+  const languages = pick(value.languages, LANGS);
+  const currencies = pick(value.currencies, SUPPORTED_CURRENCIES);
+  const out = {
+    ...value,
+    languages: languages.length ? languages : [...LANGS],
+    currencies: currencies.length ? currencies : [...SUPPORTED_CURRENCIES],
+    detectLanguage: value.detectLanguage !== false,
+  };
+  if (!out.languages.includes(out.defaultLanguage)) out.defaultLanguage = out.languages[0];
+  if (!out.currencies.includes(out.defaultCurrency)) {
+    out.defaultCurrency = out.currencies.includes(DEFAULT_CURRENCY) ? DEFAULT_CURRENCY : out.currencies[0];
+  }
+  return out;
+}
+
 // Saved values over the defaults
 function merged(doc) {
   const out = {};
   for (const section of Object.keys(DEFAULTS)) out[section] = { ...DEFAULTS[section], ...(doc[section] || {}) };
   out.banner.slides = Array.isArray(doc.banner?.slides) ? doc.banner.slides : [];
+  out.localization = cleanLocalization({ ...DEFAULTS.localization, ...legacyLanguages(doc), ...(doc.localization || {}) });
+  // Also where store pages built before Dec 2026 look for them
+  out.advanced = { ...out.advanced, languages: out.localization.languages, defaultLanguage: out.localization.defaultLanguage };
   return out;
+}
+
+// Start-up: moves the store languages saved in `advanced` to `localization`, once
+async function migrateSettings() {
+  const doc = await Setting.findOne({ key: KEY }).lean();
+  if (!doc) return;
+  const legacy = legacyLanguages(doc);
+  if (!Object.keys(legacy).length) return;
+  const localization = cleanLocalization({ ...DEFAULTS.localization, ...legacy });
+  const result = await Setting.updateOne(
+    { key: KEY, $or: [{ localization: { $exists: false } }, { localization: {} }] },
+    { $set: { localization } },
+  );
+  if (result.modifiedCount) console.log("Store languages moved to Admin > Currency & language");
 }
 
 // Plugin state for the storefront: secret settings removed
@@ -428,4 +479,4 @@ async function initPluginState() {
   plugins.setState(doc.plugins || {});
 }
 
-module.exports = { getPublicSettings, getAdminSettings, updateSettings, listPlugins, updatePlugin, initPluginState, saveSettings, readSettings, savePluginState, DEFAULTS };
+module.exports = { getPublicSettings, getAdminSettings, updateSettings, listPlugins, updatePlugin, initPluginState, migrateSettings, saveSettings, readSettings, savePluginState, DEFAULTS };

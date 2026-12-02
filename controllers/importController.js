@@ -2,7 +2,7 @@
 //
 // POST /api/admin/import/parse?filename=&sheet=   raw file body (max 25 MB)
 //   -> { format, columns, rows, mapping, fields, sheets, warnings }
-//   Pictures inside Excel / Word rows are saved (Cloudinary or uploads/) and returned
+//   Pictures inside Excel / Word rows are saved (optimized, in uploads/) and returned
 //   in an extra "Pictures (in file)" column.
 // POST /api/admin/import/commit   { rows: [{ field: value }], options }
 //   rows use the field keys from `fields` (name.en, price, sku, ...), already mapped in the dashboard.

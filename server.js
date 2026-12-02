@@ -11,11 +11,11 @@ const couponRoutes = require("./router/coupon");
 const adminRoutes = require("./router/admin");
 const newsletterRoutes = require("./router/newsletter");
 const currencyRoutes = require("./router/currency");
-const { UPLOAD_DIR } = require("./controllers/uploadController");
+const { UPLOAD_DIR, COPY_FOLDERS, ensureCopy } = require("./utils/mediaStorage");
 const { languageMiddleware } = require("./utils/lang");
 const cache = require("./utils/cache");
 const plugins = require("./utils/plugins");
-const { getPublicSettings, initPluginState } = require("./controllers/settingsController");
+const { getPublicSettings, initPluginState, migrateSettings } = require("./controllers/settingsController");
 const cors = require("cors");
 const PORT = process.env.PORT || 3000;
 const MONGO_URI = process.env.MONGO_URI || "mongodb://127.0.0.1:27017/trendjr";
@@ -76,14 +76,27 @@ plugins.load(app);
 app.get("/api/plugins/:plugin/_store/:key", require("./controllers/pluginStoreController").getPublicKey);
 app.use("/api/plugins/:plugin", plugins.publicHandler);
 
-// Images and videos uploaded from the admin dashboard (POST /api/admin/uploads)
-// when Cloudinary is not set up (see utils/mediaStorage.js)
+// Images and videos uploaded from the admin dashboard (POST /api/admin/uploads), and the
+// WebP copies of the photos in uploads/w480 and uploads/w960 (see utils/mediaStorage.js)
+const UPLOAD_HEADERS = { maxAge: "30d", immutable: true }; // file names are random and never reused
 app.use("/uploads", express.static(UPLOAD_DIR, {
   index: false,
-  maxAge: "30d",
-  immutable: true, // file names are random and never reused
+  ...UPLOAD_HEADERS,
   setHeaders: (res) => res.set("X-Content-Type-Options", "nosniff"),
 }));
+// A copy that doesn't exist yet (a photo uploaded before copies were made): made now, once
+app.get("/uploads/:folder/:file", async (req, res, next) => {
+  if (!COPY_FOLDERS.includes(req.params.folder)) return next();
+  try {
+    const file = await ensureCopy(req.params.folder, req.params.file);
+    if (!file) return next();
+    res.set("X-Content-Type-Options", "nosniff");
+    res.sendFile(file, UPLOAD_HEADERS, (err) => { if (err && !res.headersSent) next(); });
+  } catch (err) {
+    console.warn(`Copy ${req.params.folder}/${req.params.file} could not be made: ${err.message}`);
+    next();
+  }
+});
 
 // 404 for unknown routes
 app.use((req, res) => {
@@ -119,6 +132,7 @@ async function start() {
   try {
     await mongoose.connect(MONGO_URI);
     console.log("MongoDB connected");
+    await migrateSettings().catch((err) => console.warn("Settings could not be updated to the new format:", err.message));
     await initPluginState();
     // Plugin on/off state is also re-read every minute (edits made straight in the
     // database, or by another server instance, are picked up)

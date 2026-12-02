@@ -22,7 +22,7 @@
 //   api.siteSettings               get() the store settings · update({ section: values }) (validated)
 //   api.plugins                    other plugins: list(), isEnabled(name), getConfig(name)
 //   api.runHooks(name, payload)    run your own hook ("my-plugin:beforeX") so other plugins can change it
-//   api.media.save(buffer, { ext, kind: "image"|"video", type }) -> { url, … } (Cloudinary or uploads/)
+//   api.media.save(buffer, { ext, kind: "image"|"video" }) -> { path: "uploads/…", size, … } (photos optimized)
 //   api.publicUser(user)           a user without sensitive fields (for your responses)
 // A turned-off plugin's routes answer 404, and its listeners, hooks and jobs don't run.
 const fs = require("fs");

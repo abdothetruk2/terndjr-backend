@@ -9,7 +9,8 @@
     "make-admin": "node scripts/createAdmin.js",
     "test:api": "node scripts/smoke-test.js",
     "dev": "nodemon server.js",
-    "plugin:new": "node scripts/newPlugin.js"
+    "plugin:new": "node scripts/newPlugin.js",
+    "media:optimize": "node scripts/optimizeUploads.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
@@ -23,6 +24,7 @@
     "mongoose": "^9.12.3",
     "nodemon": "^3.1.14",
     "pdf-parse": "^2.4.5",
-    "redis": "^6.4.0"
+    "redis": "^6.4.0",
+    "sharp": "^0.35.6"
   }
 }

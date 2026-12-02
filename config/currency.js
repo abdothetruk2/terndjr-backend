@@ -3,11 +3,12 @@
 // Product prices are stored in BASE_CURRENCY (USD) and never change; other
 // currencies are only a display conversion using cached exchange rates.
 //
-// Everything here can be changed without code edits through .env:
-//   BASE_CURRENCY=USD
-//   SUPPORTED_CURRENCIES=USD,EUR,GBP,EGP,SAR,AED          (replaces the list below)
+// The store's main currency and the ones shoppers can pick are chosen in the dashboard
+// (Admin > Currency & language, settings.localization). Through .env:
+//   BASE_CURRENCY=USD                                      (the currency prices are entered in)
+//   SUPPORTED_CURRENCIES=USD,EUR,GBP,EGP,SAR,AED          (what the dashboard offers; replaces the list below)
 //   COUNTRY_CURRENCY_MAP={"MA":"MAD","TN":"TND"}          (JSON, merged over the map below)
-//   DEFAULT_CURRENCY=USD                                   (unknown country / no rates)
+//   DEFAULT_CURRENCY=EUR                                   (main currency until one is chosen in the dashboard)
 
 const parseList = (value) => String(value || "").split(",").map((s) => s.trim().toUpperCase()).filter(Boolean);
 
@@ -58,8 +59,9 @@ const SUPPORTED_CURRENCIES = (() => {
 
 const COUNTRY_CURRENCY = { ...DEFAULT_COUNTRY_MAP, ...parseMap(process.env.COUNTRY_CURRENCY_MAP) };
 
+// EUR is what the store showed before the main currency could be chosen in the dashboard
 const DEFAULT_CURRENCY = (() => {
-  const code = (process.env.DEFAULT_CURRENCY || BASE_CURRENCY).toUpperCase();
+  const code = (process.env.DEFAULT_CURRENCY || "EUR").toUpperCase();
   return SUPPORTED_CURRENCIES.includes(code) ? code : BASE_CURRENCY;
 })();
 
