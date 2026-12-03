@@ -1,13 +1,16 @@
+const crypto = require("crypto");
 const jwt = require("jsonwebtoken");
 const bcrypt = require("bcrypt");
 const User = require("../modules/user");
+const Order = require("../modules/order");
 const httpError = require("../utils/httpError");
 const loginLimiter = require("../utils/loginLimiter");
 const events = require("../utils/events");
 const Setting = require("../modules/setting");
 const { DEFAULTS } = require("../config/settingsSchema");
 const { verifyGoogleIdToken } = require("../utils/googleAuth");
-const { verifyFacebookToken } = require("../utils/facebookAuth");
+const { verifyFacebookToken, parseSignedRequest } = require("../utils/facebookAuth");
+const { storeUrl } = require("../utils/urls");
 
 const SALT_ROUNDS = 12;
 const MIN_PASSWORD_LENGTH = 8;
@@ -222,6 +225,68 @@ async function socialSignIn(res, auth, provider, { id, email, picture, profile }
   res.status(created ? 201 : 200).json({ token: signToken(user), user: out, created });
 }
 
+// ---------------------------------------------------------------------------
+// Facebook "Data deletion request callback" (Meta for Developers > App settings > Basic >
+// "User data deletion" > "Data deletion callback URL"):
+//   <PUBLIC_API_URL>/api/auth/facebook/data-deletion
+// Meta calls it when someone removes the app from their Facebook account and asks for their
+// data to be deleted.
+// ---------------------------------------------------------------------------
+
+// Profile pictures served by Facebook
+const FACEBOOK_PICTURE = /^https:\/\/([\w-]+\.)*(fbcdn\.net|fbsbx\.com|facebook\.com)\//i;
+
+// Confirmation code: time + random part, signed (so the status page knows codes it issued)
+const deletionSignature = (id) => crypto.createHmac("sha256", process.env.JWT_SECRET).update(`fb-deletion:${id}`).digest("hex").slice(0, 12);
+function deletionCode() {
+  const id = `${Date.now().toString(36)}${crypto.randomBytes(4).toString("hex")}`;
+  return `${id}-${deletionSignature(id)}`.toUpperCase();
+}
+function readDeletionCode(code) {
+  const match = /^([0-9A-Z]{9,20})-([0-9A-F]{12})$/.exec(String(code || "").toUpperCase());
+  if (!match) return null;
+  const id = match[1].toLowerCase();
+  const expected = Buffer.from(deletionSignature(id));
+  const given = Buffer.from(match[2].toLowerCase());
+  if (expected.length !== given.length || !crypto.timingSafeEqual(expected, given)) return null;
+  const time = parseInt(id.slice(0, -8), 36);
+  return Number.isFinite(time) ? { requestedAt: new Date(time) } : null;
+}
+
+// POST /api/auth/facebook/data-deletion   (called by Meta: signed_request, form-encoded)
+// Deletes what came from Facebook: the link to the Facebook account and a Facebook profile
+// picture. An account that exists only through Facebook and has no orders is deleted
+// completely; orders are kept for the periods tax and commercial law require.
+async function facebookDataDeletion(req, res) {
+  const auth = await authSettings();
+  if (!auth.facebookAppSecret) throw httpError(503, "Facebook sign-in is not set up");
+  const data = parseSignedRequest(req.body?.signed_request, auth.facebookAppSecret);
+
+  const user = await User.findOne({ facebookId: String(data.user_id) }).select("+password");
+  if (user) {
+    const facebookOnly = !user.password && !user.googleId && user.role !== "admin";
+    if (facebookOnly && !(await Order.exists({ user: user._id }))) {
+      await User.deleteOne({ _id: user._id });
+    } else {
+      // updateOne: an account left without a sign-in method stays valid (it can be reached
+      // again with Google, or through support)
+      await User.updateOne(
+        { _id: user._id },
+        { $unset: { facebookId: 1 }, ...(FACEBOOK_PICTURE.test(user.avatar || "") ? { $set: { avatar: "" } } : {}) },
+      );
+    }
+  }
+  const code = deletionCode();
+  res.json({ url: `${storeUrl(req)}/privacy?deletion=${code}#data-deletion`, confirmation_code: code });
+}
+
+// GET /api/auth/facebook/data-deletion/:code   (the privacy page shows the status)
+async function facebookDeletionStatus(req, res) {
+  const info = readDeletionCode(req.params.code);
+  if (!info) throw httpError(404, "Unknown confirmation code");
+  res.json({ status: "completed", requestedAt: info.requestedAt });
+}
+
 // POST /api/auth/logout   (protected)
 async function logout(req, res) {
   await User.updateOne({ _id: req.user._id }, { $set: { isActive: false } });
@@ -316,4 +381,7 @@ async function resetPassword(req, res) {
   res.json({ message: "Password updated" });
 }
 
-module.exports = { register, login, logout, me, updateMe, resetPassword, googleLogin, facebookLogin, authOptions, publicUser };
+module.exports = {
+  register, login, logout, me, updateMe, resetPassword, googleLogin, facebookLogin, authOptions, publicUser,
+  facebookDataDeletion, facebookDeletionStatus,
+};

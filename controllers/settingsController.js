@@ -1,6 +1,6 @@
 // Store appearance and plugin settings (Admin > Appearance, Admin > Plugins).
 //
-// GET  /api/settings                 public: theme, branding, banner, customCode, localization, plugins (no secrets)
+// GET  /api/settings                 public: theme, branding, banner, customCode, localization, plugins (no secrets, no payments, no mail)
 // GET  /api/admin/settings           admin: the same + defaults
 // PUT  /api/admin/settings           admin: { theme?, branding?, banner?, customCode?, localization?, … } (each section replaced)
 // GET  /api/admin/plugins            admin: backend plugins with their state
@@ -10,6 +10,7 @@ const baseHttpError = require("../utils/httpError");
 const v = require("../utils/validate");
 const plugins = require("../utils/plugins");
 const events = require("../utils/events");
+const mailConfig = require("../utils/mail/config");
 
 const httpError = (status, message) => Object.assign(baseHttpError(status, message), { expose: true });
 const KEY = "site";
@@ -268,7 +269,37 @@ function checkTogether(update, current) {
   if (product && product.deliveryMin > product.deliveryMax) {
     throw httpError(400, "The earliest delivery day can't be after the latest one");
   }
+  const pay = update.payments;
+  if (pay) {
+    const env = (name) => String(process.env[name] || "").trim();
+    if (pay.stripe && !pay.stripeSecretKey && !env("STRIPE_SECRET_KEY")) throw httpError(400, "Enter the Stripe secret key to turn on Stripe");
+    if (pay.paypal && (!(pay.paypalClientId || env("PAYPAL_CLIENT_ID")) || !(pay.paypalClientSecret || env("PAYPAL_CLIENT_SECRET")))) {
+      throw httpError(400, "Enter the PayPal Client ID and Secret to turn on PayPal");
+    }
+    if (pay.mollie && !pay.mollieApiKey && !env("MOLLIE_API_KEY")) throw httpError(400, "Enter the Mollie API key to turn on Mollie");
+    if (pay.bankIban && !validIban(pay.bankIban)) throw httpError(400, "The IBAN is not valid: please check it");
+    if (pay.bankTransfer && (!pay.bankIban || !pay.bankHolder)) throw httpError(400, "Enter the account holder and the IBAN to offer bank transfer");
+    if (!pay.cod && !pay.bankTransfer && !pay.stripe && !pay.paypal && !pay.mollie) throw httpError(400, "Turn on at least one payment method");
+  }
+  if (update.integrations?.adsense && !update.integrations.adsenseClient) {
+    throw httpError(400, "Enter the AdSense publisher ID to show ads");
+  }
+  // An email service chosen in the dashboard needs its details (here or in .env)
+  if (update.mail && mailConfig.PROVIDERS.includes(update.mail.provider)) {
+    const problem = mailConfig.mailProblem(mailConfig.resolveMail(update.mail));
+    if (problem) throw httpError(400, problem);
+  }
   return current;
+}
+
+// IBAN check digits (ISO 13616: mod 97 = 1)
+function validIban(value) {
+  const iban = String(value).replace(/\s+/g, "").toUpperCase();
+  if (!/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(iban)) return false;
+  const digits = (iban.slice(4) + iban.slice(0, 4)).replace(/[A-Z]/g, (c) => String(c.charCodeAt(0) - 55));
+  let rest = 0;
+  for (const digit of digits) rest = (rest * 10 + Number(digit)) % 97;
+  return rest === 1;
 }
 
 async function loadSettings() {
@@ -317,10 +348,22 @@ function merged(doc) {
   return out;
 }
 
-// Start-up: moves the store languages saved in `advanced` to `localization`, once
+// Once: the store's Facebook page (the default of social.facebook) also for a store whose
+// social links were saved before that default existed. A link removed later stays removed.
+async function addFacebookPage(doc) {
+  if (doc.migrations?.facebookPage) return;
+  const set = { "migrations.facebookPage": true };
+  if (!doc.social?.facebook) set["social.facebook"] = DEFAULTS.social.facebook;
+  const result = await Setting.collection.updateOne({ _id: doc._id, "migrations.facebookPage": { $exists: false } }, { $set: set });
+  if (result.modifiedCount && set["social.facebook"]) console.log("Facebook page added to the social links (Admin > Appearance > Footer)");
+}
+
+// Start-up: one-time updates of saved settings. Moves the store languages saved in
+// `advanced` to `localization`, once.
 async function migrateSettings() {
   const doc = await Setting.findOne({ key: KEY }).lean();
   if (!doc) return;
+  await addFacebookPage(doc);
   const legacy = legacyLanguages(doc);
   if (!Object.keys(legacy).length) return;
   const localization = cleanLocalization({ ...DEFAULTS.localization, ...legacy });
@@ -347,9 +390,15 @@ function publicPlugins(state = {}) {
   return out;
 }
 
+// Sections only the server and the dashboard need: never sent to the storefront
+// (checkout reads GET /api/payments/options instead; mail is the email service)
+const SERVER_ONLY_SECTIONS = ["payments", "mail"];
+
 async function getPublicSettings(req, res) {
   const doc = await loadSettings();
-  res.json({ ...withoutSecrets(merged(doc)), plugins: publicPlugins(doc.plugins), updatedAt: doc.updatedAt || null });
+  const settings = withoutSecrets(merged(doc));
+  for (const section of SERVER_ONLY_SECTIONS) delete settings[section];
+  res.json({ ...settings, plugins: publicPlugins(doc.plugins), updatedAt: doc.updatedAt || null });
 }
 
 async function getAdminSettings(req, res) {
@@ -378,6 +427,20 @@ async function saveSettings(body) {
   const settings = merged(doc);
   events.emit("settings:updated", { settings, sections: Object.keys(update) });
   return { settings, updatedAt: doc.updatedAt };
+}
+
+// One section typed in the dashboard but not saved (e.g. for the test email): checked like
+// a save, and "••••••" replaced by the saved secret
+async function draftSection(section, body) {
+  if (!SCHEMA[section]) throw httpError(400, "Unknown settings section");
+  const draft = cleanSection(section, body);
+  if (SECRET_FIELDS.some(([s, key]) => s === section && draft[key] === SECRET_MASK)) {
+    const saved = await loadSettings();
+    for (const [s, key] of SECRET_FIELDS) {
+      if (s === section && draft[key] === SECRET_MASK) draft[key] = saved[section]?.[key] || "";
+    }
+  }
+  return draft;
 }
 
 // The current settings, defaults filled in (plugins: api.siteSettings.get())
@@ -479,4 +542,4 @@ async function initPluginState() {
   plugins.setState(doc.plugins || {});
 }
 
-module.exports = { getPublicSettings, getAdminSettings, updateSettings, listPlugins, updatePlugin, initPluginState, migrateSettings, saveSettings, readSettings, savePluginState, DEFAULTS };
+module.exports = { getPublicSettings, getAdminSettings, updateSettings, listPlugins, updatePlugin, initPluginState, migrateSettings, saveSettings, readSettings, savePluginState, draftSection, DEFAULTS };

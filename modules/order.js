@@ -117,10 +117,11 @@ const orderSchema = new mongoose.Schema({
     total: Number
   },
 
-  // Payment
+  // Payment. "card" is from before online payments (no longer offered); stripe, paypal and
+  // mollie are paid on the provider's page (utils/payments).
   paymentMethod: {
     type: String,
-    enum: ["cash", "card"],
+    enum: ["cash", "card", "bank_transfer", "stripe", "paypal", "mollie"],
     default: "cash"
   },
 
@@ -128,6 +129,22 @@ const orderSchema = new mongoose.Schema({
     type: String,
     enum: ["pending", "paid", "failed", "refunded"],
     default: "pending"
+  },
+
+  // Online payment: the provider's ids for the current attempt. Only the server's own
+  // question to the provider can change paymentStatus, never what a browser sends.
+  payment: {
+    provider: String,       // stripe | paypal | mollie
+    reference: String,      // Checkout Session (cs_…), PayPal order id, Mollie payment (tr_…)
+    transactionId: String,  // PaymentIntent (pi_…), PayPal capture id, Mollie payment id: for refunds
+    state: String,          // open | processing | paid | failed | cancelled | refunded
+    method: String,         // what the customer paid with, when the provider says (card, sepa_debit…)
+    amount: Number,         // what was asked for, in `currency`
+    currency: String,
+    attempts: Number,
+    startedAt: Date,
+    paidAt: Date,
+    checkedAt: Date,
   },
 
   // Order status
@@ -146,11 +163,35 @@ const orderSchema = new mongoose.Schema({
 
   notes: String,
 
-  cancelledAt: Date
+  cancelledAt: Date,
+
+  // When the order was marked delivered (the withdrawal period starts then)
+  deliveredAt: Date,
+
+  // Withdrawal declared with the withdrawal function (§ 356a BGB, "Withdraw from contract")
+  withdrawal: {
+    requestedAt: Date,
+    name: String,
+    email: String,
+    message: String,
+    source: String, // account | form
+  },
+
+  // The shop language the order was placed in (emails are written in it)
+  lang: String,
+
+  // Emails sent for this order (utils/mail): each one once
+  emails: {
+    received: Date,      // "we have received your order" (§ 312i BGB)
+    confirmation: Date,  // contract confirmation with terms and withdrawal policy (§ 312f BGB)
+  },
 
 }, {
   timestamps: true
 });
+
+// Webhooks find the order by the provider's id
+orderSchema.index({ "payment.reference": 1 }, { sparse: true });
 
 orderSchema.pre("validate", function () {
   if (!this.orderNumber) {

@@ -8,6 +8,14 @@ const { SUPPORTED_CURRENCIES, DEFAULT_CURRENCY } = require("./currency");
 
 const LANGS = ["en", "de", "ar", "fr", "es"];
 
+// The store's own Facebook page: shown in the footer until another one is saved
+const FACEBOOK_PAGE = "https://www.facebook.com/profile.php?id=61596505505412";
+// Bank details for "bank transfer" (spaces allowed, checked in settingsController too)
+const IBAN = /^([A-Z]{2}\d{2}[A-Z0-9 ]{11,40})?$/;
+const BIC = /^([A-Z]{6}[A-Z0-9]{2}([A-Z0-9]{3})?)?$/;
+// A server or domain name (or IPv4 address), e.g. smtp.hostinger.com
+const HOST = /^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*)?$/i;
+
 const f = {
   color: (d) => ({ type: "color", default: d }),
   colorOpt: () => ({ type: "colorOpt", default: "" }), // "" = automatic
@@ -117,7 +125,7 @@ const SCHEMA = {
     showSocial: f.bool(true),
   },
   social: {
-    facebook: f.url(), instagram: f.url(), tiktok: f.url(), x: f.url(), youtube: f.url(),
+    facebook: { ...f.url(), default: FACEBOOK_PAGE }, instagram: f.url(), tiktok: f.url(), x: f.url(), youtube: f.url(),
     linkedin: f.url(), pinterest: f.url(), telegram: f.url(), snapchat: f.url(),
   },
   seo: {
@@ -140,6 +148,69 @@ const SCHEMA = {
   // Outside services (Admin > Sign-in & services)
   integrations: {
     deeplApiKey: f.secret(/^([\w-]{20,60}(:fx)?)?$/, "must be a DeepL API key (like 1234…-abcd:fx)"),
+    // Google AdSense: the publisher ID is public by design (it is in every ad request).
+    // The site code loads on store pages only, never in the dashboard.
+    adsense: f.bool(false),
+    adsenseClient: f.text("", 30, /^(ca-pub-\d{10,20})?$/, "must look like ca-pub-1234567890123456"),
+  },
+  // Checkout payment methods (Admin > Payments). Provider keys are secrets: they stay on the
+  // server. An empty key field falls back to .env (STRIPE_SECRET_KEY, PAYPAL_CLIENT_ID, …).
+  payments: {
+    cod: f.bool(true), // cash on delivery
+    // Bank transfer in advance ("Vorkasse"): the order page shows these details
+    bankTransfer: f.bool(false),
+    bankHolder: f.text("", 100),
+    bankIban: f.text("", 42, IBAN, "must be an IBAN like DE89 3704 0044 0532 0130 00"),
+    bankBic: f.text("", 11, BIC, "must be a BIC like COBADEFFXXX"),
+    bankName: f.text("", 100),
+    bankDays: f.int(1, 30, 7), // days the customer has to pay
+    // Stripe: cards, Apple Pay, Google Pay, SEPA Direct Debit, Klarna, iDEAL, Bancontact, EPS,
+    // Przelewy24… (whatever is turned on in the Stripe dashboard)
+    stripe: f.bool(false),
+    stripeSecretKey: f.secret(/^((sk|rk)_(test|live)_\w{10,})?$/, "must be a Stripe secret key (sk_live_… or sk_test_…)"),
+    stripeWebhookSecret: f.secret(/^(whsec_\w{10,})?$/, "must be a Stripe webhook signing secret (whsec_…)"),
+    // PayPal Checkout (REST app from developer.paypal.com)
+    paypal: f.bool(false),
+    paypalMode: f.oneOf(["sandbox", "live"], "sandbox"),
+    paypalClientId: f.text("", 120, /^([\w-]{20,120})?$/, "must be the Client ID of a PayPal REST app"),
+    paypalClientSecret: f.secret(/^([\w-]{20,120})?$/, "must be the Secret of a PayPal REST app"),
+    // Mollie: cards, PayPal, SEPA, Klarna, iDEAL, Bancontact, EPS, Przelewy24, Trustly…
+    mollie: f.bool(false),
+    mollieApiKey: f.secret(/^((live|test)_\w{20,})?$/, "must be a Mollie API key (live_… or test_…)"),
+    // An online-payment order nobody paid is cancelled (stock given back) this many
+    // minutes after it was placed, once the provider confirms it wasn't paid. 0 = never.
+    holdMinutes: f.int(0, 10080, 60),
+  },
+  // Outgoing email (Admin > Sign-in & services > Email): order receipt, contract confirmation
+  // with the legal texts, withdrawal receipt, copies to the shop. Server only; empty fields
+  // fall back to .env (utils/mail/config.js).
+  mail: {
+    provider: f.oneOf(["", "off", "smtp", "brevo", "resend", "postmark", "mailgun", "sendgrid"], ""), // "" = MAIL_PROVIDER from .env, else off
+    from: f.email(), // sender address, e.g. shop@trend-gr.de (a domain the service may send for)
+    fromName: f.text("", 100), // "" = the store name
+    replyTo: f.email(), // "" = the store email
+    notify: f.email(), // gets a copy of new orders and withdrawals ("" = the store email)
+    smtpHost: f.text("", 200, HOST, "must be a server name like smtp.hostinger.com"),
+    smtpPort: f.int(1, 65535, 465), // 465 = SSL/TLS, 587 = STARTTLS
+    smtpUser: f.text("", 200),
+    smtpPass: f.secret(),
+    apiKey: f.secret(/^(\S{10,200})?$/, "must be the API key of the email service"),
+    mailgunDomain: f.text("", 200, HOST, "must be a domain like mg.trend-gr.de"),
+    mailgunRegion: f.oneOf(["eu", "us"], "eu"),
+  },
+  // The seller's legal details, shown on the imprint, privacy, terms and withdrawal pages
+  // (Admin > Appearance > Store info). Address, email and phone come from `store`.
+  legal: {
+    companyName: f.text("", 120),
+    representative: f.text("", 120),
+    registerCourt: f.text("", 120),
+    registerNumber: f.text("", 60),
+    vatId: f.text("", 20, /^([A-Z]{2}[A-Z0-9+*.]{2,13})?$/, "must be a VAT ID like DE123456789"),
+    smallBusiness: f.bool(false), // § 19 UStG: no VAT charged
+    contentResponsible: f.text("", 200),
+    hostingProvider: f.text("", 300),
+    supervisoryAuthority: f.text("", 300),
+    updated: f.text("", 10, /^(\d{4}-\d{2}-\d{2})?$/, "must be a date like 2026-12-03"),
   },
   advanced: {
     maintenance: f.bool(false),
