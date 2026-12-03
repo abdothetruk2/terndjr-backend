@@ -25,6 +25,8 @@ const round2 = (n) => Math.round(n * 100) / 100;
 const { localizedText } = require("../utils/lang");
 const { BASE_CURRENCY, isSupportedCurrency } = require("../config/currency");
 const { rateFor, convertAmount, getPublicRates } = require("../utils/exchangeRates");
+const payments = require("../utils/payments");
+const mail = require("../utils/mail");
 
 // The quote in the customer's display currency, computed here from the server's own
 // exchange rate (never from amounts sent by the browser). Each unit price is converted
@@ -401,15 +403,18 @@ async function quoteOrder(req, res) {
 
 // POST /api/orders
 // Body: { items: [{ product: <numeric id or _id>, quantity, isGift?, giftWrap?, giftMessage? }],
-//         shippingAddress, paymentMethod?, notes?, couponCode? }
+//         shippingAddress, paymentMethod?, notes?, couponCode?, currency? }
+// paymentMethod: cash (default) | bank_transfer | stripe | paypal | mollie — one that is
+// turned on in Admin > Payments. For the online ones the browser then asks
+// POST /api/payments/orders/:id/checkout for the payment page.
 // Prices, stock and the coupon discount are always checked here, never taken from the client.
 async function createOrder(req, res) {
-  const { items, shippingAddress, paymentMethod, notes, couponCode, currency } = req.body ?? {};
+  const { items, shippingAddress, paymentMethod = "cash", notes, couponCode, currency } = req.body ?? {};
 
   const address = cleanShippingAddress(shippingAddress);
-  if (paymentMethod !== undefined && paymentMethod !== "cash") {
-    throw httpError(400, "Card payments aren't available yet. Please choose cash on delivery.");
-  }
+  if (typeof paymentMethod !== "string") throw httpError(400, "paymentMethod must be text");
+  const paymentConfig = await payments.paymentSettings();
+  payments.assertMethodReady(paymentMethod, paymentConfig);
   const cleanNotes = v.text(notes, "Notes", { max: 500 }) ?? "";
 
   const quote = await buildQuote(items, couponCode);
@@ -433,8 +438,11 @@ async function createOrder(req, res) {
     shippingAddress: address,
     couponCode: couponCode || "",
     notes: cleanNotes,
+    paymentMethod,
   });
   const display = await displayAmounts(quote, currency);
+  // Online payments are charged in the currency the customer sees
+  payments.assertCurrency(paymentMethod, display?.code || BASE_CURRENCY);
 
   await reserveStock(quote.lines);
   let coupon = null;
@@ -458,7 +466,8 @@ async function createOrder(req, res) {
         giftMessage: line.giftMessage,
       })),
       shippingAddress: address,
-      paymentMethod: "cash",
+      paymentMethod,
+      lang: req.lang, // the emails for this order are written in it
       notes: cleanNotes,
       subtotal: quote.subtotal,
       shippingFee: quote.shippingFee,
@@ -602,9 +611,46 @@ async function updateOrderStatus(req, res) {
   }
 
   order.status = status;
+  // The withdrawal period starts with delivery
+  if (status === "delivered" && !order.deliveredAt) order.deliveredAt = new Date();
   await order.save();
   events.emit("order:statusChanged", { order: order.toJSON(), from, to: status, by: "admin" });
   res.json(order);
+}
+
+// POST /api/orders/withdrawal   (public: the withdrawal function must work without signing in)
+// Body: { orderNumber, name, email?, message? }. A signed-in owner may leave out the email;
+// anyone else must give the email address of the account that placed the order.
+// Records the declaration once (§ 356a BGB) and returns the receipt with date and time.
+async function withdrawOrder(req, res) {
+  const body = req.body ?? {};
+  const orderNumber = v.text(body.orderNumber, "Order number", { required: true, max: 40 }).toUpperCase();
+  const name = v.text(body.name, "Name", { required: true, max: 100 });
+  const email = (v.text(body.email, "Email", { max: 254 }) || "").toLowerCase();
+  const message = typeof body.message === "string" ? body.message.replace(HIDDEN_CHARACTERS, "").trim().slice(0, 1000) : "";
+  if (email && !/^\S+@\S+\.\S+$/.test(email)) throw httpError(400, "Please enter a valid email address");
+
+  const order = await Order.findOne({ orderNumber }).populate("user", "email");
+  const owner = Boolean(order && req.user && order.user?._id?.equals(req.user._id));
+  if (!order || (!owner && (!email || order.user?.email !== email))) {
+    throw httpError(404, "We couldn't find an order with this number for this email address");
+  }
+
+  // The acknowledgement of receipt goes out by email right away (durable medium); the
+  // response says whether it did, so the page can ask to print it otherwise
+  let emailed = false;
+  if (!order.withdrawal?.requestedAt) {
+    const withdrawal = { requestedAt: new Date(), name, email: email || order.user?.email || "", message, source: owner ? "account" : "form" };
+    const result = await Order.updateOne({ _id: order._id, "withdrawal.requestedAt": { $exists: false } }, { $set: { withdrawal } });
+    if (result.modifiedCount === 1) {
+      const saved = await Order.findById(order._id);
+      emailed = await mail.sendWithdrawalReceipt(saved, withdrawal).catch(() => false);
+      events.emit("order:withdrawn", { order: saved.toJSON(), withdrawal });
+    }
+  }
+  const saved = await Order.findById(order._id).lean();
+  const w = saved.withdrawal;
+  res.status(201).json({ orderNumber: saved.orderNumber, requestedAt: w.requestedAt, name: w.name, email: w.email, message: w.message, emailed });
 }
 
 // PATCH /api/orders/:id/payment   (admin)
@@ -631,4 +677,6 @@ module.exports = {
   getAllOrders,
   updateOrderStatus,
   updatePaymentStatus,
+  withdrawOrder,
+  cancelAndRestock, // utils/payments: unpaid online orders after the hold time
 };

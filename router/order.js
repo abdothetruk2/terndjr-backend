@@ -8,16 +8,21 @@ const {
   getAllOrders,
   updateOrderStatus,
   updatePaymentStatus,
+  withdrawOrder,
 } = require("../controllers/orderController");
-const { protect, admin } = require("../middleware/auth");
+const { protect, admin, optionalUser } = require("../middleware/auth");
 const rateLimit = require("../utils/rateLimit");
 
 const router = express.Router();
 
 const placeOrderLimit = rateLimit({ windowMs: 60 * 60 * 1000, max: 30, message: "Too many orders from this connection. Please try again later." });
 const quoteLimit = rateLimit({ windowMs: 10 * 60 * 1000, max: 300 });
+const withdrawalLimit = rateLimit({ windowMs: 60 * 60 * 1000, max: 15, message: "Too many requests. Please wait a moment and try again." });
 
-router.use(protect); // every order route requires login
+// Withdrawal function ("Withdraw from contract here"): open without signing in, by law
+router.post("/withdrawal", withdrawalLimit, optionalUser, withdrawOrder);
+
+router.use(protect); // every other order route requires login
 
 router.post("/quote", quoteLimit, quoteOrder);
 router.post("/", placeOrderLimit, createOrder);
