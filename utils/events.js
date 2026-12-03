@@ -8,7 +8,10 @@
 //   import:finished    { created, updated, deleted, failed }  a bulk import batch ended
 //   products:bulk      { action, ids, value }          a bulk action in Admin > Products
 //   order:statusChanged  { order, from, to, by }      by: "admin" | "user" (a customer cancelled)
-//   order:paymentChanged { order, from, to }
+//                                                     | "system" (online payment not made in time)
+//   order:paymentChanged { order, from, to, by? }     by: "stripe" | "paypal" | "mollie" when the
+//                                                     provider confirmed it (none: an admin changed it)
+//   order:withdrawn      { order, withdrawal }        the customer used "Withdraw from contract"
 //   user:registered    { user, source }                a new account; source: "password" | "google"
 //   user:login         { user, method }                method: "password" | "google"
 //
@@ -79,6 +82,6 @@ async function runHooks(name, payload) {
 
 const HOOKS = ["order:beforeCreate", "product:beforeSave", "user:beforeRegister"];
 
-const EVENTS = ["order:created", "order:statusChanged", "order:paymentChanged", "product:created", "product:updated", "product:deleted", "products:bulk", "settings:updated", "import:finished", "user:registered", "user:login"];
+const EVENTS = ["order:created", "order:statusChanged", "order:paymentChanged", "order:withdrawn", "product:created", "product:updated", "product:deleted", "products:bulk", "settings:updated", "import:finished", "user:registered", "user:login"];
 
 module.exports = { on, emit, hook, runHooks, setActiveCheck, EVENTS, HOOKS };

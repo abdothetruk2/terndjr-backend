@@ -1,0 +1,529 @@
+{
+  "imprint": {
+    "title": "Legal notice",
+    "intro": "Information pursuant to § 5 of the German Digital Services Act (DDG)",
+    "sections": [
+      {
+        "id": "provider",
+        "title": "Provider",
+        "blocks": [
+          {
+            "component": "companyDetails"
+          }
+        ]
+      },
+      {
+        "id": "responsible",
+        "when": "contentResponsible",
+        "title": "Responsible for the content under § 18(2) MStV",
+        "blocks": [
+          "{{contentResponsible}}"
+        ]
+      },
+      {
+        "id": "dispute",
+        "title": "Consumer dispute resolution",
+        "blocks": [
+          "We are neither willing nor obliged to take part in dispute resolution proceedings before a consumer arbitration board."
+        ]
+      },
+      {
+        "id": "links",
+        "title": "Liability for links",
+        "blocks": [
+          "Our website contains links to third-party websites whose content we cannot control. The respective provider is responsible for the content of the linked pages. If we become aware of an infringement, we will remove the link immediately."
+        ]
+      }
+    ]
+  },
+  "privacy": {
+    "title": "Privacy policy",
+    "intro": "This policy explains which personal data we process when you use our shop, what we use it for and what rights you have.",
+    "sections": [
+      {
+        "id": "controller",
+        "title": "1. Controller",
+        "blocks": [
+          "The controller responsible for data processing on this website within the meaning of the General Data Protection Regulation (GDPR) is:",
+          {
+            "component": "companyDetails"
+          },
+          "For questions about data protection, contact us at {{email}}."
+        ]
+      },
+      {
+        "id": "overview",
+        "title": "2. Overview",
+        "blocks": [
+          "We only process personal data where this is necessary to run this website and our shop, to handle your orders, or on the basis of your consent. We do not sell your data. We do not use automated decision-making, including profiling, within the meaning of Art. 22 GDPR.",
+          "The legal bases are in particular Art. 6(1)(a) GDPR (consent), (b) (contract and pre-contractual measures), (c) (legal obligation) and (f) (legitimate interests). Storing information on your device and accessing it is additionally governed by § 25 of the German Telecommunications Digital Services Data Protection Act (TDDDG)."
+        ]
+      },
+      {
+        "id": "hosting",
+        "title": "3. Hosting and server log files",
+        "blocks": [
+          {
+            "when": "hostingProvider",
+            "text": "This website and our shop server are hosted by the following service providers: {{hostingProvider}}. We have concluded data processing agreements with them (Art. 28 GDPR)."
+          },
+          {
+            "when": "!hostingProvider",
+            "text": "This website and our shop server are run by external service providers (hosts) with whom we have concluded data processing agreements (Art. 28 GDPR)."
+          },
+          "Each time you visit, technically necessary data is processed and stored in server log files: IP address, date and time, the page or file requested, the amount of data transferred, the referrer URL, browser and operating system. This is necessary to deliver the website and to keep it secure and stable (legitimate interests, Art. 6(1)(f) GDPR). Log data is deleted as soon as it is no longer needed for these purposes.",
+          "To protect against abuse, we limit the number of certain requests per IP address (e.g. sign-in attempts); for this, the server briefly keeps the IP address in memory."
+        ]
+      },
+      {
+        "id": "storage",
+        "title": "4. Storage in your browser (local storage and cookies)",
+        "blocks": [
+          "For the shop to work, we store some information in your browser's local storage:",
+          {
+            "list": [
+              "your cart and wishlist",
+              "the language and currency you chose, as well as cached exchange rates and shop settings (for faster loading)",
+              "your sign-in (a sign-in token) while you are signed in, and the sign-in method you used last"
+            ]
+          },
+          "This storage is strictly necessary to provide the service you requested (§ 25(2) no. 2 TDDDG; Art. 6(1)(b) and (f) GDPR). You can delete it at any time in your browser settings.",
+          {
+            "when": "!adsense",
+            "text": "We do not use cookies for analytics or advertising."
+          },
+          {
+            "when": "adsense",
+            "text": "We only use cookies and similar technologies for advertising with your consent (see “Advertising with Google AdSense”)."
+          }
+        ]
+      },
+      {
+        "id": "account",
+        "title": "5. Customer account",
+        "blocks": [
+          "You need a customer account to place orders. For this, we process your username, email address, password (only as an encrypted hash), your phone number and delivery address if you provide them, and your orders. The legal basis is Art. 6(1)(b) GDPR.",
+          "You can change your details in your customer account. How to have your account deleted is explained under “Deleting your data”."
+        ]
+      },
+      {
+        "id": "orders",
+        "title": "6. Orders and delivery",
+        "blocks": [
+          "When you order, we process your name, delivery address, phone number, email address, the items ordered, prices, payment method and status, your notes and, where applicable, gift options and gift messages in order to perform the contract (Art. 6(1)(b) GDPR).",
+          "We send you confirmations of your order and of a withdrawal by email; for this we use an email delivery service that processes the data on our behalf (Art. 28 GDPR).",
+          "For delivery, we pass your name, delivery address and, where needed for delivery, your phone number to the shipping company we use.",
+          "If you withdraw from the contract, we process the details of your withdrawal declaration (name, order number, email address, message and time) to handle the withdrawal and to be able to prove it (Art. 6(1)(b) and (c) GDPR).",
+          "We keep contract and invoice data for as long as statutory retention obligations apply, usually up to ten years (§ 257 HGB, § 147 AO; Art. 6(1)(c) GDPR)."
+        ]
+      },
+      {
+        "id": "payments",
+        "title": "7. Payment processing",
+        "blocks": [
+          "Depending on the payment method you choose, we pass the data needed for the payment (in particular name, email address, amount, currency and order number, and for PayPal also the delivery address) to the respective payment service provider (Art. 6(1)(b) GDPR). You enter card details, bank details and login credentials only on the payment provider's pages; they are not transmitted to us.",
+          "Payment service providers also process data under their own responsibility, for example to prevent fraud and to meet legal obligations (e.g. under anti-money-laundering law), and may carry out identity and credit checks. For payment methods offered through partners (e.g. Klarna or PayPal on the Stripe or Mollie payment page), their privacy notices also apply.",
+          {
+            "when": "cod",
+            "h": "Cash on delivery"
+          },
+          {
+            "when": "cod",
+            "text": "The shipping company collects the amount on delivery; for this it receives your name, your address and the amount."
+          },
+          {
+            "when": "bank",
+            "h": "Bank transfer (prepayment)"
+          },
+          {
+            "when": "bank",
+            "text": "You transfer the amount to our account. We receive your name, IBAN, the amount and the payment reference from our bank."
+          },
+          {
+            "when": "stripe",
+            "h": "Stripe"
+          },
+          {
+            "when": "stripe",
+            "text": "We process card payments and other payment methods (e.g. Apple Pay, Google Pay, Link, SEPA Direct Debit, Klarna, iDEAL, Bancontact, EPS, Przelewy24) via Stripe: Stripe Payments Europe, Limited, 1 Grand Canal Street Lower, Grand Canal Dock, Dublin, D02 H210, Ireland. You are redirected to a Stripe payment page for this. Stripe may also transfer data to Stripe, Inc. in the USA, which is certified under the EU-US Data Privacy Framework. Privacy notice: [stripe.com/privacy](https://stripe.com/privacy)."
+          },
+          {
+            "when": "paypal",
+            "h": "PayPal"
+          },
+          {
+            "when": "paypal",
+            "text": "If you pay with PayPal, you are redirected to PayPal: PayPal (Europe) S.à r.l. et Cie, S.C.A., 22–24 Boulevard Royal, L-2449 Luxembourg. For payment methods such as “Pay Later”, direct debit or card payment via PayPal, PayPal may carry out a credit check. Privacy notice: [paypal.com/legalhub/paypal/privacy-full](https://www.paypal.com/de/legalhub/paypal/privacy-full)."
+          },
+          {
+            "when": "mollie",
+            "h": "Mollie"
+          },
+          {
+            "when": "mollie",
+            "text": "We process further payment methods (e.g. credit card, PayPal, SEPA Direct Debit, bank transfer, Klarna, iDEAL, Bancontact, EPS) via Mollie: Mollie B.V., Keizersgracht 126, 1015 CW Amsterdam, Netherlands. You choose the payment method on a Mollie payment page. Privacy notice: [mollie.com/privacy](https://www.mollie.com/privacy)."
+          }
+        ]
+      },
+      {
+        "id": "google",
+        "when": "google",
+        "title": "8. Signing in with Google",
+        "blocks": [
+          "You can sign in or register with your Google account. The provider is Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Ireland (“Google”).",
+          "Google's sign-in service is only loaded from Google's servers when you click the Google button on the sign-in or registration page; Google then receives your IP address and browser data. This is necessary for the sign-in you asked for (Art. 6(1)(b) GDPR, § 25(2) no. 2 TDDDG). If you then choose your Google account and agree, we receive from Google only your name, email address, profile picture and Google account ID (scopes “openid”, “email” and “profile”). We do not receive your Google password.",
+          "We use this data only to create your customer account, to sign you in and to manage your account (Art. 6(1)(b) GDPR). We do not use it for advertising, do not sell it and do not share it with third parties unless this is necessary to fulfil your order or required by law.",
+          {
+            "note": "Our use and transfer to any other app of information received from Google APIs will adhere to the [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy), including the Limited Use requirements."
+          },
+          "You can revoke access at any time at [myaccount.google.com/permissions](https://myaccount.google.com/permissions). Google may also process data in the USA; Google LLC is certified under the EU-US Data Privacy Framework. Google's privacy policy: [policies.google.com/privacy](https://policies.google.com/privacy)."
+        ]
+      },
+      {
+        "id": "facebook",
+        "when": "facebook",
+        "title": "9. Signing in with Facebook",
+        "blocks": [
+          "You can sign in or register with your Facebook account. The provider is Meta Platforms Ireland Limited, Merrion Road, Dublin 4, D04 X2K5, Ireland (“Meta”).",
+          "The Facebook SDK is only loaded from Meta's servers when you click the Facebook button on the sign-in or registration page; Meta then receives your IP address and browser data. This is necessary for the sign-in you asked for (Art. 6(1)(b) GDPR, § 25(2) no. 2 TDDDG). If you then click “Continue with Facebook” again and agree, we receive your name, email address, profile picture and a user ID assigned for our shop. We do not receive your Facebook password.",
+          "We use this data only for your customer account (Art. 6(1)(b) GDPR) and never post anything on Facebook on your behalf.",
+          "You can remove the connection at any time in your Facebook settings under “Apps and websites”. Meta may also process data in the USA; Meta Platforms, Inc. is certified under the EU-US Data Privacy Framework. Meta's privacy policy: [facebook.com/privacy/policy](https://www.facebook.com/privacy/policy/)."
+        ]
+      },
+      {
+        "id": "data-deletion",
+        "title": "10. Deleting your data",
+        "blocks": [
+          "You can ask us at any time to delete your customer account and your data:",
+          "**By email:** Write to {{email}} with the subject “Data deletion” and the email address of your customer account. We delete your account within one month and confirm the deletion to you.",
+          "**If you signed in with Facebook:** Remove our shop in Facebook under “Settings & privacy” › “Settings” › “Apps and websites” and choose to have your data deleted. Meta tells us automatically. We then remove the link to Facebook and your Facebook profile picture; an account that exists only through Facebook and has no orders is deleted completely. You receive a confirmation code with which you can check the status here.",
+          "**If you signed in with Google:** Revoke access at [myaccount.google.com/permissions](https://myaccount.google.com/permissions) and write to us at {{email}} if you also want your account deleted.",
+          "Data we must keep because of statutory retention obligations (e.g. order and invoice data) is blocked until the retention periods end and deleted afterwards.",
+          {
+            "component": "deletionStatus"
+          }
+        ]
+      },
+      {
+        "id": "contact",
+        "title": "11. Contact",
+        "blocks": [
+          "If you contact us by email or phone, we process your details to handle your request (Art. 6(1)(b) GDPR for questions about orders, otherwise (f)). We delete them once the request has been dealt with and no retention obligations apply.",
+          {
+            "when": "whatsapp",
+            "h": "WhatsApp"
+          },
+          {
+            "when": "whatsapp",
+            "text": "You can message us on WhatsApp using our WhatsApp button. WhatsApp only opens when you click the button. The provider is WhatsApp Ireland Limited, Merrion Road, Dublin 4, D04 X2K5, Ireland; WhatsApp processes the data under its own responsibility, also in the USA. We receive your phone number, profile name and messages and use them only to answer your request (Art. 6(1)(b) or (f) GDPR). Please do not send us sensitive data via WhatsApp; you can also reach us by email. Privacy notice: [whatsapp.com/legal/privacy-policy-eea](https://www.whatsapp.com/legal/privacy-policy-eea)."
+          }
+        ]
+      },
+      {
+        "id": "newsletter",
+        "when": "newsletter",
+        "title": "12. Newsletter",
+        "blocks": [
+          "If you subscribe to our newsletter, we store your email address and the time you subscribed in order to send you offers and news (consent, Art. 6(1)(a) GDPR). You can withdraw your consent at any time with effect for the future, e.g. by email to {{email}}; we then remove your address from the list."
+        ]
+      },
+      {
+        "id": "social",
+        "title": "13. Social media links and sharing",
+        "blocks": [
+          "Our links to Facebook and other networks and the share buttons on the product pages (WhatsApp, Facebook, copy link) are plain links. No content from the networks is embedded; data is only transferred when you click a link. The privacy notice of the respective network then applies."
+        ]
+      },
+      {
+        "id": "currency",
+        "title": "14. Language, currency and country",
+        "blocks": [
+          "To show prices directly in your local currency, our server determines from your IP address the country you are visiting from. For this, the IP address may be sent to a geolocation service (api.country.is, or as a fallback ipapi.co of Kloudend, Inc., USA). Only the result (the country) is stored, for at most one day. The legal basis is our legitimate interest in a suitable presentation (Art. 6(1)(f) GDPR). You can choose the language and currency yourself at any time."
+        ]
+      },
+      {
+        "id": "fonts",
+        "title": "15. Fonts (Bunny Fonts)",
+        "blocks": [
+          "To display fonts, we load font files from Bunny Fonts, a service of BunnyWay d.o.o., Dunajska cesta 165, 1000 Ljubljana, Slovenia. For technical reasons, your IP address is transmitted to the provider's servers; according to the provider, no data is stored or passed on to third parties (no logs, no tracking). The legal basis is our legitimate interest in a consistent and fast presentation (Art. 6(1)(f) GDPR). Privacy notice: [bunny.net/privacy](https://bunny.net/privacy)."
+        ]
+      },
+      {
+        "id": "adsense",
+        "when": "adsense",
+        "title": "16. Advertising with Google AdSense",
+        "blocks": [
+          "We show ads on our shop pages via Google AdSense. The provider is Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Ireland.",
+          "Third-party vendors, including Google, use cookies to serve ads based on a user's prior visits to this website or other websites. Google's use of advertising cookies enables it and its partners to serve ads to users based on their visit to this site and/or other sites on the Internet.",
+          "We only use cookies and similar technologies for advertising with your consent (Art. 6(1)(a) GDPR, § 25(1) TDDDG). We obtain consent through a Google-certified consent management platform (a consent banner under the IAB Transparency & Consent Framework). Without consent, Google may serve non-personalised or limited ads. You can change or withdraw your choice at any time with effect for the future:",
+          {
+            "component": "cookieSettings"
+          },
+          "You can also turn off personalised advertising in Google's [Ad Settings](https://adssettings.google.com). You can opt out of third-party vendors' use of cookies for personalised advertising at [www.aboutads.info](https://www.aboutads.info/choices/) and [www.youronlinechoices.eu](https://www.youronlinechoices.eu/).",
+          "Google may also process data in the USA (EU-US Data Privacy Framework). How Google uses information from sites that use its services: [policies.google.com/technologies/partner-sites](https://policies.google.com/technologies/partner-sites). Privacy policy: [policies.google.com/privacy](https://policies.google.com/privacy)."
+        ]
+      },
+      {
+        "id": "recipients",
+        "title": "17. Recipients and processors",
+        "blocks": [
+          "We use carefully selected service providers (e.g. for hosting, delivering images and sending emails) that process data on our behalf and according to our instructions (Art. 28 GDPR). Beyond that, we only share data where this is necessary to perform the contract (e.g. with shipping companies and payment service providers), where you have consented, or where we are legally obliged to."
+        ]
+      },
+      {
+        "id": "transfers",
+        "title": "18. Transfers to third countries",
+        "blocks": [
+          "Some of the providers mentioned also process data outside the EU and the EEA, in particular in the USA. We only transfer data if there is an adequacy decision of the European Commission for the country (for certified companies in the USA: the EU-US Data Privacy Framework) or if appropriate safeguards such as the Commission's standard contractual clauses have been agreed (Art. 44 et seq. GDPR)."
+        ]
+      },
+      {
+        "id": "retention",
+        "title": "19. Storage period",
+        "blocks": [
+          "We store personal data only for as long as necessary for the respective purpose or as statutory retention periods require. We store account data until you have your account deleted, and order and invoice data for up to ten years (§ 257 HGB, § 147 AO)."
+        ]
+      },
+      {
+        "id": "rights",
+        "title": "20. Your rights",
+        "blocks": [
+          "You have the right to:",
+          {
+            "list": [
+              "access the data we hold about you (Art. 15 GDPR)",
+              "have inaccurate data rectified (Art. 16 GDPR)",
+              "erasure (Art. 17 GDPR) and restriction of processing (Art. 18 GDPR)",
+              "data portability (Art. 20 GDPR)",
+              "withdraw any consent you have given, with effect for the future (Art. 7(3) GDPR)",
+              "lodge a complaint with a data protection supervisory authority (Art. 77 GDPR), in particular in the Member State of your habitual residence, your place of work or the place of the alleged infringement"
+            ]
+          },
+          {
+            "when": "supervisoryAuthority",
+            "text": "The authority responsible for us is: {{supervisoryAuthority}}."
+          },
+          {
+            "note": "**Right to object (Art. 21 GDPR):** Where we process your data on the basis of legitimate interests (Art. 6(1)(f) GDPR), you can object to this processing at any time on grounds relating to your particular situation. You can object to processing for direct marketing purposes at any time without giving reasons."
+          },
+          "A message to {{email}} is all it takes."
+        ]
+      },
+      {
+        "id": "security",
+        "title": "21. Data security",
+        "blocks": [
+          "This website is transmitted in encrypted form (TLS). We store passwords only as a cryptographic hash."
+        ]
+      },
+      {
+        "id": "changes",
+        "title": "22. Changes",
+        "blocks": [
+          "We update this privacy policy when our services or the law change. The version published here applies."
+        ]
+      }
+    ]
+  },
+  "terms": {
+    "title": "Terms and conditions",
+    "intro": "Terms for orders in our online shop",
+    "sections": [
+      {
+        "id": "scope",
+        "title": "§ 1 Scope",
+        "blocks": [
+          "These general terms and conditions (T&Cs) apply to all orders you place through our online shop {{siteUrl}}. Different terms of the customer do not apply.",
+          "A consumer is any natural person who enters into a legal transaction for purposes that are predominantly outside their trade, business or profession (§ 13 BGB)."
+        ]
+      },
+      {
+        "id": "partner",
+        "title": "§ 2 Contracting party, contract language, contract text",
+        "blocks": [
+          "Your contracting party is {{contactLine}}.",
+          "The contract can be concluded in German or English. If the versions differ, the German version prevails.",
+          "We store the contract text (your order details) and send you your order details, these T&Cs and the withdrawal policy by email. You can also see your orders in your customer account under “My orders”; you can view, print or save these T&Cs here at any time."
+        ]
+      },
+      {
+        "id": "contract",
+        "title": "§ 3 Conclusion of the contract",
+        "blocks": [
+          "The presentation of the products in the shop is not a legally binding offer but an invitation to order.",
+          "You put products in the cart and enter your delivery address and payment method at checkout. Before submitting, you see an overview of your order and can correct your entries or cancel at any time. By clicking the “Buy now” button (German: “Zahlungspflichtig bestellen”), you make a binding offer to buy the goods in your cart.",
+          "We confirm receipt of your order by email without delay. This confirmation of receipt does not yet constitute acceptance of your offer.",
+          {
+            "when": "online",
+            "text": "If you choose an online payment method (via Stripe, PayPal or Mollie), the contract is concluded as soon as you complete the payment on the payment provider's page. If you do not complete the payment, no contract is concluded; the order is then cancelled automatically after some time."
+          },
+          {
+            "when": "offline",
+            "text": "For cash on delivery and bank transfer, the contract is concluded when we confirm your order (its status changes to “Confirmed”) or ship the goods."
+          },
+          "You receive the contract confirmation with the content of the contract, these T&Cs and the withdrawal policy by email, at the latest on delivery of the goods."
+        ]
+      },
+      {
+        "id": "prices",
+        "title": "§ 4 Prices and shipping costs",
+        "blocks": [
+          {
+            "when": "!smallBusiness",
+            "text": "All prices are final prices and include statutory VAT."
+          },
+          {
+            "when": "smallBusiness",
+            "text": "All prices are final prices. As a small business within the meaning of § 19 UStG, we do not charge VAT."
+          },
+          "Any shipping costs are shown in the cart and at checkout before you place your order.",
+          "If we show prices in another currency, we convert them at a current exchange rate. The total shown at checkout, in the currency shown there, is decisive.",
+          "For deliveries to countries outside the European Union, customs duties, taxes and fees may apply, which you have to bear."
+        ]
+      },
+      {
+        "id": "delivery",
+        "title": "§ 5 Delivery",
+        "blocks": [
+          "We deliver to the delivery address you give. The expected delivery time is shown on the product page and at checkout.",
+          "For payment by bank transfer (prepayment), the delivery period starts on the day after you instruct your bank to pay; for the other payment methods, on the day after the contract is concluded.",
+          "If an ordered product is not available, we inform you without delay and refund any payments already made without delay."
+        ]
+      },
+      {
+        "id": "payment",
+        "title": "§ 6 Payment",
+        "blocks": [
+          "The available payment methods are shown at checkout:",
+          {
+            "list": [
+              {
+                "when": "cod",
+                "text": "**Cash on delivery:** You pay the amount on delivery."
+              },
+              {
+                "when": "bank",
+                "text": "**Bank transfer (prepayment):** You transfer the amount to our account within {{bankDays}} days of ordering; you see our bank details after placing the order and in the order confirmation. We ship the goods once the payment has arrived."
+              },
+              {
+                "when": "online",
+                "text": "**Online payment** via Stripe, PayPal or Mollie (e.g. credit or debit card, Apple Pay, Google Pay, PayPal, Klarna, SEPA Direct Debit, iDEAL, Bancontact, EPS): You are redirected to the payment provider's page, whose terms also apply. Your account is charged when you complete the payment; for SEPA Direct Debit and bank transfer, later depending on the payment service."
+              }
+            ]
+          },
+          "The purchase price is due when the contract is concluded."
+        ]
+      },
+      {
+        "id": "retention-of-title",
+        "title": "§ 7 Retention of title",
+        "blocks": [
+          "The goods remain our property until they have been paid for in full."
+        ]
+      },
+      {
+        "id": "withdrawal",
+        "title": "§ 8 Right of withdrawal",
+        "blocks": [
+          "Consumers have a statutory right of withdrawal. The details are in our [withdrawal policy](/withdrawal). You can also declare your withdrawal with our [withdrawal function](/withdrawal#withdraw)."
+        ]
+      },
+      {
+        "id": "warranty",
+        "title": "§ 9 Warranty and guarantees",
+        "blocks": [
+          "The statutory rights for defects apply. For new goods, the limitation period for claims for defects against consumers is two years from delivery of the goods.",
+          "A guarantee only exists if it is expressly stated for the product concerned; your statutory rights remain unaffected.",
+          "If goods are delivered with obvious transport damage, please complain to the carrier straight away if possible and let us know. If you do not, this has no consequences for your statutory rights."
+        ]
+      },
+      {
+        "id": "liability",
+        "title": "§ 10 Liability",
+        "blocks": [
+          "We are liable without limitation for intent and gross negligence, for injury to life, body or health, under the Product Liability Act and to the extent of any guarantee we have given.",
+          "For a slightly negligent breach of an essential contractual obligation — one whose fulfilment makes the proper performance of the contract possible in the first place and on whose fulfilment you may regularly rely — our liability is limited to the foreseeable damage typical for the contract. Otherwise, liability for slight negligence is excluded."
+        ]
+      },
+      {
+        "id": "dispute",
+        "title": "§ 11 Dispute resolution",
+        "blocks": [
+          "We are neither willing nor obliged to take part in dispute resolution proceedings before a consumer arbitration board."
+        ]
+      },
+      {
+        "id": "final",
+        "title": "§ 12 Final provisions",
+        "blocks": [
+          "The law of the Federal Republic of Germany applies, excluding the UN Convention on Contracts for the International Sale of Goods. For consumers, this choice of law applies only insofar as it does not deprive them of the protection granted by mandatory provisions of the law of the country in which they have their habitual residence.",
+          "If you are a merchant, a legal entity under public law or a special fund under public law, the place of jurisdiction for all disputes arising from this contract is our place of business.",
+          "If individual provisions of these T&Cs are invalid, the rest of the contract remains valid."
+        ]
+      }
+    ]
+  },
+  "withdrawal": {
+    "title": "Withdrawal policy",
+    "intro": "Consumers have a fourteen-day right of withdrawal.",
+    "sections": [
+      {
+        "id": "withdraw",
+        "title": "Withdraw from contract",
+        "blocks": [
+          {
+            "component": "withdrawalForm"
+          }
+        ]
+      },
+      {
+        "id": "policy",
+        "title": "Right of withdrawal",
+        "blocks": [
+          "You have the right to withdraw from this contract within fourteen days without giving any reason.",
+          "The withdrawal period is fourteen days from the day on which you acquire, or a third party other than the carrier and indicated by you acquires, physical possession of the last good.",
+          "To exercise the right of withdrawal, you must inform us ({{contactLine}}) of your decision to withdraw from this contract by an unequivocal statement (e.g. a letter sent by post or an email). You may use the attached model withdrawal form, but it is not obligatory. You can also exercise your right of withdrawal online at {{withdrawalUrl}}. If you use this online function, we will send you, on a durable medium (e.g. by email) and without delay, an acknowledgement of receipt with information on the content of the withdrawal declaration and the date and time of its receipt.",
+          "To meet the withdrawal deadline, it is sufficient for you to send your communication concerning your exercise of the right of withdrawal before the withdrawal period has expired.",
+          {
+            "h": "Effects of withdrawal"
+          },
+          "If you withdraw from this contract, we shall reimburse to you all payments received from you, including the costs of delivery (with the exception of the supplementary costs resulting from your choice of a type of delivery other than the least expensive type of standard delivery offered by us), without undue delay and in any event not later than fourteen days from the day on which we are informed about your decision to withdraw from this contract. We will carry out such reimbursement using the same means of payment as you used for the initial transaction, unless you have expressly agreed otherwise; in any event, you will not incur any fees as a result of such reimbursement.",
+          "We may withhold reimbursement until we have received the goods back or you have supplied evidence of having sent back the goods, whichever is the earliest.",
+          "You shall send back the goods or hand them over to us without undue delay and in any event not later than fourteen days from the day on which you communicate your withdrawal from this contract to us. The deadline is met if you send back the goods before the period of fourteen days has expired.",
+          "You will have to bear the direct cost of returning the goods.",
+          "You are only liable for any diminished value of the goods resulting from the handling other than what is necessary to establish the nature, characteristics and functioning of the goods.",
+          {
+            "note": "End of the withdrawal policy"
+          }
+        ]
+      },
+      {
+        "id": "exceptions",
+        "title": "Exclusion and early expiry of the right of withdrawal",
+        "blocks": [
+          "The right of withdrawal does not apply to contracts for the supply of goods that are not prefabricated and for whose production an individual selection or determination by the consumer is decisive, or that are clearly tailored to the personal needs of the consumer.",
+          "The right of withdrawal expires early for contracts for the supply of sealed goods that are not suitable for return for reasons of health protection or hygiene if their seal has been removed after delivery."
+        ]
+      },
+      {
+        "id": "form",
+        "title": "Model withdrawal form",
+        "blocks": [
+          "(Complete and return this form only if you wish to withdraw from the contract.)",
+          {
+            "list": [
+              "To {{contactLine}}",
+              "I/We (*) hereby give notice that I/We (*) withdraw from my/our (*) contract of sale of the following goods (*)/for the provision of the following service (*)",
+              "Ordered on (*)/received on (*)",
+              "Name of consumer(s)",
+              "Address of consumer(s)",
+              "Signature of consumer(s) (only if this form is notified on paper)",
+              "Date"
+            ]
+          },
+          "(*) Delete as appropriate."
+        ]
+      }
+    ]
+  }
+}

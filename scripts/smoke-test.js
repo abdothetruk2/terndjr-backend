@@ -6,6 +6,8 @@
 // It creates its own "zz-test" accounts, products, categories, coupons, orders,
 // uploads and subscribers, and removes all of them at the end (even when a check
 // fails). It refuses to run against anything but localhost unless ALLOW_REMOTE=1.
+// The store's order emails are paused while it runs (its test orders would send them) and
+// put back at the end.
 const path = require("path");
 require("dotenv").config({ path: path.join(__dirname, "..", ".env"), quiet: true });
 const crypto = require("crypto");
@@ -25,11 +27,13 @@ const Product = require("../modules/product");
 const Category = require("../modules/category");
 const Coupon = require("../modules/coupon");
 const Subscriber = require("../modules/subscriber");
+const Setting = require("../modules/setting");
 const { UPLOAD_DIR, deleteLocal } = require("../utils/mediaStorage");
 
 const rand = crypto.randomBytes(3).toString("hex");
 const password = `Zz-${crypto.randomBytes(9).toString("base64url")}`;
 const created = { users: [], products: [], categories: [], coupons: [], uploads: [], subscribers: [] };
+let mailBefore = null; // the store's email settings while they are paused
 
 let passed = 0;
 const failures = [];
@@ -73,6 +77,12 @@ const address = { fullName: "ZZ Tester", phone: "+49 151 0000000", address: "1 T
 
 async function main() {
   await mongoose.connect(process.env.MONGO_URI || "mongodb://127.0.0.1:27017/trendjr");
+  // No order emails for the test orders (Admin > Sign-in & services > Email, or MAIL_PROVIDER)
+  const site = await Setting.collection.findOne({ key: "site" }, { projection: { mail: 1 } });
+  if (site?.mail?.provider !== "off" && (site?.mail?.provider || process.env.MAIL_PROVIDER)) {
+    mailBefore = { had: Boolean(site && "mail" in site), mail: site?.mail };
+    await Setting.collection.updateOne({ key: "site" }, { $set: { "mail.provider": "off" } }, { upsert: true });
+  }
 
   // ------------------------------------------------------------------
   section("Accounts & sign-in");
@@ -166,7 +176,7 @@ async function main() {
   r = await req("POST", "/api/orders", { token: userToken, body: { items: [{ product: tracked.id, quantity: 1 }], shippingAddress: { ...address, phone: "x" } } });
   check("order with an invalid phone (400)", r.status === 400);
   r = await req("POST", "/api/orders", { token: userToken, body: { items: [{ product: tracked.id, quantity: 1 }], shippingAddress: address, paymentMethod: "card" } });
-  check("card payment refused (400)", r.status === 400 && /cash on delivery/i.test(r.data.message));
+  check("a payment method that is not offered is refused (400)", r.status === 400 && /not available/i.test(r.data.message), JSON.stringify(r.data));
 
   r = await req("POST", "/api/coupons", { token: adminToken, body: { code: `ZZ${rand}`.toUpperCase(), type: "percent", value: 10, usageLimit: 1 } });
   check("create coupon", r.status === 201, JSON.stringify(r.data));
@@ -202,7 +212,7 @@ async function main() {
   })));
   const won = race.filter((x) => x.status === 201);
   p = await Product.findOne({ id: tracked.id }).lean();
-  check("concurrent orders never oversell (1 of 5 wins, stock 0)", won.length === 1 && race.filter((x) => x.status === 409).length === 4 && p.stock === 0, race.map((x) => x.status).join(","));
+  check("concurrent orders never oversell (1 of 5 wins, stock 0)", won.length === 1 && race.filter((x) => x.status === 409).length === 4 && p.stock === 0, race.map((x) => `${x.status} ${x.data?.message || ""}`).join(" | "));
   const order2 = won[0]?.data;
 
   // ------------------------------------------------------------------
@@ -405,6 +415,10 @@ async function main() {
 async function cleanup() {
   section("Cleanup");
   try {
+    if (mailBefore) {
+      await Setting.collection.updateOne({ key: "site" }, mailBefore.had ? { $set: { mail: mailBefore.mail } } : { $unset: { mail: "" } });
+      console.log("  order emails turned back on");
+    }
     const users = await User.find({ username: { $in: created.users } }).select("_id").lean();
     const orders = await Order.deleteMany({ user: { $in: users.map((u) => u._id) } });
     const products = await Product.deleteMany({ id: { $in: created.products } });
