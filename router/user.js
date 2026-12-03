@@ -1,5 +1,8 @@
 const express = require("express");
-const { register, login, logout, me, updateMe, resetPassword, googleLogin, facebookLogin, authOptions } = require("../controllers/authController");
+const {
+  register, login, logout, me, updateMe, resetPassword, googleLogin, facebookLogin, authOptions,
+  facebookDataDeletion, facebookDeletionStatus,
+} = require("../controllers/authController");
 const { protect } = require("../middleware/auth");
 const rateLimit = require("../utils/rateLimit");
 
@@ -12,6 +15,9 @@ router.post("/login", login);
 const socialLimit = rateLimit({ windowMs: 15 * 60 * 1000, max: 30, message: "Too many sign-in attempts. Please try again later." });
 router.post("/google", socialLimit, googleLogin);
 router.post("/facebook", socialLimit, facebookLogin);
+// Meta's data deletion callback (signed by Meta) and the status of a request
+router.post("/facebook/data-deletion", socialLimit, facebookDataDeletion);
+router.get("/facebook/data-deletion/:code", facebookDeletionStatus);
 router.get("/options", authOptions);
 router.post("/logout", protect, logout);
 router.get("/me", protect, me);

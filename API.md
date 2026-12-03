@@ -94,6 +94,8 @@ Every error returns a JSON body with a `message`:
 | GET    | `/auth/options`       | Public | Sign-in options (Google client ID, sign-ups open) |
 | POST   | `/auth/google`        | Public | Sign in / sign up with Google  |
 | POST   | `/auth/facebook`      | Public | Sign in / sign up with Facebook |
+| POST   | `/auth/facebook/data-deletion` | Meta | Meta's data deletion callback (signed) |
+| GET    | `/auth/facebook/data-deletion/:code` | Public | Status of a deletion request |
 
 `username`, `email`, `password` and `phone` must be text: anything else (e.g. an object such as
 `{ "$ne": null }`) is refused with **400**.
@@ -209,6 +211,24 @@ rules and answers as `/auth/google`. A Facebook account that shares no email add
 create a new account (**400**).
 
 The user object now also has `avatar`, `google`, `facebook` (linked accounts) and `hasPassword`.
+
+### POST `/auth/facebook/data-deletion`  (called by Meta)
+
+Paste `<PUBLIC_API_URL>/api/auth/facebook/data-deletion` in the Meta app under App settings > Basic >
+"Data deletion callback URL". Meta calls it (form-encoded `signed_request`, signed with the App Secret) when
+someone removes the app and asks for their data to be deleted.
+
+- The signature (HMAC-SHA256 with the App Secret) is checked; otherwise **400**. No App Secret set: **503**.
+- An account that exists only through Facebook (no password, no Google, not an admin) and has no orders is
+  deleted. Otherwise the Facebook link (`facebookId`) and a Facebook profile picture are removed; orders stay for
+  the periods tax and commercial law require (§ 147 AO, § 257 HGB).
+- **200** `{ "url": "<STORE_URL>/privacy?deletion=<code>#data-deletion", "confirmation_code": "<code>" }`, as
+  Meta requires. The privacy page shows the status of that code.
+
+### GET `/auth/facebook/data-deletion/:code`
+
+**200** `{ "status": "completed", "requestedAt": "..." }` for a code this server issued (codes are signed),
+**404** otherwise.
 
 ---
 
@@ -396,7 +416,7 @@ category to the new slug. A category with sub-categories can't get a parent. **2
 
 ## Orders — `/api/orders`
 
-All order routes require login. Orders are looked up by MongoDB `_id`.
+All order routes require login, except `POST /orders/withdrawal`. Orders are looked up by MongoDB `_id`.
 
 | Method | Path                    | Access          | Description                    |
 | ------ | ----------------------- | --------------- | ------------------------------ |
@@ -407,6 +427,7 @@ All order routes require login. Orders are looked up by MongoDB `_id`.
 | GET    | `/orders`               | Admin           | List all orders                |
 | PATCH  | `/orders/:id/status`    | Admin           | Change order status            |
 | PATCH  | `/orders/:id/payment`   | Admin           | Change payment status          |
+| POST   | `/orders/withdrawal`    | Public          | Withdraw from the contract (§ 356a BGB) |
 
 ### POST `/orders`
 
@@ -439,7 +460,11 @@ All order routes require login. Orders are looked up by MongoDB `_id`.
   `giftWrap` becomes `false` and `giftMessage` `""`, whatever was sent. The same product with other gift options is a
   separate order line; the same product with the same options is one line. Stock is checked over all lines of a product.
   `POST /orders/quote` takes the same items and returns these three fields on each line.
-- `paymentMethod`: `cash` (default) or `card`.
+- `paymentMethod`: `cash` (cash on delivery, the default), `bank_transfer` (prepayment to the account in Admin >
+  Payments), or an online payment: `stripe`, `paypal`, `mollie`. It must be turned on (and, for the online ones, have
+  its keys) in Admin > Payments, otherwise **400** "This payment method is not available right now…". An online
+  method must take the currency the order is shown in (PayPal and Mollie have a list, Stripe takes any), otherwise
+  **400**. An online order is placed unpaid; the customer then pays through `POST /payments/orders/:id/checkout`.
 - `couponCode` is optional; an unknown, inactive, expired, not-yet-valid or used-up code, or a subtotal below
   the coupon's minimum, gives **400** with the reason. A valid coupon's use is counted atomically.
 - Prices and the discount are calculated on the server, never taken from the request.
@@ -475,13 +500,61 @@ All order routes require login. Orders are looked up by MongoDB `_id`.
   "totalPrice": 8.98,
   "paymentMethod": "cash",
   "paymentStatus": "pending",
+  "payment": null,
   "status": "pending",
   "notes": "Call before delivery",
   "cancelledAt": null,
+  "deliveredAt": null,
+  "withdrawal": null,
   "createdAt": "...",
   "updatedAt": "..."
 }
 ```
+
+`payment` (online payments only): `{ provider, reference, transactionId, state, method, amount, currency, attempts,
+startedAt, paidAt, checkedAt }`. `reference` is the provider's checkout id (Stripe session `cs_…`, PayPal order id,
+Mollie `tr_…`); `transactionId` the payment itself (Stripe `pi_…`, PayPal capture id, Mollie `tr_…`); `state` is
+`open`, `processing` (finished, money on its way, e.g. SEPA Direct Debit), `paid`, `failed`, `cancelled` or
+`refunded`; `method` what the customer used (`card`, `sepa_debit`, `klarna`, `creditcard`, `banktransfer`, `paypal`…).
+`deliveredAt` is set when an admin marks the order delivered (the withdrawal period starts then).
+`withdrawal`: `{ requestedAt, name, email, message, source }` once the customer withdrew (`source`: `form` or `account`).
+`lang`: the language the order was placed in (its emails are in German for `de`, otherwise in English).
+`emails`: `{ received, confirmation }`, when the order receipt and the contract confirmation were emailed (see
+"Order emails" below).
+
+### POST `/orders/withdrawal`  (Public)
+
+The withdrawal function required since 19 June 2026 (§ 356a BGB): open without signing in.
+
+```json
+{ "orderNumber": "ORD-20261124-K3J9QX", "name": "Ahmed Ali", "email": "ahmed@example.com", "message": "optional" }
+```
+
+- Signed in as the order's customer, `email` may be left out; otherwise it must be the order's account email.
+- Unknown order number or another email: **404** "We couldn't find an order with this number for this email address"
+  (the same answer for both).
+- Sent again for the same order: the first request stays (same `requestedAt`).
+- **201** `{ orderNumber, requestedAt, name, email, message, emailed }` — the storefront shows it as the receipt.
+  `emailed`: whether the acknowledgement of receipt went out by email (it is sent before the answer; `false` when
+  email is off or the sending failed — the page then tells the customer to keep the receipt). Listeners get the
+  `order:withdrawn` event. Limited to 15 requests an hour per connection.
+
+### Order emails
+
+Sent by the server when an email service is set up (Admin > Sign-in & services > Email, or `.env`; see `mail` in
+the settings). A failed email never fails the order or the withdrawal: it is logged (without addresses).
+
+| When | To | What |
+|------|----|------|
+| An order is placed | customer | Order receipt (§ 312i BGB): the order, and for bank transfer the bank details. Not yet the acceptance. |
+| An order is placed | shop (`notify`) | Copy of the new order |
+| Paid online (Stripe, PayPal, Mollie), or the status becomes confirmed, processing, shipped or delivered | customer | Contract confirmation (§ 312f BGB) with the order, the terms (AGB), the withdrawal policy and the model withdrawal form — once per order |
+| A withdrawal is declared | customer | Acknowledgement of receipt with date and time (§ 356a BGB), right away |
+| A withdrawal is declared | shop (`notify`) | Copy of the withdrawal with the customer's message |
+
+The legal texts come from `config/legal/de.json` and `config/legal/en.json`, the same texts as the storefront's
+`src/legal/*.json`: after changing those, copy them here too. Dates and times are in `STORE_TIMEZONE`
+(default `Europe/Berlin`).
 
 ### GET `/orders`  (Admin)
 
@@ -519,6 +592,134 @@ Allowed values: `pending`, `confirmed`, `processing`, `shipped`, `delivered`, `c
 
 Allowed values: `pending`, `paid`, `failed`, `refunded`.
 **200** — the updated order.
+
+## Payments — `/api/payments`
+
+Online payments go through the providers' own payment pages: card data never passes through this server.
+Keys are entered in Admin > Payments (or `.env`, see `.env.example`); a key saved in the dashboard wins.
+
+| Provider | Methods (as turned on in the provider's dashboard) | Keys |
+| -------- | -------------------------------------------------- | ---- |
+| Stripe Checkout | cards, Apple Pay, Google Pay, Link, SEPA Direct Debit, Klarna, iDEAL, Bancontact, EPS, Przelewy24, PayPal… | secret key `sk_…`, webhook signing secret `whsec_…` |
+| PayPal Checkout | PayPal, Pay Later, cards through PayPal | REST app Client ID + Secret, `sandbox` or `live` |
+| Mollie | cards, PayPal, SEPA Direct Debit, bank transfer, Klarna, iDEAL, Bancontact, EPS, Przelewy24, Twint… | API key `test_…` / `live_…` |
+
+Rule: the browser never tells the server that an order is paid. The server asks the provider itself — when the
+customer comes back to the order page (`verify`), when a webhook arrives (a webhook only means "look again") and every
+5 minutes in the background. Unpaid online orders are cancelled after the hold time (Admin > Payments, default 60
+minutes; 0 = never) and their stock and coupon go back; a payment on its way (SEPA, bank transfer) is never cancelled.
+
+| Method | Path | Access | Description |
+| ------ | ---- | ------ | ----------- |
+| GET | `/payments/options` | Public | What checkout offers now |
+| POST | `/payments/orders/:id/checkout` | Owner | Start (or restart) the payment: `{ method? }` → payment page URL |
+| POST | `/payments/orders/:id/verify` | Owner or Admin | Ask the provider again → the order |
+| POST | `/payments/webhooks/stripe` | Stripe | Webhook (signed) |
+| POST | `/payments/webhooks/paypal` | PayPal | Webhook |
+| POST | `/payments/webhooks/mollie` | Mollie | Webhook (`id=tr_…`) |
+| GET | `/admin/payments` | Admin | Which providers are ready, URLs to paste |
+| POST | `/admin/payments/test` | Admin | Check keys before saving |
+
+### GET `/payments/options`
+
+```json
+{
+  "methods": [
+    { "id": "cash", "currencies": null },
+    { "id": "bank_transfer", "currencies": null },
+    { "id": "stripe", "currencies": null, "test": true },
+    { "id": "paypal", "currencies": ["AUD", "BRL", "CAD", "…", "USD"], "test": false },
+    { "id": "mollie", "currencies": ["AED", "AUD", "…", "ZAR"], "test": false }
+  ],
+  "bankTransfer": { "holder": "Trend GmbH", "iban": "DE89 3704 0044 0532 0130 00", "bic": "COBADEFFXXX", "bank": "…", "days": 7 },
+  "holdMinutes": 60
+}
+```
+
+Only methods that are turned on and have their keys. `currencies: null` means any; checkout hides a method that
+can't take the shopper's currency. `test: true` when the keys are test/sandbox keys.
+
+### POST `/payments/orders/:id/checkout`
+
+`{ "method": "stripe" }` (optional: switch to another online method; default the order's `paymentMethod`).
+**200** `{ "url": "https://checkout.stripe.com/…", "order": { … } }` — send the customer to `url`. `url` is `null`
+when nothing is left to pay (an earlier attempt was paid meanwhile, e.g. in another tab).
+
+- The provider sends the customer back to `<storefront>/orders/<id>?payment=return` (or `?payment=cancelled`).
+  The storefront is the request's `Origin` when it is in `CORS_ORIGIN`, else `STORE_URL`.
+- An open earlier attempt is closed first, so one order can't be paid twice. Each attempt has its own idempotency key.
+- **400**: not an online method, method off, currency not taken, order cancelled or already paid. **403**: not your
+  order. **409**: the order changed meanwhile. **400/502** "The payment could not be started…" when the provider refused
+  or can't be reached (the provider's own words are in the server log).
+
+### POST `/payments/orders/:id/verify`
+
+No body. Asks the provider about the order's current payment, saves the answer and returns the order. PayPal:
+an approved payment is captured here. When the provider can't be reached, the order is returned as it is.
+
+### Webhooks — URLs to paste
+
+| Where | URL | Events |
+| ----- | --- | ------ |
+| Stripe Dashboard > Developers > Webhooks | `<PUBLIC_API_URL>/api/payments/webhooks/stripe` | `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`, `charge.refunded` |
+| PayPal app > Webhooks | `<PUBLIC_API_URL>/api/payments/webhooks/paypal` | Checkout order approved, Payment capture completed / denied / pending / refunded |
+| Mollie | nothing to paste: each payment carries its webhook URL (only when `PUBLIC_API_URL` is a public address) | — |
+
+The Stripe webhook needs the signing secret (`whsec_…`) in Admin > Payments: unsigned or wrongly signed calls get
+**400**, and so do calls older than 5 minutes. Webhooks about unknown payments get **200** and change nothing.
+Without webhooks payments are still confirmed (order page and background check), only later.
+
+### GET `/admin/payments`  (Admin)
+
+```json
+{
+  "providers": {
+    "stripe": { "enabled": true, "configured": true, "ready": true, "mode": "test", "currencies": null,
+                "webhookUrl": "https://api.trend-gr.de/api/payments/webhooks/stripe", "webhookSecret": true },
+    "paypal": { "enabled": false, "configured": false, "ready": false, "mode": null, "currencies": ["…"], "webhookUrl": "…" },
+    "mollie": { "…": "…" }
+  },
+  "ready": ["cash", "stripe"],
+  "sources": { "stripeSecretKey": "settings", "stripeWebhookSecret": "env", "paypalClientId": null, "paypalClientSecret": null, "mollieApiKey": null },
+  "storeUrl": "https://trend-gr.de",
+  "apiUrl": "https://api.trend-gr.de",
+  "apiPublic": true
+}
+```
+
+`sources`: where each key comes from (`settings`, `env` or none). `apiPublic: false` (e.g. localhost): providers
+can't reach the webhooks yet; payments are confirmed by the order page and the background check.
+
+### POST `/admin/payments/test`  (Admin)
+
+`{ "provider": "stripe", "stripeSecretKey": "sk_test_…" }` — keys typed in the form are tested before saving;
+`"••••••"` or nothing means the saved key. Also `paypalClientId`, `paypalClientSecret`, `paypalMode`, `mollieApiKey`.
+**200** `{ "ok": true, "mode": "test", "account": "Shop name", "methods": ["card", "sepa_debit", "klarna"] }` or
+`{ "ok": false, "mode": "test", "error": "Invalid API Key provided: sk_test_****" }` (the provider's own words).
+
+### GET `/admin/mail`  (Admin)
+
+The email service in use: `{ provider, envProvider, ready, problem, from, fromName, replyTo, notify, sources }`.
+`provider`: `off`, `smtp`, `brevo`, `resend`, `postmark`, `mailgun` or `sendgrid`; `envProvider`: `MAIL_PROVIDER`
+from `.env` (or `null`); `problem`: what is missing (`null` when ready); `sources`: for `provider`, `from`, `smtpHost`,
+`smtpUser`, `smtpPass`, `apiKey`, `mailgunDomain` whether the value comes from `"settings"`, `"env"` or nowhere (`null`).
+
+### POST `/admin/mail/test`  (Admin)
+
+`{ "to": "me@example.com", "lang": "de", "mail": { …the Email fields as typed… } }` sends a test email with the
+typed settings, before saving them (`"••••••"` = the saved secret; without `mail`, the saved settings). `to` empty:
+the signed-in admin's address. **200** `{ "ok": true, "provider": "smtp", "from": "shop@trend-gr.de", "to": "…" }`
+or `{ "ok": false, "error": "sign-in (user name or password wrong?): the mail server answered 535 …" }` (the mail
+server's or service's own words). At most 30 in 10 minutes.
+
+### Testing without real accounts
+
+`npm run test:payments` starts a server with a local fake of the Stripe, PayPal and Mollie APIs, of a mail server
+and of the email services' APIs, and runs the whole flow (checkout, webhooks, capture, refunds, retries, switching
+methods, the background check, the withdrawal form, the order emails, Meta's data deletion callback) against the
+local database, then removes its test data and puts the settings back. Nothing is sent anywhere.
+To try the real payment pages, use test keys: Stripe test mode (card `4242 4242 4242 4242`), a PayPal sandbox app,
+a Mollie `test_…` key.
 
 ---
 
@@ -756,6 +957,27 @@ the ones shoppers can switch to), and more `theme` options (text, sale, header a
 page width, shadows, reduced motion). Links must start with `/`, `https://`, `mailto:` or `tel:`; the default
 language must be one of the enabled languages and the default currency one of the enabled currencies. The answers
 still repeat `languages` / `defaultLanguage` inside `advanced` for older dashboards.
+
+More sections for the legal pages, payments and ads:
+
+- `legal` — company details for the imprint and the legal pages: `companyName`, `representative`, `registerCourt`,
+  `registerNumber`, `vatId` (e.g. `DE123456789`), `smallBusiness` (§ 19 UStG), `contentResponsible` (§ 18 MStV),
+  `hostingProvider`, `supervisoryAuthority`, `updated` (`YYYY-MM-DD`, shown as "last updated").
+- `payments` — Admin > Payments: `cod`, `bankTransfer` with `bankHolder`, `bankIban` (check digits verified),
+  `bankBic`, `bankName`, `bankDays` (1–30); `stripe` + `stripeSecretKey`, `stripeWebhookSecret`; `paypal` +
+  `paypalMode` (`sandbox|live`), `paypalClientId`, `paypalClientSecret`; `mollie` + `mollieApiKey`; `holdMinutes`
+  (0–10080). Keys are secrets (masked as `"••••••"` for the dashboard; sending the mask back keeps the saved key). A
+  provider can only be turned on with its keys (here or in `.env`), and at least one method must stay on.
+  **This section is not in `GET /settings`**: checkout uses `GET /payments/options`.
+- `integrations` — also `adsense` (on/off) and `adsenseClient` (the AdSense publisher ID, `ca-pub-` + digits; needed
+  to turn ads on). The storefront loads the AdSense code on store pages only.
+- `mail` — Admin > Sign-in & services > Email: `provider` (`""` = `MAIL_PROVIDER` from `.env`, else off; `off`,
+  `smtp`, `brevo`, `resend`, `postmark`, `mailgun`, `sendgrid`), `from` (sender address), `fromName` (default: the
+  store name), `replyTo` and `notify` (default: the store email), `smtpHost`, `smtpPort` (465 = SSL/TLS, 587 =
+  STARTTLS), `smtpUser`, `smtpPass`, `apiKey`, `mailgunDomain`, `mailgunRegion` (`eu|us`). `smtpPass` and `apiKey` are
+  secrets (masked). Empty fields fall back to `.env` (`MAIL_FROM`, `SMTP_HOST`, … see `.env.example`). A service
+  chosen here can only be saved with what it needs. **Not in `GET /settings`.**
+- `social.facebook` defaults to the store's Facebook page.
 
 ### Bulk products — POST `/admin/products/bulk`
 

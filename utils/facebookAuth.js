@@ -59,4 +59,26 @@ async function verifyFacebookToken(accessToken, appId, appSecret) {
   };
 }
 
-module.exports = { verifyFacebookToken, APP_ID_PATTERN, SECRET_PATTERN };
+// Meta's "signed_request" (data deletion callback): "<signature>.<payload>", both base64url;
+// the signature is HMAC-SHA256 of the payload text with the App Secret. Returns the payload
+// ({ user_id, algorithm, issued_at, … }) or throws 400.
+function parseSignedRequest(signedRequest, appSecret) {
+  if (typeof signedRequest !== "string" || signedRequest.length > 4096 || !appSecret) throw httpError(400, "Invalid signed request");
+  const [encodedSig, payload] = signedRequest.split(".", 2);
+  if (!encodedSig || !payload) throw httpError(400, "Invalid signed request");
+  const signature = Buffer.from(encodedSig, "base64url");
+  const expected = crypto.createHmac("sha256", appSecret).update(payload).digest();
+  if (signature.length !== expected.length || !crypto.timingSafeEqual(signature, expected)) {
+    throw httpError(400, "Invalid signed request");
+  }
+  let data;
+  try {
+    data = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
+  } catch {
+    throw httpError(400, "Invalid signed request");
+  }
+  if (String(data?.algorithm).toUpperCase() !== "HMAC-SHA256" || !data.user_id) throw httpError(400, "Invalid signed request");
+  return data;
+}
+
+module.exports = { verifyFacebookToken, parseSignedRequest, APP_ID_PATTERN, SECRET_PATTERN };
