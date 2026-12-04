@@ -299,7 +299,7 @@ Body: fields from the product object above. Validation:
 | `slug` | lowercase letters, numbers and single hyphens; generated from the English name when omitted |
 | `sku` | optional, unique, max 64 characters |
 | `image` | an `http(s)://` URL, or a `media/…` or `uploads/…` path (a photo: videos are refused with **400**) |
-| `images` | list of up to 12 extra photos **or videos** (`.mp4`, `.webm`, `.mov`, Cloudinary video URLs), each an `http(s)://` URL or `media/…` / `uploads/…` path (empty entries and repeats are dropped); `[]` or `null` removes them |
+| `images` | list of up to 12 extra photos **or videos** (`.mp4`, `.webm`, `.mov`), each an `http(s)://` URL or `media/…` / `uploads/…` path (empty entries and repeats are dropped); `[]` or `null` removes them |
 | `category` | slug of an existing category, or `null` |
 | `featured`, `flash_sale`, `is_active` | `true` / `false` |
 
@@ -414,7 +414,7 @@ All order routes require login. Orders are looked up by MongoDB `_id`.
 {
   "items": [
     { "product": 12, "quantity": 2 },
-    { "product": 12, "quantity": 1, "isGift": true, "giftWrap": true, "giftMessage": "Alles Gute!" },
+    { "product": 12, "quantity": 1, "isGift": true },
     { "product": "665f1c2e9b1d4a0012345678", "quantity": 1 }
   ],
   "shippingAddress": {
@@ -434,14 +434,16 @@ All order routes require login. Orders are looked up by MongoDB `_id`.
 - `items` is required and must not be empty (at most 100 items).
 - `product` can be the product's numeric `id` or its MongoDB `_id`.
 - `quantity` must be a whole number from 1 to 1000 (for one product, over all its lines).
-- Gift options, optional per item: `isGift` and `giftWrap` (`true` / `false`), `giftMessage` (text, at most 200
-  characters; trimmed, line breaks kept, control characters removed). Without `isGift: true` the line is not a gift:
-  `giftWrap` becomes `false` and `giftMessage` `""`, whatever was sent. The same product with other gift options is a
-  separate order line; the same product with the same options is one line. Stock is checked over all lines of a product.
-  `POST /orders/quote` takes the same items and returns these three fields on each line.
+- `isGift` is optional per item (`true` / `false`, default `false`): the customer marked the line as a gift. It is
+  only a flag: no wrapping, no message and no extra charge. Anything else is **400** "isGift must be true or false".
+  `giftWrap` and `giftMessage` (sent by storefronts before 2026-12-04) are ignored. The same product as a gift and not
+  as a gift is two order lines; two gift lines of one product are one line. Stock is checked over all lines of a product.
+  `POST /orders/quote` takes the same items and returns `isGift` on each line. Orders placed before the flag existed
+  read as `isGift: false`.
 - `paymentMethod`: `cash` (default) or `card`.
-- `couponCode` is optional; an unknown, inactive, expired, not-yet-valid or used-up code, or a subtotal below
-  the coupon's minimum, gives **400** with the reason. A valid coupon's use is counted atomically.
+- `couponCode` is optional; an unknown, inactive, expired, not-yet-valid or used-up code, a subtotal below
+  the coupon's minimum, a customer who reached its `perCustomerLimit`, or a second welcome coupon for the same
+  customer gives **400** with the reason. A valid coupon's use is counted atomically.
 - Prices and the discount are calculated on the server, never taken from the request.
 
 **201** — the created order.
@@ -462,16 +464,14 @@ All order routes require login. Orders are looked up by MongoDB `_id`.
       "price": 4.99,
       "quantity": 2,
       "subtotal": 9.98,
-      "isGift": true,
-      "giftWrap": true,
-      "giftMessage": "Alles Gute!"
+      "isGift": true
     }
   ],
   "shippingAddress": { "fullName": "...", "phone": "...", "country": "...", "city": "...", "address": "...", "postalCode": "..." },
   "subtotal": 9.98,
   "shippingFee": 0,
   "discount": 1.00,
-  "coupon": { "code": "WELCOME10", "type": "percent", "value": 10 },
+  "coupon": { "code": "WELCOME10", "type": "percent", "value": 10, "welcome": true },
   "totalPrice": 8.98,
   "paymentMethod": "cash",
   "paymentStatus": "pending",
@@ -482,6 +482,8 @@ All order routes require login. Orders are looked up by MongoDB `_id`.
   "updatedAt": "..."
 }
 ```
+
+`coupon.welcome` is `true` when the order used a welcome coupon (one per customer); it is left out otherwise.
 
 ### GET `/orders`  (Admin)
 
@@ -550,6 +552,9 @@ Coupons are looked up by MongoDB `_id`.
   "expiresAt": "2026-12-31T22:59:59.999Z",
   "usageLimit": 100,
   "usedCount": 3,
+  "perCustomerLimit": null,
+  "isWelcome": false,
+  "image": "",
   "isActive": true,
   "status": "active",
   "createdAt": "...",
@@ -560,6 +565,13 @@ Coupons are looked up by MongoDB `_id`.
 - `type`: `percent` (`value` 0.01–100) or `fixed` (`value` is an amount).
 - `maxDiscount` caps a percent discount (`null` = no cap; always `null` for fixed coupons).
 - `usageLimit`: total number of orders that may use it (`null` = unlimited). `usedCount` is maintained by the server.
+- `perCustomerLimit`: how many orders one customer may place with it (`null` = no limit). Cancelled orders don't count.
+- `isWelcome`: the coupon the welcome popup offers (see `/api/welcome-coupon`). Only one coupon has it: marking another
+  one moves it. A welcome coupon needs `expiresAt` (in the future), `minOrderAmount` above 0 and, for a percent coupon,
+  a `maxDiscount`; its largest discount (`maxDiscount`, or `value` for a fixed coupon) can't be more than
+  `minOrderAmount` (**400** otherwise). `perCustomerLimit` then defaults to 1. A customer gets one welcome coupon,
+  whichever it is.
+- `image`: optional picture for the welcome popup (an uploads path or a web address).
 - `status` is computed: `active`, `inactive` (switched off), `scheduled` (before `startsAt`), `expired` (after `expiresAt`) or `used-up`.
 - `code` is stored upper-case: 3–32 characters, letters, numbers, `-` or `_`; unique (**409** otherwise).
 
@@ -574,8 +586,59 @@ Query: `search` (code or description), `status` (one of the values above), `page
 ```
 
 **200** — `{ "code": "WELCOME10", "type": "percent", "value": 10, "description": "...", "discount": 4.55 }`
-**404** — unknown code · **400** — not usable (inactive, expired, not valid yet, used up, or subtotal below the minimum).
+**404** — unknown code · **400** — not usable (inactive, expired, not valid yet, used up, or subtotal below the minimum;
+for this customer: `perCustomerLimit` reached, or a welcome coupon after already using one).
 This only checks the code; the discount is applied when the order is placed with `couponCode`.
+
+---
+
+## Welcome coupon — `/api/welcome-coupon`
+
+The popup for new visitors (`src/components/WelcomeCoupon.jsx`) offers **one** coupon: the one marked
+`isWelcome` in Admin > Coupons. No account is needed; a signed-in customer is recognised when the token is sent.
+
+| Method | Path                    | Access | Description                                             |
+| ------ | ----------------------- | ------ | ------------------------------------------------------- |
+| GET    | `/welcome-coupon`       | Public | What the popup shows (never the code)                   |
+| POST   | `/welcome-coupon`       | Public | Issue the coupon to this visitor (asking again is safe) |
+| POST   | `/welcome-coupon/quote` | Public | The cart's check of the welcome code, at store prices   |
+
+### GET `/welcome-coupon`
+
+**200** — `{ "offer": { "type": "percent", "value": 10, "maxDiscount": 15, "minOrder": 30, "expiresAt": "2027-01-03T22:59:59.999Z", "perCustomerLimit": 1, "image": "" } }`
+
+`{ "offer": null }` when there is no welcome coupon, or it is switched off, not started, expired or used up, or the
+signed-in customer already placed an order with a welcome coupon. Amounts in the base currency. Never cached.
+
+### POST `/welcome-coupon`
+
+```json
+{ "deviceId": "3f0c9a3e-5b7d-4c1e-9a2b-7d1e0c4b8f61", "email": "optional@example.com" }
+```
+
+`deviceId`: 16–64 letters, digits or `-` (a random id the browser keeps). Signed in, the account's email is used.
+The first time **201**; the same device or email again gets the same coupon with **200**:
+
+`{ "code": "WELCOME10", "type": "percent", "value": 10, "maxDiscount": 15, "minOrder": 30, "expiresAt": "…", "perCustomerLimit": 1, "image": "" }`
+
+**400** — no usable device id or email · **404** — no welcome offer right now · **409** — this customer already used
+a welcome coupon. Rate limit: 20 per 10 minutes.
+
+### POST `/welcome-coupon/quote`
+
+```json
+{ "code": "WELCOME10", "items": [{ "product": 12, "quantity": 2 }], "currency": "EUR" }
+```
+
+Only codes the popup gives or gave out (**404** for any other code). Prices come from the store, as for `/orders/quote`.
+
+**200** — `{ "code": "WELCOME10", "ok": true, "reason": null, "status": "active", "subtotal": 33.62, "discount": 3.36, "minOrder": 30, "missing": 0, "expiresAt": "…", "display": { "code": "EUR", "subtotal": 31, "discount": 3.1 } }`
+
+`ok: false` with `reason` (the same messages as at checkout) when it can't be used; `missing` is how much the cart
+still needs to reach `minOrder`. Rate limit: 120 per 10 minutes.
+
+The code is checked again by `/orders/quote` and when the order is placed (`POST /orders`): switched on, started,
+not expired, total uses left, minimum order, uses per customer, and one welcome coupon per customer.
 
 ---
 
@@ -593,6 +656,8 @@ Every route here needs an admin token (**401** without a valid token, **403** fo
 | GET    | `/admin/customers/:id`   | One account with its 10 latest orders                    |
 | PATCH  | `/admin/customers/:id`   | Change `role` and/or `isBlocked`                         |
 | POST   | `/admin/uploads`         | Upload an image or a video                               |
+| POST   | `/admin/uploads/from-url` | Copy a photo (or video) from a web address into the store |
+| POST   | `/admin/products/from-url` | Read another shop's product page (name, price, photos…) |
 | GET    | `/admin/uploads/status`  | Where uploads are stored, and the size limits            |
 | GET/PUT | `/admin/settings`       | Every store option (Appearance page)                     |
 | POST   | `/admin/products/bulk`   | Bulk action on many products                             |
@@ -602,11 +667,10 @@ Every route here needs an admin token (**401** without a valid token, **403** fo
 | GET    | `/admin/plugins`         | Backend plugins with their state                         |
 | PUT    | `/admin/plugins/:name`   | Turn a plugin on/off, save its settings                  |
 | *      | `/admin/plugins/:name/api/...` | A plugin's own admin routes                        |
-| GET    | `/admin/media`           | Uploaded files with how often each is used               |
+| GET    | `/admin/media`           | Uploaded files with how often and where each is used     |
 | GET    | `/admin/media/references`| Every image path used by products and categories         |
 | POST   | `/admin/media/replace`   | Replace / remove one image path everywhere               |
 | DELETE | `/admin/media?path=`     | Delete an uploaded file                                  |
-| POST   | `/admin/media/import-cloudinary` | Move images still on Cloudinary to this server   |
 | POST   | `/admin/import/parse`    | Read an Excel / CSV / Word / PDF product list            |
 | POST   | `/admin/import/commit`   | Create / update products from mapped rows                |
 | GET    | `/admin/import/template.xlsx` | Example spreadsheet                                 |
@@ -687,6 +751,80 @@ from the upload's; `size` is what was stored, `originalSize` what was sent. Two 
 for the store pages: `/uploads/w480/<name>.webp` and `/uploads/w960/<name>.webp` (copies of older photos are made
 the first time they are asked for, or all at once with `npm run media:optimize`; add `-- --originals` to also
 shrink the stored photos). Videos are stored unchanged.
+
+### POST `/admin/uploads/from-url`
+
+```json
+{ "url": "https://ae01.alicdn.com/kf/S1a2b….jpg_480x480.jpg", "video": false }
+```
+
+The server downloads the file and stores it like an upload (optimized, WebP copies): the store then no longer
+depends on the other website. `video: true` also accepts MP4, WebM and MOV videos (the product gallery).
+
+**201** — as `POST /admin/uploads`, plus `"source"`: the address it was copied from.
+
+**200** — `{ "page": true, "url": "https://shop.example/products/x", "images": ["https://…", …] }` when the address
+is a web page: the product photos it names (its JSON-LD Product `image`, else `og:image` / `twitter:image`), at most
+12, to copy one by one with this route. Pages built in the browser (AliExpress) or behind a captcha (Alibaba) name
+none: copy the photo's own address there. AliExpress / Alibaba preview addresses (`…jpg_480x480q75.jpg_.avif`) are
+fetched in full size.
+
+Safety (`utils/remoteMedia.js`): http(s) on ports 80/443 only; every address a name resolves to must be on the
+public internet — never this server, a private network or a cloud metadata address — checked when connecting and
+again on each of at most 5 redirects; 25 s and 10 MB (photos) / 50 MB (videos) at most, only the first 4 MB of a
+web page are read. The file's bytes decide what it is: JPEG, PNG, WebP, GIF are kept, AVIF and TIFF are converted,
+SVG is refused. Limited to 150 copies per 10 minutes.
+
+**400** not a usable address (also: local / private network) · **413** too large · **415** not a photo (or video)
+· **422** a web page without product photos · **502** the website could not be reached or answered with an error
+(`The website answered with error 403`) · **504** it took too long.
+
+### POST `/admin/products/from-url`
+
+```json
+{ "url": "https://www.ikea.com/de/de/p/billy-buecherregal-weiss-00263850/" }
+```
+
+Reads the product a web page shows, for **Fill from a product page** in the product form. Nothing is saved:
+the dashboard lets the admin tick what to use, and copies the chosen photos one by one with
+`POST /admin/uploads/from-url`.
+
+**200**
+
+```json
+{
+  "source": "https://www.ikea.com/de/de/p/billy-buecherregal-weiss-00263850/",
+  "baseCurrency": "USD",
+  "site": "ikea.com",
+  "language": "de",
+  "pageLanguage": "de",
+  "productData": true,
+  "name": "BILLY Bücherregal - weiß 80x28x202 cm",
+  "description": "BILLY Bücherregal - weiß 80x28x202 cm. Versetzbare Einlegeböden. …",
+  "brand": "IKEA",
+  "sku": "002.638.50",
+  "price": { "amount": 49.99, "currency": "EUR", "base": 54.22 },
+  "oldPrice": null,
+  "images": ["https://www.ikea.com/de/de/images/products/billy-buecherregal-weiss__1590272_pe1038911_s5.jpg", "…"]
+}
+```
+
+Read field by field, best source first (`utils/pageProduct.js`): the page's JSON-LD `Product` / `ProductGroup`
+(Shopify, WooCommerce, Shopware, Magento and most shops publish it), microdata, AliExpress's own photo list, then
+Open Graph / product meta tags. **Ratings and reviews are never read.** `price.base` is the amount in the store's
+base currency at the stored exchange rate (`null` when the page names no currency or there is no rate for it);
+`oldPrice` is the crossed-out price, only when it is higher than `price`. `language` is the page's language when
+the store has it (else `null`; `pageLanguage` is what the page says). `productData: false`: the page has no product
+data, only a title and a share picture. At most 12 photos, a name of 200 and a description of 5000 characters.
+AliExpress pages give the name and the full-size photos only (their price and description load in the browser).
+
+The page is downloaded with the same safeguards as photos (above); only its first 4 MB are read. Limited to 60
+pages per 10 minutes.
+
+**400** not an http(s) address, or a local / private one · **415** not a web page · **422** a photo's address
+(`… add it under Images`), a security check instead of the product (Alibaba, Cloudflare) or no product details
+· **502** the website could not be reached, or refused (`The website did not let the store read this page (error 403)`:
+many large shops block servers) · **504** it took too long.
 
 ### GET `/admin/uploads/status`
 
@@ -803,22 +941,19 @@ admin `/api/admin/plugins/<name>/api/...` (404 while the plugin is off). How to 
 
 ### Media — `/admin/media`
 
-- `GET /admin/media` → `{ storage: "local", files: [{ path, name, size, createdAt, kind, storage, usedBy }], cloudinaryImages }`
-  (the uploaded files, plus files left on Cloudinary while its settings are still in `.env`; `usedBy` counts
-  products, categories and the store's logo, favicon, sharing image and banner slides; `cloudinaryImages`: how many
-  Cloudinary files the store still uses).
+- `GET /admin/media` → `{ storage: "local", files: [{ path, name, size, createdAt, kind, storage, usedBy, usedIn }] }`
+  (the uploaded files, newest first; `usedBy` counts products, categories and the store's logo, favicon, sharing
+  image and banner slides). `usedIn` names up to 5 of those places: `[{ kind: "product"|"category"|"setting", id, name, names? }]`
+  — `names` is a product's or category's name in every language (only when it differs from `name`); settings have
+  an `id` like `branding.logo` or `banner.image.0` and a `name` of `logo`, `favicon`, `ogImage`, `banner` or `bannerMobile`.
 - `GET /admin/media/references` → `[{ kind: "product"|"category", id, name, slug, active, field: "image"|"images", index, path }]`
   (one entry per image; products without a main image have `path: ""`).
 - `POST /admin/media/replace` `{ "from": "media/a.jpg", "to": "uploads/b.jpg" }` → `{ from, to, products, categories, settings }`
   (also in the logo, favicon, sharing image and banner slides, unless `only` is given).
   `to: ""` removes the path: from galleries, and from main images (the first gallery photo then becomes the
   main image). A video `to` only goes into galleries. Optional `only: [{ kind, id }]` limits it to some items.
-- `DELETE /admin/media?path=uploads/x.jpg` deletes an uploaded file and its WebP copies (or a Cloudinary file).
+- `DELETE /admin/media?path=uploads/x.jpg` deletes an uploaded file and its WebP copies.
   **409** while it is still used, unless `&force=1`.
-- `POST /admin/media/import-cloudinary` `{ "limit": 5, "skip": ["https://res.cloudinary.com/…"] }` downloads up to
-  `limit` (1–20) Cloudinary files the store still uses, stores them like new uploads (photos optimized) and swaps every
-  reference (products, categories, store images). → `{ moved: [{ from, to, size, originalSize }], failed: [{ from, message }], remaining }`.
-  Call it again, with the failed URLs in `skip`, until `remaining` is 0. The files on Cloudinary are not deleted.
 
 ### Bulk import — `/admin/import`
 

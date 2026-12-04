@@ -1,0 +1,679 @@
+{
+ "products": [
+  {
+   "_id": "6b0b07738d2852a06a302ba9",
+   "id": 1,
+   "image": "uploads/7815e1beb3833ae09417825186639cf8.jpg",
+   "images": [
+    "uploads/16d284ead82d951892575d400c128800.jpg",
+    "uploads/d278af7a13b651b3f29a4e4dbdedbc31.jpg"
+   ]
+  },
+  {
+   "_id": "6b0b0f76fb5119ded2470399",
+   "id": 2,
+   "image": "uploads/95dd0004b6d88200bedf20514cd300b9.jpg",
+   "images": [
+    "uploads/4d12921dc424256f8202ce6cb4190aae.jpg",
+    "uploads/0bd2ddb8b3c6f2d1a37c797506a48a99.jpg"
+   ]
+  },
+  {
+   "_id": "6b0b1157fb5119ded247039a",
+   "id": 3,
+   "image": "uploads/c8fc4efa5c42d96c5db4abc9a8d7c58c.jpg",
+   "images": [
+    "uploads/04ec094c7a9678599ebe3b6688e5b24a.jpg"
+   ]
+  },
+  {
+   "_id": "6b0b142efb5119ded247039b",
+   "id": 4,
+   "image": "uploads/e288650e5de851d03ba7314108f46746.jpg",
+   "images": [
+    "uploads/2ab76dfe9e9a6d09083be6547579a955.jpg",
+    "uploads/9699ac07089a71ad73ca91d45da7c044.jpg"
+   ]
+  },
+  {
+   "_id": "6b0b1695fb5119ded247039c",
+   "id": 5,
+   "image": "uploads/c7704acc73526b35df2368962b6a0ae6.jpg",
+   "images": [
+    "uploads/413ae78adbf62408e7503b0ba7cf02e5.jpg",
+    "uploads/a93d50d0b6b1eea11ff843b31fb847d0.jpg"
+   ]
+  },
+  {
+   "_id": "6b0b182bfb5119ded247039d",
+   "id": 6,
+   "image": "uploads/e024b31f3357a0983b7cda43c6db8f96.jpg",
+   "images": [
+    "uploads/dc90216c292fd87624513108e1560f63.jpg",
+    "uploads/a770360a6cc73d9687d1914549f9c6a3.jpg"
+   ]
+  },
+  {
+   "_id": "6b0b19fcfb5119ded247039f",
+   "id": 7,
+   "image": "uploads/e3b03a4082bf039c4d9ab4559df99020.jpg",
+   "images": [
+    "uploads/64fd68795ea12dfa3980213f9a43ff73.jpg",
+    "uploads/44de6d5218410279765ebcd9d7d0ff34.jpg"
+   ]
+  },
+  {
+   "_id": "6b0b1b90fb5119ded24703a0",
+   "id": 8,
+   "image": "uploads/c2954c1926097e7be984267ffe789c07.jpg",
+   "images": [
+    "uploads/71efa3c53e99cbe86a1261ad1b49e0e6.jpg"
+   ]
+  },
+  {
+   "_id": "6b0b1cd9fb5119ded24703a1",
+   "id": 9,
+   "image": "uploads/a7912db6821e2342c2fbc6298a997786.jpg",
+   "images": [
+    "uploads/7299ffaf4c12e3ec95370e3988720ddd.jpg",
+    "uploads/1784e20c5ff75f6ae678825ac9f51843.jpg"
+   ]
+  },
+  {
+   "_id": "6b0b1f43fb5119ded24703a2",
+   "id": 10,
+   "image": "uploads/08ed04dc83ff665d3487fccec70a66a0.jpg",
+   "images": [
+    "uploads/98becb3f53e0fdb1c4842e631430ac78.jpg",
+    "uploads/88f6295e3b38b783d11ee98df285ca18.jpg"
+   ]
+  },
+  {
+   "_id": "6b0b271dc41cdb2e85aea45d",
+   "id": 11,
+   "image": "uploads/ed5957b583fcfeedb97e2ce9841ed5f2.jpg",
+   "images": [
+    "uploads/33162f2adcfe1f448d8e1220fb0cb61e.jpg",
+    "uploads/10e422c9a5d6e39adef97c525caf3300.jpg"
+   ]
+  },
+  {
+   "_id": "6b0b282fc41cdb2e85aea45e",
+   "id": 12,
+   "image": "uploads/2cfbf4652a35cc6bac245b20babc7599.jpg",
+   "images": [
+    "uploads/5519abdb4cdc8fbcd70ce9da8dbbfca7.jpg"
+   ]
+  },
+  {
+   "_id": "6b0b2f2f4019668d7e6ce1f8",
+   "id": 13,
+   "image": "uploads/09e5bee50fd4a39911dc07a998873182.jpg",
+   "images": [
+    "uploads/b0a15c4610de45eb9347fbf1dac5f8b9.jpg",
+    "uploads/6900358c7468c6b6ccb1b139fdc779c2.jpg"
+   ]
+  },
+  {
+   "_id": "6b0b30224019668d7e6ce1f9",
+   "id": 14,
+   "image": "uploads/33117e2f3a6abd11f4e2fbaf2522234a.jpg",
+   "images": [
+    "uploads/6c505f7b1eca0afdceb21a757d20e059.jpg",
+    "uploads/997c3b3d4253c6ce35bf35648471471c.jpg"
+   ]
+  },
+  {
+   "_id": "6b0b31384019668d7e6ce1fa",
+   "id": 15,
+   "image": "uploads/a943c4f61bbc4faea8d1dab9cc8369a4.jpg",
+   "images": [
+    "uploads/9d177010d921e9dacad82ed6fb47f5a7.jpg",
+    "uploads/d1e7c428d984616e7ae6ec7c9fb153cc.jpg"
+   ]
+  },
+  {
+   "_id": "6b0b32f94019668d7e6ce1fc",
+   "id": 16,
+   "image": "uploads/5c1af5ab5a7b9fafdc871cb66fd93b07.jpg",
+   "images": [
+    "uploads/4408969489ca85525d3318f8a0eea7f9.jpg",
+    "uploads/9c1194f2e359b542a66946a3bce674b1.jpg"
+   ]
+  },
+  {
+   "_id": "6b0b34074019668d7e6ce1fd",
+   "id": 17,
+   "image": "uploads/fd8dbce1f0f3e5a3057c49d8d1f899e5.jpg",
+   "images": [
+    "uploads/475e9e221c83039aa4bd3ead246a8d4b.jpg",
+    "uploads/972bf037e2a5f6220a8f09d2e93002f2.jpg"
+   ]
+  },
+  {
+   "_id": "6b0b35b24019668d7e6ce1fe",
+   "id": 18,
+   "image": "uploads/75084bdca8f7f9a42fdbaa8938a78951.jpg",
+   "images": []
+  },
+  {
+   "_id": "6b0b36a84019668d7e6ce1ff",
+   "id": 19,
+   "image": "uploads/719bdde30426ec57897f47768b63c69a.jpg",
+   "images": [
+    "uploads/97653b7ea0ccf40b9708bc0578de8623.jpg"
+   ]
+  },
+  {
+   "_id": "6b0b38094019668d7e6ce200",
+   "id": 20,
+   "image": "uploads/909ec107312832c569a0fd9f428567ea.png",
+   "images": [
+    "uploads/162ec43f95faa10799ab1ffa9ee65177.jpg",
+    "uploads/b06af8cd1b016a627cfb9f3bc5b9cbe2.jpg",
+    "uploads/9bea488e1ab816b6e0d5a3c04abed24a.png"
+   ]
+  },
+  {
+   "_id": "6b0c5100a9cbd6a7c5142ff9",
+   "id": 21,
+   "image": "uploads/03f02a3525e8ee8c52b6a0aef1b2adaa.jpg",
+   "images": [
+    "uploads/d10c31a3aefc18a439172683d2d62d96.jpg",
+    "uploads/c0da574639b3e51c4f301df294767521.jpg"
+   ]
+  },
+  {
+   "_id": "6b0c54dfa9cbd6a7c5142ffa",
+   "id": 22,
+   "image": "uploads/1296028ccc0539395619dc34585c174d.jpg",
+   "images": [
+    "uploads/bab5e182d588d60d2bc8d9f6a153f794.jpg",
+    "uploads/7e8a4c8ac89e6bbe0596fecc9c5bffc3.jpg"
+   ]
+  },
+  {
+   "_id": "6b0c55a3a9cbd6a7c5142ffb",
+   "id": 23,
+   "image": "uploads/f20059812d08ec8b930b821082d9f539.jpg",
+   "images": [
+    "uploads/3f502237b06d6adcfde36a906ff67a09.jpg",
+    "uploads/85f07bf1bb6e1223b1758a7c6d5cf337.jpg"
+   ]
+  },
+  {
+   "_id": "6b0c5708a9cbd6a7c5142ffc",
+   "id": 24,
+   "image": "uploads/8b59527180e079d555a7f2206f198d2a.jpg",
+   "images": [
+    "uploads/f5a8138928ba86273c92ceb3484d839a.jpg",
+    "uploads/a2c7de90eac7ef4f1c64a540266c9497.jpg"
+   ]
+  },
+  {
+   "_id": "6b0c587ba9cbd6a7c5142ffd",
+   "id": 25,
+   "image": "uploads/9ef4766698e696fc7e24ecccee195119.jpg",
+   "images": [
+    "uploads/bcbeea51856029956e9692960a09cd79.jpg",
+    "uploads/1f12fd16aee8f9c7301b3afe1eee1299.jpg"
+   ]
+  },
+  {
+   "_id": "6b0c5913a9cbd6a7c5142ffe",
+   "id": 26,
+   "image": "uploads/ea475936f54bb7194ade12c516134119.jpg",
+   "images": [
+    "uploads/7a4802eaebda7a0430acd7c515da4b49.jpg",
+    "uploads/a6a52432f36bfa0d17f3ec712657da13.jpg"
+   ]
+  },
+  {
+   "_id": "6b0c59cba9cbd6a7c5142fff",
+   "id": 27,
+   "image": "uploads/f6eef6394862bff6b471e3b8d183babd.jpg",
+   "images": [
+    "uploads/ca1bc4162a11f25a86d867c96e2d0d9e.jpg",
+    "uploads/3019f3d5c41314e7eeedaa161695eda7.jpg"
+   ]
+  },
+  {
+   "_id": "6b0c5aeca9cbd6a7c5143002",
+   "id": 28,
+   "image": "uploads/ae2b69a82c31a25296659d00392eb584.jpg",
+   "images": [
+    "uploads/3abe46d4e682ff4a419663977675214b.jpg",
+    "uploads/47063f92cb4f5c8815066eccd5d35f48.jpg"
+   ]
+  },
+  {
+   "_id": "6b0c5bf6a9cbd6a7c5143003",
+   "id": 29,
+   "image": "uploads/92f6624e98a8a10bab2e3730c51934b4.jpg",
+   "images": [
+    "uploads/56359e34fe0ca91dff46eabc2ab4b5c9.jpg",
+    "uploads/3c4df8939e50eb38a52a35b42b77a878.jpg"
+   ]
+  },
+  {
+   "_id": "6b0d84eaf0fd65652ecdd708",
+   "id": 30,
+   "image": "uploads/77f2776581e5cff1172af06edf6b8da7.jpg",
+   "images": [
+    "uploads/63f78fa0ae3ef58a593aac95d3fdb630.jpg",
+    "uploads/3c55914dd19028a53d311a672c30f006.jpg",
+    "uploads/f15c28c037507d43b511c3cb3eabe478.jpg"
+   ]
+  },
+  {
+   "_id": "6b0d85c6f0fd65652ecdd709",
+   "id": 31,
+   "image": "uploads/b806a71a69af1a8f746c0118733ef04b.jpg",
+   "images": [
+    "uploads/6286446a3267c40a9f5885459a865d80.jpg",
+    "uploads/038db203f3dd4ef726e3282759595949.jpg"
+   ]
+  },
+  {
+   "_id": "6b0d86f9f0fd65652ecdd70a",
+   "id": 32,
+   "image": "uploads/604eac88504d068c6d54f61348635ebf.jpg",
+   "images": [
+    "uploads/af8f5986fa2a5d1764c72fe21f4cea2b.jpg",
+    "uploads/98e7d7503089c49554e8f2262b8b992f.jpg",
+    "uploads/2cc3e0c07534371e11ff3718babf9084.jpg"
+   ]
+  },
+  {
+   "_id": "6b0d8887f0fd65652ecdd70b",
+   "id": 33,
+   "image": "uploads/3ad4859446602ba13b20cacf0c7a326e.jpg",
+   "images": [
+    "uploads/5feec6da4da21f33701552bfe5b3f3e3.jpg",
+    "uploads/2eefed68a7561dbbf8fca08098c2db00.jpg",
+    "uploads/ffdda911eae0aeaa43d84a26d0a73caa.jpg"
+   ]
+  },
+  {
+   "_id": "6b0db9770ca3e87ed6809798",
+   "id": 34,
+   "image": "uploads/12b7bce57ce0b2d543964506d6ce0ce6.jpg",
+   "images": [
+    "uploads/b9abaeb8f41a949a063f2b5d06a17181.jpg",
+    "uploads/99ed6972861971d1145127c46f091b2b.jpg",
+    "uploads/33cd45365432d86412c61223aa7bbc61.jpg"
+   ]
+  },
+  {
+   "_id": "6b0dba3b0ca3e87ed6809799",
+   "id": 35,
+   "image": "uploads/99195d51cc6a724d42dda0b1070e68a7.jpg",
+   "images": [
+    "uploads/a185b911622e039370c93c3ce196d786.jpg"
+   ]
+  },
+  {
+   "_id": "6b0dbb230ca3e87ed680979a",
+   "id": 36,
+   "image": "uploads/0517911ce3b71d8f20cd4ad9a21896af.jpg",
+   "images": [
+    "uploads/55c3c1514a29203bdc8b2db6fad4cade.jpg",
+    "uploads/2f662c209d5d8f630e49b0b1f30977eb.jpg"
+   ]
+  },
+  {
+   "_id": "6b0dd3d01f8b929bb94e1e7c",
+   "id": 37,
+   "image": "uploads/a2bcb54e087312b58769b24f29bead37.jpg",
+   "images": [
+    "uploads/b429abee6c4143bd625185da3ce8bc91.jpg"
+   ]
+  },
+  {
+   "_id": "6b0ddb601f8b929bb94e1e7d",
+   "id": 38,
+   "image": "uploads/2914e5aa5d9a0ce326e6327ca92136a6.jpg",
+   "images": [
+    "uploads/16342bb1deb90277cc199b611bbbd099.jpg",
+    "uploads/980e30c4bbfbfc43c9b7fb0ed49dac94.jpg"
+   ]
+  },
+  {
+   "_id": "6b0de4651f8b929bb94e1e7e",
+   "id": 39,
+   "image": "uploads/1b2375f706a5b5a6aa5c95c3992147a5.jpg",
+   "images": [
+    "uploads/76c75ea9bc8bdc6bb26b78555a1e65cf.jpg",
+    "uploads/096d885920a36a40394fe78b58c64fca.jpg"
+   ]
+  },
+  {
+   "_id": "6b0de7691f8b929bb94e1e7f",
+   "id": 40,
+   "image": "uploads/76f8ed971a316750958bbf73f7d0dc40.jpg",
+   "images": [
+    "uploads/4067a59d934642c6ec3effca4f6b9c1f.jpg",
+    "uploads/a3d7575fecb5c7943ccd99dd416fd177.jpg"
+   ]
+  },
+  {
+   "_id": "6b0ef9695c68869d13f6d160",
+   "id": 41,
+   "image": "uploads/4db4a765d83416ca96879240eab6ee36.jpg",
+   "images": [
+    "uploads/db684bb81297ae90dc1c45d31dbd4a18.jpg",
+    "uploads/b0258a2f94eab1effb6143ee831aa514.mp4"
+   ]
+  },
+  {
+   "_id": "6b0efa745c68869d13f6d162",
+   "id": 42,
+   "image": "uploads/c395f997a1ad5f76f5f150eb3de527dd.jpg",
+   "images": [
+    "uploads/88afa73213ef16341c2cd53ec687d699.jpg",
+    "uploads/eb658d418ddb5c03417da5b56a4fb042.jpg"
+   ]
+  },
+  {
+   "_id": "6b0efb3b5c68869d13f6d163",
+   "id": 43,
+   "image": "uploads/0ebc15f2a8886840069751fb6ccd0223.jpg",
+   "images": [
+    "uploads/df4cb6ebfe22e9a77141963af8c42886.jpg",
+    "uploads/6332d6404342e8e75958c049ed0a737e.jpg",
+    "uploads/06e27068fef0951ede1818d1cd6e1d9e.jpg",
+    "uploads/326636fef32e497b48145674e3c70fab.mp4"
+   ]
+  },
+  {
+   "_id": "6b0efbe45c68869d13f6d164",
+   "id": 44,
+   "image": "uploads/a6ad928e10c9bdbd773025bd91b39c75.jpg",
+   "images": [
+    "uploads/23f937e4279ca2d395543953f82237be.jpg",
+    "uploads/a8f556812e7b688b8da908b6cab265dd.jpg",
+    "uploads/fe415cef87be76a99ef5f1d0e95b5481.jpg"
+   ]
+  },
+  {
+   "_id": "6b0efdd45c68869d13f6d168",
+   "id": 45,
+   "image": "uploads/8ff6499837d184e48bcad3aa45f99daf.jpg",
+   "images": [
+    "uploads/c811c88e4eba687bfc256a6d95a1be8b.jpg"
+   ]
+  },
+  {
+   "_id": "6b0effa45c68869d13f6d16a",
+   "id": 46,
+   "image": "uploads/042649ce8e44fb32d5c25e8214155973.jpg",
+   "images": [
+    "uploads/f7629a75be75b32e23816fed5571991f.jpg",
+    "uploads/65a6fb58222675d34a60163c95dd08cf.jpg",
+    "uploads/5eab3e635cdc724cd3550397e18d180b.jpg",
+    "uploads/aa273dd7381da4093cd0e68b3283f80a.mp4"
+   ]
+  },
+  {
+   "_id": "6b10402c54f2908855355093",
+   "id": 47,
+   "image": "uploads/ae76087771d7b10bbd701079f97f0564.jpg",
+   "images": [
+    "uploads/ac797dc25aea80c23d07995ac519a9f0.jpg",
+    "uploads/e7be8fb1e5f56e6b34c930c810816388.jpg"
+   ]
+  },
+  {
+   "_id": "6b11aee85db5a69d0a590691",
+   "id": 48,
+   "image": "uploads/01df39ec6943906ce72e688834aa9588.jpg",
+   "images": [
+    "uploads/884c3eb51441634c62488be4dae20c86.jpg",
+    "uploads/fe4446a6844e4b78dab1b99eb6765036.jpg",
+    "uploads/77bc518137f2cdc39fd9aa9c65cb6d73.jpg",
+    "uploads/a8860cef72c125cc8326f99e88e182f6.mp4"
+   ]
+  },
+  {
+   "_id": "6b11b0145db5a69d0a590692",
+   "id": 49,
+   "image": "uploads/3b40c7ce0b92e7f1db9e9d22d01b3478.jpg",
+   "images": [
+    "uploads/3db8b60ce6b8132e96a35d3d88144a5a.jpg",
+    "uploads/8c7bdbd28a8caac781f901996f8f244e.jpg"
+   ]
+  },
+  {
+   "_id": "6b11b18d5db5a69d0a590693",
+   "id": 50,
+   "image": "uploads/09fe4c29a71816cfd9b384b89b5a16aa.jpg",
+   "images": [
+    "uploads/f0f246099ee1629b56d0b3233039952a.jpg",
+    "uploads/939ce2a1a05bbffbcd1715534989c4ab.jpg"
+   ]
+  },
+  {
+   "_id": "6b11b29b5db5a69d0a590694",
+   "id": 51,
+   "image": "uploads/bf9b3c297775d3816fc6b279c9fbabeb.jpg",
+   "images": [
+    "uploads/1ddacdea1271e879d983046fa16f3607.jpg",
+    "uploads/c44ded3976fed0467a19f659d95e1f23.jpg",
+    "uploads/d88c49e2805eb97789c55be12aa650bf.mp4"
+   ]
+  },
+  {
+   "_id": "6b11b34b5db5a69d0a590695",
+   "id": 52,
+   "image": "uploads/50a433dc079721aafe3f3b609e2e018b.jpg",
+   "images": [
+    "uploads/ee1650ae0b4443e15b4f654adcfdb694.jpg",
+    "uploads/3d174eb481a1b7ff07bf4fa728f2410b.jpg",
+    "uploads/8d9709f96c8d5f6869ee5590c1d89585.mp4"
+   ]
+  },
+  {
+   "_id": "6b120a2e6b9b339a3f664a64",
+   "id": 53,
+   "image": "uploads/1480739136425438efd2962119156437.jpg",
+   "images": [
+    "uploads/71571c5051d9efa0a699d53bea3d255f.jpg"
+   ]
+  }
+ ],
+ "categories": [
+  {
+   "_id": "6b04f7b584619346763593e2",
+   "slug": "nail-care",
+   "image": "uploads/5adc25bfe9f1223f2e1bf943759d37d0.jpg"
+  },
+  {
+   "_id": "6b04f7b584619346763593e3",
+   "slug": "electric-skincare-tools"
+  },
+  {
+   "_id": "6b04f7b584619346763593e4",
+   "slug": "accessories"
+  },
+  {
+   "_id": "6b04f7b584619346763593e5",
+   "slug": "pet-care"
+  },
+  {
+   "_id": "6b04f7b584619346763593e6",
+   "slug": "mobile-accessories"
+  },
+  {
+   "_id": "6b04f7b584619346763593e7",
+   "slug": "pet-grooming"
+  },
+  {
+   "_id": "6b04f7b584619346763593e8",
+   "slug": "pet-training"
+  },
+  {
+   "_id": "6b04f7b584619346763593e9",
+   "slug": "pet-collars-leashes"
+  },
+  {
+   "_id": "6b04f7b584619346763593ea",
+   "slug": "car-accessories"
+  },
+  {
+   "_id": "6b04f7b584619346763593eb",
+   "slug": "kids-shoes"
+  },
+  {
+   "_id": "6b04f7b584619346763593ec",
+   "slug": "men-clothing"
+  },
+  {
+   "_id": "6b04f7b584619346763593ed",
+   "slug": "electronics-technology"
+  },
+  {
+   "_id": "6b04f7b584619346763593ee",
+   "slug": "beauty-fragrance"
+  },
+  {
+   "_id": "6b04f7b584619346763593ef",
+   "slug": "gifts-lifestyle"
+  },
+  {
+   "_id": "6b04f7b584619346763593f0",
+   "slug": "costumes"
+  },
+  {
+   "_id": "6b04f7b584619346763593f1",
+   "slug": "drink-accessories"
+  },
+  {
+   "_id": "6b04f7b584619346763593f2",
+   "slug": "ambient-lighting"
+  },
+  {
+   "_id": "6b04f7b584619346763593f3",
+   "slug": "kitchen-tools"
+  },
+  {
+   "_id": "6b04f7b584619346763593f4",
+   "slug": "pill-organizers"
+  },
+  {
+   "_id": "6b04f7b584619346763593f5",
+   "slug": "phone-stands"
+  },
+  {
+   "_id": "6b04f7b584619346763593f6",
+   "slug": "phone-cables"
+  },
+  {
+   "_id": "6b04f7b584619346763593f7",
+   "slug": "power-banks"
+  },
+  {
+   "_id": "6b04f7b584619346763593f8",
+   "slug": "clothes-dryers"
+  },
+  {
+   "_id": "6b04f7b584619346763593f9",
+   "slug": "facial-devices"
+  },
+  {
+   "_id": "6b04f7b584619346763593fa",
+   "slug": "trackers"
+  },
+  {
+   "_id": "6b04f7b584619346763593fb",
+   "slug": "pet-trackers"
+  },
+  {
+   "_id": "6b04f7b584619346763593fc",
+   "slug": "sleep-relaxation"
+  },
+  {
+   "_id": "6b04f7b584619346763593fd",
+   "slug": "hair-styling"
+  },
+  {
+   "_id": "6b04f7b584619346763593fe",
+   "slug": "health-massage"
+  },
+  {
+   "_id": "6b04f7b584619346763593ff",
+   "slug": "health-massagers"
+  },
+  {
+   "_id": "6b04f7b58461934676359400",
+   "slug": "health-supports"
+  },
+  {
+   "_id": "6b04f7b58461934676359401",
+   "slug": "home-kitchen"
+  },
+  {
+   "_id": "6b04f7b58461934676359402",
+   "slug": "accessories-earrings"
+  },
+  {
+   "_id": "6b04f7b58461934676359403",
+   "slug": "accessories-rings"
+  },
+  {
+   "_id": "6b04f7b58461934676359404",
+   "slug": "accessories-bracelets"
+  },
+  {
+   "_id": "6b04f7b58461934676359405",
+   "slug": "accessories-necklaces"
+  },
+  {
+   "_id": "6b0b18c2fb5119ded247039e",
+   "slug": "electrical-appliances",
+   "image": ""
+  },
+  {
+   "_id": "6b0b318e4019668d7e6ce1fb",
+   "slug": "women-s-clothing",
+   "image": "uploads/140231a6d85ce1cb656c2b1a466247cc.jpg"
+  }
+ ],
+ "settings": [
+  {
+   "_id": "6b0d4d0a889633f495ada192",
+   "banner": {
+    "mode": "default",
+    "heightDesktop": 520,
+    "heightMobile": 420,
+    "autoplay": true,
+    "interval": 6,
+    "slides": [
+     {
+      "image": "",
+      "mobileImage": "",
+      "title": {},
+      "subtitle": {},
+      "buttonText": {},
+      "buttonLink": "/shop",
+      "align": "start",
+      "textColor": "light",
+      "overlay": 35
+     }
+    ]
+   },
+   "branding": {
+    "siteName": "trendgr",
+    "logo": "uploads/f795811309cc779e7db3e0a436f8188b.png",
+    "logoHeight": 51,
+    "showName": true,
+    "favicon": "uploads/725b68e6e10ff74b7e1b6c3c08539d31.png"
+   },
+   "seo": {
+    "title": {},
+    "description": {},
+    "ogImage": "",
+    "noindex": false
+   }
+  }
+ ]
+}

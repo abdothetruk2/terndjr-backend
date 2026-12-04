@@ -1,6 +1,7 @@
 const httpError = require("../utils/httpError");
 const { saveMedia, storageName, UPLOAD_DIR } = require("../utils/mediaStorage");
 const { isAvailable: canOptimize, MAX_SIZE: MAX_IMAGE_SIZE } = require("../utils/imageOptimizer");
+const { fetchRemoteMedia } = require("../utils/remoteMedia");
 
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024; // before optimization (a phone photo is 2–8 MB)
 const MAX_VIDEO_BYTES = 50 * 1024 * 1024; // videos are stored as they are
@@ -62,7 +63,12 @@ async function uploadMedia(req, res) {
   }
 
   const saved = await saveMedia(body, { ext: real, kind: info.kind, type });
-  res.status(201).json({
+  res.status(201).json(uploadAnswer(req, saved, info.kind));
+}
+
+// What both upload routes answer about a stored file
+function uploadAnswer(req, saved, kind) {
+  return {
     path: saved.path,
     url: `${req.protocol}://${req.get("host")}/${saved.path}`,
     size: saved.size,
@@ -70,10 +76,25 @@ async function uploadMedia(req, res) {
     width: saved.width,
     height: saved.height,
     type: saved.type,
-    kind: info.kind,
+    kind,
     storage: saved.storage,
     optimized: saved.optimized,
-  });
+  };
+}
+
+// POST /api/admin/uploads/from-url   (admin)   { url, video?: true }
+// Copies a photo from a web address into the store (utils/remoteMedia.js: public addresses
+// only, size and time limits, the file's bytes decide what it is). video: true also accepts
+// an MP4, WebM or MOV video (the product gallery).
+//   -> 201 { ...as POST /uploads, source: "<the address it came from>" }
+//   -> 200 { page: true, url, images: ["https://…", …] } when the address is a web page (e.g. a
+//      product page): the product photos it names, to copy one by one with this route
+async function uploadFromUrl(req, res) {
+  const body = req.body && typeof req.body === "object" ? req.body : {};
+  const remote = await fetchRemoteMedia(body.url, { allowVideo: body.video === true });
+  if (remote.page) return res.json({ page: true, url: remote.url, images: remote.images });
+  const saved = await saveMedia(remote.buffer, { ext: remote.ext, kind: remote.kind });
+  res.status(201).json({ ...uploadAnswer(req, saved, remote.kind), source: remote.url });
 }
 
 // GET /api/admin/uploads/status
@@ -92,6 +113,7 @@ async function uploadStatus(req, res) {
 
 module.exports = {
   uploadMedia,
+  uploadFromUrl,
   uploadImage: uploadMedia, // old name
   uploadStatus,
   sniff,

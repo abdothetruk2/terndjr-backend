@@ -3,6 +3,7 @@ const Order = require("../modules/order");
 const Product = require("../modules/product");
 const User = require("../modules/user");
 const Coupon = require("../modules/coupon");
+const { customerCouponProblem, isWelcomeCoupon } = require("../utils/couponLimits");
 const events = require("../utils/events");
 const httpError = require("../utils/httpError");
 const v = require("../utils/validate");
@@ -15,11 +16,6 @@ const MAX_ITEMS = 100;
 const MAX_QUANTITY = 1000;
 const SHIPPING_FEE = 0; // the store promises free shipping on every order
 const PHONE_PATTERN = /^[+\d][\d\s()./-]{3,29}$/;
-const GIFT_MESSAGE_MAX = Order.schema.path("items").schema.path("giftMessage").options.maxlength;
-// Control characters (line breaks are kept) and the direction overrides that could
-// disguise a text, removed from gift messages
-// eslint-disable-next-line no-control-regex
-const HIDDEN_CHARACTERS = /[\u0000-\u0009\u000B-\u001F\u007F-\u009F‪-‮⁦-⁩]/g;
 
 const round2 = (n) => Math.round(n * 100) / 100;
 const { localizedText } = require("../utils/lang");
@@ -72,45 +68,20 @@ function assertOwnerOrAdmin(order, user) {
 }
 
 // ---------------------------------------------------------------------------
-// Gift options of an order line
+// The gift flag of an order line
 // ---------------------------------------------------------------------------
 
-const NOT_A_GIFT = Object.freeze({ isGift: false, giftWrap: false, giftMessage: "" });
-
-// true / false ("true" / "false" too); missing means false
-const flag = (value, field) => (value === undefined || value === null ? false : v.boolean(value, field));
-
-// Trimmed, line breaks kept (at most one empty line in a row), hidden characters removed
-function cleanGiftMessage(value) {
-  if (value === undefined || value === null) return "";
-  if (typeof value !== "string") throw httpError(400, "Gift message must be text");
-  const message = value
-    .replace(/\r\n?/g, "\n")
-    .replace(/\t/g, " ")
-    .replace(HIDDEN_CHARACTERS, "")
-    .replace(/\n{3,}/g, "\n\n")
-    .trim();
-  if (message.length > GIFT_MESSAGE_MAX) throw httpError(400, `Gift message must be at most ${GIFT_MESSAGE_MAX} characters`);
-  return message;
-}
-
-// { isGift, giftWrap, giftMessage } of one requested item. Not a gift: no wrapping and
-// no message, whatever else was sent.
-function cleanGift(item) {
-  if (!flag(item?.isGift, "isGift")) return NOT_A_GIFT;
-  return { isGift: true, giftWrap: flag(item.giftWrap, "giftWrap"), giftMessage: cleanGiftMessage(item.giftMessage) };
-}
-
-// Same product, same gift options: the same order line
-const giftKey = (gift) => (gift.isGift ? `gift:${gift.giftWrap ? 1 : 0}:${gift.giftMessage}` : "");
+// isGift of one requested item: true / false ("true" / "false" too); missing means false.
+// Only the flag is kept: giftWrap / giftMessage sent by an older storefront are ignored.
+const giftFlag = (item) => (item?.isGift === undefined || item?.isGift === null ? false : v.boolean(item.isGift, "isGift"));
 
 // ---------------------------------------------------------------------------
 // Pricing (shared by POST /orders/quote and POST /orders)
 // ---------------------------------------------------------------------------
 
 // Validates the requested items and loads their products in one query.
-// One line per product and gift options: requests for the same product with the same
-// gift options are merged, other gift options stay a line of their own. Stock and the
+// One line per product and gift flag: requests for the same product with the same flag
+// are merged, the same product as a gift and not as a gift stay two lines. Stock and the
 // quantity limit count every line of a product together.
 // Every line comes back priced from the database; a line that can't be bought
 // has `problem` set ("no longer available", "only 2 left", "out of stock").
@@ -129,10 +100,10 @@ async function loadLines(items) {
     if (quantity > MAX_QUANTITY) throw httpError(400, `Quantity can be at most ${MAX_QUANTITY} per item`);
 
     const ref = item?.product;
-    const gift = cleanGift(item);
-    if (typeof ref === "string" && /^[a-f\d]{24}$/i.test(ref)) wanted.push({ _id: ref, quantity, gift });
+    const isGift = giftFlag(item);
+    if (typeof ref === "string" && /^[a-f\d]{24}$/i.test(ref)) wanted.push({ _id: ref, quantity, isGift });
     else if ((typeof ref === "number" || typeof ref === "string") && /^\d{1,12}$/.test(String(ref))) {
-      wanted.push({ id: Number(ref), quantity, gift });
+      wanted.push({ id: Number(ref), quantity, isGift });
     } else throw httpError(400, `Invalid product reference: ${ref}`);
   }
 
@@ -155,18 +126,18 @@ async function loadLines(items) {
     const product = w.id !== undefined ? byId.get(w.id) : byObjectId.get(String(w._id));
     const ref = w.id ?? w._id;
     const productKey = product ? String(product._id) : `missing:${ref}`;
-    const key = `${productKey}|${giftKey(w.gift)}`;
+    const key = `${productKey}|${w.isGift ? "gift" : ""}`;
     const entry = merged.get(key);
     if (entry) entry.quantity += w.quantity;
-    else merged.set(key, { product, ref, productKey, quantity: w.quantity, gift: w.gift });
+    else merged.set(key, { product, ref, productKey, quantity: w.quantity, isGift: w.isGift });
     totals.set(productKey, (totals.get(productKey) || 0) + w.quantity);
   }
 
-  return [...merged.values()].map(({ product, ref, productKey, quantity, gift }) => {
+  return [...merged.values()].map(({ product, ref, productKey, quantity, isGift }) => {
     const total = totals.get(productKey);
     if (total > MAX_QUANTITY) throw httpError(400, `Quantity can be at most ${MAX_QUANTITY} per item`);
     if (!product || product.is_active === false) {
-      return { ref, quantity, ...gift, price: 0, subtotal: 0, available: false, code: "unavailable", problem: "This product is no longer available" };
+      return { ref, quantity, isGift, price: 0, subtotal: 0, available: false, code: "unavailable", problem: "This product is no longer available" };
     }
     const price = Number(product.price);
     if (!Number.isFinite(price)) throw httpError(500, `Product ${product.id} has an invalid price`);
@@ -183,7 +154,7 @@ async function loadLines(items) {
       ref,
       title,
       quantity,
-      ...gift,
+      isGift,
       price,
       subtotal: round2(price * quantity),
       tracked,
@@ -196,7 +167,8 @@ async function loadLines(items) {
 }
 
 // Lines + totals + coupon check. Nothing is written.
-async function buildQuote(items, couponCode) {
+// user: the customer (their per-customer coupon limits), when known
+async function buildQuote(items, couponCode, { user = null } = {}) {
   const lines = await loadLines(items);
   const subtotal = round2(lines.reduce((sum, line) => sum + (line.available ? line.subtotal : 0), 0));
 
@@ -209,14 +181,15 @@ async function buildQuote(items, couponCode) {
     if (!doc) couponError = "This coupon code is not valid";
     else {
       const result = doc.evaluate(subtotal);
-      if (result.ok) {
+      const problem = result.ok ? await customerCouponProblem(doc, user) : null;
+      if (result.ok && !problem) {
         coupon = doc;
         discount = result.discount;
-      } else couponError = result.reason;
+      } else couponError = problem || result.reason;
     }
   }
 
-  // One per product (its lines with other gift options share the same stock)
+  // One per product (its gift and plain lines share the same stock)
   const problems = [];
   for (const line of lines) {
     const product = line.product?.id ?? line.ref;
@@ -361,8 +334,6 @@ function quoteLineJSON(line) {
     quantity: line.quantity,
     subtotal: line.subtotal,
     isGift: line.isGift,
-    giftWrap: line.giftWrap,
-    giftMessage: line.giftMessage,
     tracked: Boolean(line.tracked),
     stock: line.tracked ? line.stock : null,
     available: line.available,
@@ -375,12 +346,12 @@ function quoteLineJSON(line) {
 // ---------------------------------------------------------------------------
 
 // POST /api/orders/quote
-// Body: { items: [{ product, quantity, isGift?, giftWrap?, giftMessage? }], couponCode? }
+// Body: { items: [{ product, quantity, isGift? }], couponCode? }
 // -> server prices, stock and totals.
 // Nothing is reserved; the checkout page shows this before the order is placed.
 async function quoteOrder(req, res) {
   const { items, couponCode, currency } = req.body ?? {};
-  const quote = await buildQuote(items, couponCode);
+  const quote = await buildQuote(items, couponCode, { user: req.user });
   const display = await displayAmounts(quote, currency);
   res.json({
     currency: BASE_CURRENCY, // the amounts below
@@ -400,7 +371,7 @@ async function quoteOrder(req, res) {
 }
 
 // POST /api/orders
-// Body: { items: [{ product: <numeric id or _id>, quantity, isGift?, giftWrap?, giftMessage? }],
+// Body: { items: [{ product: <numeric id or _id>, quantity, isGift? }],
 //         shippingAddress, paymentMethod?, notes?, couponCode? }
 // Prices, stock and the coupon discount are always checked here, never taken from the client.
 async function createOrder(req, res) {
@@ -412,7 +383,7 @@ async function createOrder(req, res) {
   }
   const cleanNotes = v.text(notes, "Notes", { max: 500 }) ?? "";
 
-  const quote = await buildQuote(items, couponCode);
+  const quote = await buildQuote(items, couponCode, { user: req.user });
   if (quote.problems.length) {
     const first = quote.problems[0];
     throw httpError(first.code === "stock" ? 409 : 400, first.message);
@@ -424,7 +395,7 @@ async function createOrder(req, res) {
     user: { id: String(req.user._id), email: req.user.email, username: req.user.username },
     items: quote.lines.map((line) => ({
       productId: line.product.id, name: line.product.name, sku: line.product.sku, price: line.price, quantity: line.quantity, subtotal: line.subtotal,
-      isGift: line.isGift, giftWrap: line.giftWrap, giftMessage: line.giftMessage,
+      isGift: line.isGift,
     })),
     subtotal: quote.subtotal,
     shippingFee: quote.shippingFee,
@@ -435,6 +406,8 @@ async function createOrder(req, res) {
     notes: cleanNotes,
   });
   const display = await displayAmounts(quote, currency);
+  // Orders with a welcome coupon are marked (one welcome coupon per customer)
+  const welcomeUse = await isWelcomeCoupon(quote.coupon);
 
   await reserveStock(quote.lines);
   let coupon = null;
@@ -454,8 +427,6 @@ async function createOrder(req, res) {
         quantity: line.quantity,
         subtotal: line.subtotal,
         isGift: line.isGift,
-        giftWrap: line.giftWrap,
-        giftMessage: line.giftMessage,
       })),
       shippingAddress: address,
       paymentMethod: "cash",
@@ -463,7 +434,7 @@ async function createOrder(req, res) {
       subtotal: quote.subtotal,
       shippingFee: quote.shippingFee,
       discount: quote.discount,
-      coupon: coupon ? { code: coupon.code, type: coupon.type, value: coupon.value } : undefined,
+      coupon: coupon ? { code: coupon.code, type: coupon.type, value: coupon.value, ...(welcomeUse && { welcome: true }) } : undefined,
       totalPrice: quote.total,
       currency: display
         ? {
@@ -623,6 +594,8 @@ async function updatePaymentStatus(req, res) {
 }
 
 module.exports = {
+  buildQuote, // also the cart's welcome coupon check (welcomeCouponController)
+  displayAmounts,
   quoteOrder,
   createOrder,
   getMyOrders,

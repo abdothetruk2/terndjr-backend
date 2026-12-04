@@ -190,7 +190,7 @@ async function attachMedia(req, res) {
   const unmatched = [];
   for (const file of body.files) {
     const path = v.text(file?.path, "path", { required: true, max: 1000 });
-    if (!/^(uploads\/[\w\-.]+|https:\/\/res\.cloudinary\.com\/\S+)$/.test(path)) throw httpError(400, "Only uploaded files can be attached");
+    if (!/^uploads\/[\w\-.]+$/.test(path)) throw httpError(400, "Only uploaded files can be attached");
     const name = String(file?.name || "");
     const stem = name.replace(/\.[a-z0-9]{2,5}$/i, "").trim();
     let product = stem ? await find(stem) : null;

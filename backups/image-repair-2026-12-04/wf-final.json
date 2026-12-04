@@ -1,0 +1,3250 @@
+{
+ "final": [
+  {
+   "id": 1,
+   "main": 162,
+   "gallery": [],
+   "confidence": "high",
+   "note": "#162 shows a clear transparent pet umbrella on a leash over a small dog, with the text 'Pet Outdoor Umbrella'. I checked all 13 contact sheets and there is no other umbrella image."
+  },
+  {
+   "id": 2,
+   "main": null,
+   "gallery": [],
+   "confidence": "none",
+   "note": "I checked all 294 images on the 13 contact sheets. None shows a flexible magnetic light or phone holder."
+  },
+  {
+   "id": 3,
+   "main": null,
+   "gallery": [],
+   "confidence": "none",
+   "note": "I checked all contact sheets. None shows a car vacuum cleaner or its accessory kit."
+  },
+  {
+   "id": 4,
+   "main": 291,
+   "gallery": [
+    290,
+    292
+   ],
+   "confidence": "high",
+   "note": "#291 shows the Beidou pet tracker on the collars of a dog and a cat, labelled waterproof and tamper-proof, which matches the Arabic description. #290 (dual-mode pet finding) and #292 (chip infographic) are the 960x1280 versions of #73, #102 and #1, which are 600x800, so I dropped the smaller copies. #182-185 show a wallet card tracker, not a collar, so I left them out."
+  },
+  {
+   "id": 5,
+   "main": null,
+   "gallery": [],
+   "confidence": "none",
+   "note": "I checked all contact sheets. None shows a corn stripping tool."
+  },
+  {
+   "id": 6,
+   "main": null,
+   "gallery": [],
+   "confidence": "none",
+   "note": "I checked all contact sheets. None shows an electric spin cleaning brush."
+  },
+  {
+   "id": 7,
+   "main": null,
+   "gallery": [],
+   "confidence": "none",
+   "note": "I checked all contact sheets. None shows a 2-in-1 spoon and tongs."
+  },
+  {
+   "id": 8,
+   "main": null,
+   "gallery": [],
+   "confidence": "none",
+   "note": "I disagree with both proposals. Product 8 is the JOCELEE device with 4 speed levels, a pressure sensor and a washable head. Both pedicure photos show a different, generic 2-speed pen with no JOCELEE branding: #24 'Electric Pedi Callous Remover' and #245 'Finishing Touch'. Both boxes list 2 heads (coarse and fine), dual speed and rechargeable, and #24 also lists a built-in light. That matches product 41's text exactly, so both photos belong to 41. If a placeholder is really needed, #245 would be a low-confidence fallback."
+  },
+  {
+   "id": 9,
+   "main": 154,
+   "gallery": [],
+   "confidence": "high",
+   "note": "#154 shows the CAFELE phone cooler with RGB lights and a digital temperature display. This matches the description (cooler, live temperature display, RGB). #155-159 are identical copies, so I dropped them."
+  },
+  {
+   "id": 10,
+   "main": null,
+   "gallery": [],
+   "confidence": "none",
+   "note": "Checked all 13 sheets. None of the images shows a power bank."
+  },
+  {
+   "id": 11,
+   "main": null,
+   "gallery": [],
+   "confidence": "none",
+   "note": "No image shows lids for food, fruit or vegetable containers. The pill-cutter box images (#120, #129) are a different product."
+  },
+  {
+   "id": 12,
+   "main": null,
+   "gallery": [],
+   "confidence": "none",
+   "note": "The product is a pink 18-LED nail lamp. All nail-lamp images (#69, #145, #218) show the white SUN X5 Plus 120W/36-LED lamp, which is product 31."
+  },
+  {
+   "id": 13,
+   "main": null,
+   "gallery": [],
+   "confidence": "none",
+   "note": "name_ar is a star/galaxy projector. No projector image exists. The levitating bulb (#179/#180) is product 14."
+  },
+  {
+   "id": 14,
+   "main": 179,
+   "gallery": [],
+   "confidence": "medium",
+   "note": "The full-resolution image shows a magnetic levitating bulb over a wooden base, which matches desc_ar. #180 is a pixel-identical duplicate, so it was dropped. It is a low-quality letterboxed video frame with a Trend GR watermark, and only one unique image exists."
+  },
+  {
+   "id": 15,
+   "main": null,
+   "gallery": [],
+   "confidence": "none",
+   "note": "No image shows a pet-carrier sweatshirt. #162 is a pet umbrella, a different product."
+  },
+  {
+   "id": 16,
+   "main": 133,
+   "gallery": [],
+   "confidence": "low",
+   "note": "#133 shows the right device type: a white/champagne-gold blackhead suction cleaner with a digital display. But this same model's images (#30, #82) say '5 types of suction heads', and desc_ar says 3 heads, so it may be the same images as product 26. No 3-head-specific image exists."
+  },
+  {
+   "id": 17,
+   "main": null,
+   "gallery": [],
+   "confidence": "none",
+   "note": "No image shows a hair curler."
+  },
+  {
+   "id": 18,
+   "main": null,
+   "gallery": [],
+   "confidence": "none",
+   "note": "No image shows a nail filing/polishing device with an LED speed display. #24 and #245 are electric pedicure callus removers, not this product."
+  },
+  {
+   "id": 19,
+   "main": 61,
+   "gallery": [
+    285,
+    284
+   ],
+   "confidence": "high",
+   "note": "Retractable-wheel LED skate sneakers, KICK SPEED brand. #61 is the clean LED-lit pair. #285 is the black/white high-top, which matches 'black and white' in desc_ar. #284 is a higher-res copy of #70 (white with green LED) and is used in place of 70/113/131. Dropped duplicates 71/81/283, 52/79/272 and 70. #175 is a tiny low-res thumbnail."
+  },
+  {
+   "id": 20,
+   "main": 278,
+   "gallery": [
+    194,
+    196
+   ],
+   "confidence": "medium",
+   "note": "All three show the same white 7-mode T-shaped face/neck massager with an LCD. #278's text 'Vibration Face and Neck Massager, Cleansing & Brightening' matches desc_ar (dual face/neck use, deep cleaning and brightening). #194 shows the same device with a purple LED, and #196 shows it in use on the neck. #62 (store before/after with a similar white neck device) also fits, but I left it out because it could belong to 44. Product 44's 'sonic vibration, collagen' text fits the KDK device in #269/#17 better."
+  },
+  {
+   "id": 21,
+   "main": null,
+   "gallery": [],
+   "confidence": "none",
+   "note": "Both matchers found no EMS chin/cheek lifting belt image."
+  },
+  {
+   "id": 22,
+   "main": 228,
+   "gallery": [],
+   "confidence": "medium",
+   "note": "Cream portable shoe dryer with fold-out outlets and circulating-airflow graphics. Matches '360-degree hot air, foldable outlets, shoes/boots/socks'. #94 is the white U-shaped dryer, which fits 42. Dropped #260 because it is a supplier collage of many different dryers."
+  },
+  {
+   "id": 23,
+   "main": null,
+   "gallery": [],
+   "confidence": "none",
+   "note": "Both matchers found no electric ceramic nail file with LED."
+  },
+  {
+   "id": 24,
+   "main": 99,
+   "gallery": [],
+   "confidence": "medium",
+   "note": "#99 is a black hexagon silicone LED mask with the text '7-Color Light + Infrared', which matches the 7-colour mask. Dropped #109: it has the gold hexagon lines of the KAKUSAN mask (#209, 144 beads), so it most likely belongs with 32. The bead count (288) does not match the '90 bulbs' in desc_ar, which is the minor doubt."
+  },
+  {
+   "id": 25,
+   "main": null,
+   "gallery": [],
+   "confidence": "none",
+   "note": "Both matchers found no heated touchscreen gloves image."
+  },
+  {
+   "id": 26,
+   "main": 82,
+   "gallery": [
+    30,
+    274
+   ],
+   "confidence": "medium",
+   "note": "White/champagne-gold blackhead vacuum with an Oiliness/Neutral/Dryness screen, which matches '3 levels for dry, normal and oily'. #30 shows the same device and says '5 types of suction heads', matching the 5 heads. #274 is the store before/after using the same gold-trim device. The rose-gold 5-head model (#236/#251/#204) belongs to 46. Doubt remains because 16 and 46 are similar listings."
+  },
+  {
+   "id": 27,
+   "main": 143,
+   "gallery": [],
+   "confidence": "low",
+   "note": "Multi-head massager with handles, a red heat/IR light and a digital display. That fits 'vibration + heat, LCD, multiple heads'. The image is labelled '12 heads Massage Gun', though, so it could belong to 36 (the multi-head massage gun). Use it only if 36 has its own 6-head gun images. Nothing else fits better."
+  },
+  {
+   "id": 28,
+   "main": null,
+   "gallery": [],
+   "confidence": "none",
+   "note": "I checked all 13 contact sheets and found no air-traction massage/heating mattress image. Both proposals agree."
+  },
+  {
+   "id": 29,
+   "main": 5,
+   "gallery": [
+    98
+   ],
+   "confidence": "low",
+   "note": "Three menstrual/waist-belt listings (29, 39, 45) share three belt models: green with +/- touch display (#5), green oval with gold trim (#86), and white with round display (#53, #229). #5 matches 29's 'digital display + multiple buttons'. #98 is the supplier sheet showing all variants. The split between 29, 39 and 45 is a guess."
+  },
+  {
+   "id": 30,
+   "main": 89,
+   "gallery": [
+    80,
+    17,
+    269
+   ],
+   "confidence": "high",
+   "note": "KDK green/rose-gold 3-in-1 eye/neck/face massager. #89 shows the 3 interchangeable heads. #80 is the store's before/after labelled 3-in-1. #17 and #269 are the same KDK device. Small risk: #17 and #269 show only the neck head, which might also suit neck device 44 (but 44 more likely uses the white neck device #194/#196/#278/#62)."
+  },
+  {
+   "id": 31,
+   "main": 145,
+   "gallery": [
+    218,
+    69
+   ],
+   "confidence": "high",
+   "note": "White SUN X5 Plus 120W/36-LED nail lamp. #145 is the store's AR/DE 120W ad. #218 is the SUN X5 Plus overheat-protection ad. #69 shows the same lamp's detachable base."
+  },
+  {
+   "id": 32,
+   "main": 209,
+   "gallery": [
+    109,
+    11
+   ],
+   "confidence": "medium",
+   "note": "Black hexagon red-light LED mask. #209 is the store's Arabic KAKUSAN ad. #11 shows the same KAKUSAN mask. #109 is the same black hex mask design. #99 is left out because it advertises '7-Color Light', which fits product 24 (7-colour mask) better. The 576-bead count in the text is not shown in any image."
+  },
+  {
+   "id": 33,
+   "main": 280,
+   "gallery": [
+    13,
+    16,
+    31
+   ],
+   "confidence": "high",
+   "note": "Heated/vibrating eye and face massager wand. #280 is the clean product photo (4 colours). #13 and #16 are the store's AR/DE ads with the pink wand. #31 is the store's before/after captioned with the exact Arabic name '\u062c\u0647\u0627\u0632 \u062a\u062f\u0644\u064a\u0643 \u0645\u0646\u0637\u0642\u0629 \u0627\u0644\u0639\u064a\u0646\u064a\u0646 \u0648\u0627\u0644\u0648\u062c\u0647'. The stale name_en (LED mask) is wrong."
+  },
+  {
+   "id": 34,
+   "main": 67,
+   "gallery": [
+    213,
+    100,
+    59
+   ],
+   "confidence": "high",
+   "note": "White ion mole/freckle pen with round '8' display and blue OUT button. This model is the inset in the store's own before/after #213 ('\u0642\u0644\u0645 \u0627\u0644\u0639\u0646\u0627\u064a\u0629 \u0627\u0644\u062a\u062c\u0645\u064a\u0644\u064a\u0629 \u0628\u0627\u0644\u0628\u0634\u0631\u0629'). #67 is the clean pen-and-box shot, and #100 and #59 show the same model. Proposal A's #282/#121/#139/#147/#171 show a different pen (silver top, rectangular display), so they are dropped. That pen does appear in store ad #176, which could be added if both models were sold."
+  },
+  {
+   "id": 35,
+   "main": 138,
+   "gallery": [
+    199
+   ],
+   "confidence": "high",
+   "note": "Green MinHuang heated vibration massager with digital display (9 heat levels), plus the SHUISHIKE gift box showing the same device. Both match the name exactly."
+  },
+  {
+   "id": 36,
+   "main": 14,
+   "gallery": [
+    74
+   ],
+   "confidence": "high",
+   "note": "Black six-head massage gun with digital display (#14) and the same 6-head fascia gun (#74). The 12-head white gun #143 is a different device and is left out (possible alternative)."
+  },
+  {
+   "id": 37,
+   "main": 191,
+   "gallery": [
+    217
+   ],
+   "confidence": "high",
+   "note": "Le.Dou back/lumbar cushion. #191 is the zone diagram and #217 shows it on an office chair with the air pump, which matches '\u062a\u062d\u0643\u0645 \u0628\u0627\u0644\u0647\u0648\u0627\u0621'. Both proposals agree."
+  },
+  {
+   "id": 38,
+   "main": 120,
+   "gallery": [
+    129,
+    118
+   ],
+   "confidence": "high",
+   "note": "YULIKIKER cuttable pill box. '\u0627\u0644\u0623\u0642\u0631\u0627\u0635' means tablets, not discs. #129 shows the cut/store/carry features and #118 shows the compact case held in a hand. Both proposals agree."
+  },
+  {
+   "id": 39,
+   "main": 5,
+   "gallery": [],
+   "confidence": "low",
+   "note": "Dark-green menstrual heating belt with digital display and a battery icon, which fits '\u0634\u0627\u0634\u0629 \u0631\u0642\u0645\u064a\u0629' and '\u062a\u0635\u0645\u064a\u0645 \u0644\u0627\u0633\u0644\u0643\u064a'. The split between 29, 39 and 45 is a guess because the text gives no colour. #86 (HZW) is a different green oval model and was left out. #86 or #98 could go to 39 or 29."
+  },
+  {
+   "id": 40,
+   "main": 111,
+   "gallery": [
+    289,
+    287
+   ],
+   "confidence": "high",
+   "note": "ATFA gold collagen-egg red-light device. #111, #201, #252 and #286 are byte-identical (same md5), so any one works as main. #289 (identical to #41, #91 and #117) is the 22-LED red head. #287 is the store before/after with the gold red-light device. Optional extras: #192, #264 and #130."
+  },
+  {
+   "id": 41,
+   "main": 24,
+   "gallery": [
+    245
+   ],
+   "confidence": "medium",
+   "note": "The #24 box text matches desc_ar word for word: built-in light, dual speed, rechargeable, coarse head for smoothing and fine head for polishing. #245 is the same pedicure tool (2 heads, dual speed, rechargeable) in a pink box. Drop #245 if product 8 (JOCELEE) has no other images."
+  },
+  {
+   "id": 42,
+   "main": 94,
+   "gallery": [
+    260
+   ],
+   "confidence": "medium",
+   "note": "White electric shoe dryer with fold-out tubes. Its text says it inhibits bacteria and eliminates odours, which matches desc_ar. #260 is a supplier collage that includes the same white foldable model. #228, the cream box dryer, fits better with product 22."
+  },
+  {
+   "id": 43,
+   "main": 4,
+   "gallery": [
+    35,
+    250,
+    126
+   ],
+   "confidence": "high",
+   "note": "JEN BEA RF/EMS/LED face wand: acne, lifting, anti-wrinkle. #35 shows the white and pink versions. #250 is the store before/after with the pink wand fixing acne and under-eye circles, which matches desc_ar. #126 is the same wand body ('serum infusion'), which matches '\u0627\u0645\u062a\u0635\u0627\u0635 \u0627\u0644\u0633\u064a\u0631\u0648\u0645'."
+  },
+  {
+   "id": 44,
+   "main": 196,
+   "gallery": [
+    62
+   ],
+   "confidence": "medium",
+   "note": "White T-shaped neck-lifting device. #196 says 'Starting from the neck' and 'sonic vibration', which matches '\u0627\u0644\u0627\u0647\u062a\u0632\u0627\u0632\u0627\u062a \u0627\u0644\u0635\u0648\u062a\u064a\u0629'. #62 is the store before/after of neck sagging and the jawline with the same white device. #278 and #194 are the same device, but their 'Cleansing & Brightening' text fits product 20 better, so they are alternatives. The KDK green device (#17, #269) is a different design."
+  },
+  {
+   "id": 45,
+   "main": 229,
+   "gallery": [
+    53
+   ],
+   "confidence": "low",
+   "note": "White menstrual heating/massage belt with a round display. Its buttons read mode, power and strength (\u529b\u5ea6), which matches '\u0627\u0644\u062a\u062d\u0643\u0645 \u0641\u064a \u062f\u0631\u062c\u0627\u062a \u0627\u0644\u062d\u0631\u0627\u0631\u0629 \u0648\u0642\u0648\u0629 \u0627\u0644\u062a\u062f\u0644\u064a\u0643'. #53 shows it worn on the belly. Two images match the 2 needed. The colour split with 39 and 29 is still a guess."
+  },
+  {
+   "id": 46,
+   "main": 236,
+   "gallery": [
+    251,
+    204
+   ],
+   "confidence": "high",
+   "note": "#236, #251 and #204 all show the same white and rose-gold blackhead suction device with a screen. #204 is the store's own Arabic ad. Its text '5 \u0631\u0624\u0648\u0633 \u0645\u062e\u062a\u0644\u0641\u0629' and '\u062a\u0642\u0644\u064a\u0644 \u0627\u0644\u062f\u0647\u0648\u0646' matches the 5 heads and oil reduction in desc_ar. #236 (box, cable, spare heads) is the cleanest product photo, so it is main. #251 is the lifestyle shot with before/after. I left out #30, #82, #133 and #274 because they show the gold-trim version, which likely belongs to 16 or 26. Product 26 also lists 5 heads, so a small chance of a mix-up between listings remains."
+  },
+  {
+   "id": 47,
+   "main": null,
+   "gallery": [],
+   "confidence": "none",
+   "note": "I checked all 13 sheets and found no scalp massage comb with spray, red light or vibration."
+  },
+  {
+   "id": 48,
+   "main": null,
+   "gallery": [],
+   "confidence": "none",
+   "note": "I found no cordless water flosser in any sheet."
+  },
+  {
+   "id": 49,
+   "main": null,
+   "gallery": [],
+   "confidence": "none",
+   "note": "I found no dog training collar with a remote. The pet images #1, #73, #102 and #290-292 are a Beidou GPS pet tracker, a different product."
+  },
+  {
+   "id": 50,
+   "main": null,
+   "gallery": [],
+   "confidence": "none",
+   "note": "I found no flea and tick collar clip. The pet collar images show the GPS tracker instead."
+  },
+  {
+   "id": 51,
+   "main": null,
+   "gallery": [],
+   "confidence": "none",
+   "note": "I found no pet hair clipper in any sheet."
+  },
+  {
+   "id": 52,
+   "main": null,
+   "gallery": [],
+   "confidence": "none",
+   "note": "I found no 140W fast charger with auto shut-off. #154-159 show the CAFELE phone cooler, not a charger."
+  }
+ ],
+ "shared": [
+  [
+   196,
+   [
+    20,
+    44
+   ]
+  ],
+  [
+   5,
+   [
+    29,
+    39
+   ]
+  ]
+ ],
+ "settings": {
+  "logoA": 153,
+  "logoB": 153,
+  "faviconA": 150,
+  "faviconB": 150,
+  "categoriesA": [
+   {
+    "slug": "nail-care",
+    "n": 145
+   },
+   {
+    "slug": "women-s-clothing",
+    "n": null
+   }
+  ],
+  "categoriesB": [
+   {
+    "slug": "nail-care",
+    "n": 145
+   },
+   {
+    "slug": "women-s-clothing",
+    "n": null
+   }
+  ]
+ },
+ "catalog": [
+  {
+   "n": 0,
+   "kind": "jewelry",
+   "subject": "set of 3 gold necklaces (lariat, white flower pendant, gold flower)",
+   "likelyProductIds": []
+  },
+  {
+   "n": 1,
+   "kind": "product",
+   "subject": "infographic of pet GPS tracker chip, Beidou positioning",
+   "visibleText": "Beidou 8th Generation Max omnidirectional positioning; Overcoming 5G Positioning Inaccuracy Issues",
+   "likelyProductIds": [
+    4
+   ]
+  },
+  {
+   "n": 2,
+   "kind": "jewelry",
+   "subject": "gold flower bracelet/anklet, chunky chain, dotted chain set",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    46
+   ]
+  },
+  {
+   "n": 3,
+   "kind": "jewelry",
+   "subject": "3 gold necklaces: teardrop crystal, leaf, rectangle pendant",
+   "likelyProductIds": []
+  },
+  {
+   "n": 4,
+   "kind": "product",
+   "subject": "JEN BEA white handheld multifunction facial beauty device (RF/LED round head, digital screen) on pink background",
+   "visibleText": "JEN BEA; Acne Treatment, Lifting, and Face Slimming; Anti-aging and wrinkle-resistant",
+   "likelyProductIds": [
+    43,
+    20
+   ],
+   "nearDuplicateOf": [
+    35
+   ]
+  },
+  {
+   "n": 5,
+   "kind": "product",
+   "subject": "dark green heating/massage waist belt with digital display worn on woman's belly (menstrual pain belt)",
+   "likelyProductIds": [
+    39,
+    45,
+    29
+   ],
+   "nearDuplicateOf": [
+    86
+   ]
+  },
+  {
+   "n": 6,
+   "kind": "jewelry",
+   "subject": "gold necklace with marquise crystals and teardrop pendant",
+   "likelyProductIds": []
+  },
+  {
+   "n": 7,
+   "kind": "jewelry",
+   "subject": "gold lariat, mother-of-pearl heart pendant, beaded chain set",
+   "likelyProductIds": []
+  },
+  {
+   "n": 8,
+   "kind": "jewelry",
+   "subject": "gold necklaces set with pearl/flower pendants",
+   "likelyProductIds": []
+  },
+  {
+   "n": 9,
+   "kind": "jewelry",
+   "subject": "double gold snake chain necklace",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    72
+   ]
+  },
+  {
+   "n": 10,
+   "kind": "jewelry",
+   "subject": "gold nugget pendant with pearl on chain",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    36,
+    92
+   ]
+  },
+  {
+   "n": 11,
+   "kind": "screenshot",
+   "subject": "phone screenshot of black KAKUSAN LED facial mask with red light (walidoshop.com)",
+   "visibleText": "KAKUSAN LED Facial Mask; 144 LED beads; 420-1072nm; OEM/ODM options",
+   "likelyProductIds": [
+    32,
+    24
+   ]
+  },
+  {
+   "n": 12,
+   "kind": "product",
+   "subject": "close-up of white mole/freckle removal pen tip with illumination light, dark blue background",
+   "visibleText": "Needle with Illumination; Precisely Locates Skin Problems",
+   "likelyProductIds": [
+    34
+   ]
+  },
+  {
+   "n": 13,
+   "kind": "product",
+   "subject": "woman with pink handheld eye/face massager wand, Arabic/German text",
+   "visibleText": "5 \u062f\u0642\u0627\u0626\u0642 \u064a\u0648\u0645\u064a\u0627\u064b \u0644\u0639\u064a\u0648\u0646 \u0645\u0634\u0631\u0642\u0629; 5 Minuten t\u00e4glich Strahlende Augen; Alles-in-Einem-Ger\u00e4t",
+   "likelyProductIds": [
+    33
+   ]
+  },
+  {
+   "n": 14,
+   "kind": "product",
+   "subject": "black six-head massage gun with digital display",
+   "visibleText": "Six-Head Powerful Massager; Deep Soothing; Professional Massage Gun",
+   "likelyProductIds": [
+    36
+   ],
+   "nearDuplicateOf": [
+    74
+   ]
+  },
+  {
+   "n": 15,
+   "kind": "product",
+   "subject": "pink and gold mole removal / blemish pens with digital display",
+   "visibleText": "Mole Removal and Blemish Removal; Blue Light Repair; Custom OEM | In Stock | Dropshipping",
+   "likelyProductIds": [
+    34
+   ]
+  },
+  {
+   "n": 16,
+   "kind": "product",
+   "subject": "woman using pink eye massager wand under eye",
+   "visibleText": "\u062a\u062e\u0641\u0641 \u0645\u0646 \u0625\u0631\u0647\u0627\u0642 \u0627\u0644\u0639\u064a\u0646\u064a\u0646; Lindert Augenm\u00fcdigkeit",
+   "likelyProductIds": [
+    33
+   ]
+  },
+  {
+   "n": 17,
+   "kind": "product",
+   "subject": "KDK dark green and gold neck/face lifting massager device",
+   "visibleText": "KDK; Vibration; Strong Lifting; Assists with skin rejuvenation",
+   "likelyProductIds": [
+    30,
+    44,
+    20
+   ],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 18,
+   "kind": "jewelry",
+   "subject": "double-layer gold necklace with small crystal",
+   "likelyProductIds": []
+  },
+  {
+   "n": 19,
+   "kind": "jewelry",
+   "subject": "silver teardrop halo crystal pendant necklace",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    78
+   ]
+  },
+  {
+   "n": 20,
+   "kind": "jewelry",
+   "subject": "3 gold necklaces: drop, toggle with rectangle shell, flower",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    22,
+    63
+   ]
+  },
+  {
+   "n": 21,
+   "kind": "jewelry",
+   "subject": "gold bar pendant, gold teardrop, bee chain necklaces",
+   "likelyProductIds": []
+  },
+  {
+   "n": 22,
+   "kind": "jewelry",
+   "subject": "3 gold necklaces: drop, toggle with rectangle shell, flower",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    20,
+    63
+   ]
+  },
+  {
+   "n": 23,
+   "kind": "jewelry",
+   "subject": "gold necklaces: crystal drop chain, snake chain with teardrop, sun pendant",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    40
+   ]
+  },
+  {
+   "n": 24,
+   "kind": "product",
+   "subject": "real photo of electric pedicure callus remover kit in pink box with blue device and accessories",
+   "visibleText": "ELECTRIC PEDI CALLOUS REMOVER",
+   "likelyProductIds": [
+    8,
+    41
+   ]
+  },
+  {
+   "n": 25,
+   "kind": "jewelry",
+   "subject": "gold shell pendant with pearl necklace",
+   "likelyProductIds": []
+  },
+  {
+   "n": 26,
+   "kind": "banner",
+   "subject": "trend gr store banner with assorted products (nail lamp, bags, phone)",
+   "visibleText": "trend gr; \u0623\u062d\u062f\u062b \u0627\u0644\u0645\u0646\u062a\u062c\u0627\u062a \u0627\u0644\u0631\u0627\u0626\u062c\u0629",
+   "likelyProductIds": []
+  },
+  {
+   "n": 27,
+   "kind": "screenshot",
+   "subject": "screenshot of online store product grid page",
+   "likelyProductIds": []
+  },
+  {
+   "n": 28,
+   "kind": "jewelry",
+   "subject": "gold necklaces: oval crystal, heart, round disc",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    64
+   ]
+  },
+  {
+   "n": 29,
+   "kind": "jewelry",
+   "subject": "gold necklaces: square stone pendant, Y-chain, black teardrop",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    44
+   ]
+  },
+  {
+   "n": 30,
+   "kind": "product",
+   "subject": "white blackhead vacuum suction device with digital screen and suction heads, cartoon",
+   "visibleText": "Blackhead removal in one go; Deeply removes blackheads; Covered in blackheads, don't want to go out?",
+   "likelyProductIds": [
+    46,
+    26,
+    16
+   ]
+  },
+  {
+   "n": 31,
+   "kind": "product",
+   "subject": "before/after (30 days) woman's face with inset pink eye/face massager pen",
+   "visibleText": "Vorher / \u0642\u0628\u0644; \u0628\u0639\u062f 30 \u064a\u0648\u0645\u0627\u064b / Nach 30 Tagen; \u062c\u0647\u0627\u0632 \u062a\u062f\u0644\u064a\u0643 \u0645\u0646\u0637\u0642\u0629 \u0627\u0644\u0639\u064a\u0646\u064a\u0646 \u0648\u0627\u0644\u0648\u062c\u0647; Augen- und Gesichtsmassageger\u00e4t",
+   "likelyProductIds": [
+    33
+   ]
+  },
+  {
+   "n": 32,
+   "kind": "jewelry",
+   "subject": "gold necklaces: star chain, butterfly lariat, pearl bar",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    47
+   ]
+  },
+  {
+   "n": 33,
+   "kind": "jewelry",
+   "subject": "double-layer gold chain with crystal drops",
+   "likelyProductIds": []
+  },
+  {
+   "n": 34,
+   "kind": "jewelry",
+   "subject": "gold heart lariat necklace",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    38
+   ]
+  },
+  {
+   "n": 35,
+   "kind": "product",
+   "subject": "JEN BEA multifunction facial device white and pink with LED head",
+   "visibleText": "JEN BEA; IPL Skin Care for Plump and Smooth Skin; Brighten; Relief Acne-prone skin; Soothing Skin",
+   "likelyProductIds": [
+    43,
+    20
+   ],
+   "nearDuplicateOf": [
+    4
+   ]
+  },
+  {
+   "n": 36,
+   "kind": "jewelry",
+   "subject": "gold nugget pendant with pearl on chain",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    10,
+    92
+   ]
+  },
+  {
+   "n": 37,
+   "kind": "jewelry",
+   "subject": "gold necklaces with pearls and horseshoe pearl pendant",
+   "likelyProductIds": []
+  },
+  {
+   "n": 38,
+   "kind": "jewelry",
+   "subject": "gold heart lariat necklace",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    34
+   ]
+  },
+  {
+   "n": 39,
+   "kind": "jewelry",
+   "subject": "gold necklaces: crystal V, tulip pendant, puffy heart",
+   "likelyProductIds": []
+  },
+  {
+   "n": 40,
+   "kind": "jewelry",
+   "subject": "gold necklaces: pearl chain, snake with crystal drop, sun pendant",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    23
+   ]
+  },
+  {
+   "n": 41,
+   "kind": "product",
+   "subject": "black facial beauty device with 22 red LED dots (red light, microcurrent, vibration)",
+   "visibleText": "22-Pole Golden Dot Matrix Stamp-Style Skin Care; High-frequency vibration; Microcurrent for Rapid Lifting; Three modes to switch freely",
+   "likelyProductIds": [
+    40,
+    43
+   ],
+   "nearDuplicateOf": [
+    91
+   ]
+  },
+  {
+   "n": 42,
+   "kind": "jewelry",
+   "subject": "gold necklaces: flower chain, oval pendant, shell pendant",
+   "likelyProductIds": []
+  },
+  {
+   "n": 43,
+   "kind": "jewelry",
+   "subject": "gold necklaces: star chain, sunburst pendant, lariat",
+   "likelyProductIds": []
+  },
+  {
+   "n": 44,
+   "kind": "jewelry",
+   "subject": "gold necklaces: square stone pendant, Y-chain, black teardrop",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    29
+   ]
+  },
+  {
+   "n": 45,
+   "kind": "jewelry",
+   "subject": "gold layered necklaces with bead pendant",
+   "likelyProductIds": []
+  },
+  {
+   "n": 46,
+   "kind": "jewelry",
+   "subject": "gold flower bracelet/necklace, chunky chain, dotted chain set",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    2
+   ]
+  },
+  {
+   "n": 47,
+   "kind": "jewelry",
+   "subject": "gold necklaces: star chain, butterfly lariat, pearl bar",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    32
+   ]
+  },
+  {
+   "n": 48,
+   "kind": "jewelry",
+   "subject": "model photo plus gold necklaces with black clover and chains",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    83
+   ]
+  },
+  {
+   "n": 49,
+   "kind": "jewelry",
+   "subject": "gold necklaces: oval crystal pendant, lariat, snake bracelet",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    57
+   ]
+  },
+  {
+   "n": 50,
+   "kind": "jewelry",
+   "subject": "gold necklaces: heart, flower chain, teardrop",
+   "likelyProductIds": []
+  },
+  {
+   "n": 51,
+   "kind": "screenshot",
+   "subject": "terminal/console screenshot with purple background",
+   "likelyProductIds": []
+  },
+  {
+   "n": 52,
+   "kind": "product",
+   "subject": "black high-top sneaker with retractable roller skate wheels",
+   "likelyProductIds": [
+    19
+   ],
+   "nearDuplicateOf": [
+    79
+   ]
+  },
+  {
+   "n": 53,
+   "kind": "product",
+   "subject": "white heating/massage waist belt with round digital display on woman's belly (menstrual pain relief)",
+   "visibleText": "99",
+   "likelyProductIds": [
+    39,
+    45,
+    29
+   ]
+  },
+  {
+   "n": 54,
+   "kind": "jewelry",
+   "subject": "gold layered necklaces with bar and ball pendants",
+   "likelyProductIds": []
+  },
+  {
+   "n": 55,
+   "kind": "jewelry",
+   "subject": "gold necklaces: crystal flower, teardrop, butterfly snake chain",
+   "likelyProductIds": []
+  },
+  {
+   "n": 56,
+   "kind": "jewelry",
+   "subject": "gold paperclip chain necklace",
+   "likelyProductIds": []
+  },
+  {
+   "n": 57,
+   "kind": "jewelry",
+   "subject": "gold necklaces: oval crystal pendant, lariat, snake bracelet",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    49
+   ]
+  },
+  {
+   "n": 58,
+   "kind": "screenshot",
+   "subject": "admin panel screenshot of image upload form with broken 'No image' placeholders, Cloudinary note",
+   "visibleText": "uploads/a7912db6821e2342c2fbc6298a997786; Uploads are stored on Cloudinary; More photos & videos; No image",
+   "likelyProductIds": []
+  },
+  {
+   "n": 59,
+   "kind": "product",
+   "subject": "white mini freckle/mole removal pen with digital display on green background",
+   "visibleText": "Mini Freckle Pen No pain no leave scars; Three strengths; Electron ion technology; USB charging",
+   "likelyProductIds": [
+    34
+   ]
+  },
+  {
+   "n": 60,
+   "kind": "jewelry",
+   "subject": "gold flat herringbone chain necklace",
+   "likelyProductIds": []
+  },
+  {
+   "n": 61,
+   "kind": "product",
+   "subject": "pair of white sneakers with retractable wheels and LED light strips on black background",
+   "likelyProductIds": [
+    19
+   ],
+   "nearDuplicateOf": [
+    71,
+    81
+   ]
+  },
+  {
+   "n": 62,
+   "kind": "product",
+   "subject": "before/after of woman's neck and jawline using white neck lifting device with light",
+   "visibleText": "\u0642\u0628\u0644; \u0628\u0639\u062f",
+   "likelyProductIds": [
+    44,
+    20
+   ]
+  },
+  {
+   "n": 63,
+   "kind": "jewelry",
+   "subject": "3 gold necklaces: drop, toggle with rectangle shell, flower",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    20,
+    22
+   ]
+  },
+  {
+   "n": 64,
+   "kind": "jewelry",
+   "subject": "gold necklaces: oval crystal, heart, round disc",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    28
+   ]
+  },
+  {
+   "n": 65,
+   "kind": "product",
+   "subject": "infographic of LED facial device three modes (no light, blue light, red light)",
+   "visibleText": "Three modes Immersive Skin Care; Strong Barrier; Calm and Soothing; Fade Wrinkles",
+   "likelyProductIds": [
+    40,
+    43
+   ]
+  },
+  {
+   "n": 66,
+   "kind": "jewelry",
+   "subject": "gold chain with white clover/flower stations",
+   "likelyProductIds": []
+  },
+  {
+   "n": 67,
+   "kind": "product",
+   "subject": "GLOMEVE beauty mole removal pen (white) with teal box",
+   "visibleText": "GLOMEVE; Beauty Mole Removal Pen",
+   "likelyProductIds": [
+    34
+   ]
+  },
+  {
+   "n": 68,
+   "kind": "jewelry",
+   "subject": "gold necklaces: chunky chain, teardrop, triangle crystal",
+   "likelyProductIds": []
+  },
+  {
+   "n": 69,
+   "kind": "product",
+   "subject": "white UV/LED nail lamp with detachable base",
+   "visibleText": "Detachable base; Detachable design; Can be used for hands and feet; SUN",
+   "likelyProductIds": [
+    31,
+    12
+   ]
+  },
+  {
+   "n": 70,
+   "kind": "product",
+   "subject": "white sneakers with retractable roller wheels and green LED sole",
+   "likelyProductIds": [
+    19
+   ]
+  },
+  {
+   "n": 71,
+   "kind": "product",
+   "subject": "pair of white sneakers with retractable wheels and LED light strips on black background",
+   "likelyProductIds": [
+    19
+   ],
+   "nearDuplicateOf": [
+    61,
+    81
+   ]
+  },
+  {
+   "n": 72,
+   "kind": "jewelry",
+   "subject": "double gold snake chain necklace",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    9
+   ]
+  },
+  {
+   "n": 73,
+   "kind": "product",
+   "subject": "infographic pet finder tracker on dog collar, man with phone, dog with orange collar",
+   "visibleText": "Innovative Dual-Mode Pet Finding Technology; Lost Pet Finding Efficiency Increased; Remote call",
+   "likelyProductIds": [
+    4
+   ]
+  },
+  {
+   "n": 74,
+   "kind": "product",
+   "subject": "black 6-head fascia massage gun with orange heads",
+   "visibleText": "SIX HEAD FASCIA GUN; 6-Head Massage Gun; Strong Impact Force; Strong Power for Deep Muscle Relaxation",
+   "likelyProductIds": [
+    36
+   ],
+   "nearDuplicateOf": [
+    14
+   ]
+  },
+  {
+   "n": 75,
+   "kind": "product",
+   "subject": "before/after of older woman's cheek with gold red-light facial device",
+   "visibleText": "\u0642\u0628\u0644; \u0628\u0639\u062f",
+   "likelyProductIds": [
+    40,
+    43
+   ],
+   "nearDuplicateOf": [
+    90
+   ]
+  },
+  {
+   "n": 76,
+   "kind": "jewelry",
+   "subject": "gold chain with small heart stations",
+   "likelyProductIds": []
+  },
+  {
+   "n": 77,
+   "kind": "jewelry",
+   "subject": "gold bow pendant and flower pendant necklaces",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    84
+   ]
+  },
+  {
+   "n": 78,
+   "kind": "jewelry",
+   "subject": "silver teardrop halo crystal pendant necklace",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    19
+   ]
+  },
+  {
+   "n": 79,
+   "kind": "product",
+   "subject": "black high-top sneaker with retractable roller skate wheels",
+   "likelyProductIds": [
+    19
+   ],
+   "nearDuplicateOf": [
+    52
+   ]
+  },
+  {
+   "n": 80,
+   "kind": "product",
+   "subject": "before/after 30 days woman's face with inset green KDK 3-in-1 face/neck/eye massager",
+   "visibleText": "Vorher / \u0642\u0628\u0644; \u0628\u0639\u062f 30 \u064a\u0648\u0645\u0627\u064b / Nach 30 Tagen; \u062c\u0647\u0627\u0632 \u062a\u062f\u0644\u064a\u0643 \u0627\u0644\u0648\u062c\u0647 \u0627\u0644\u062b\u0644\u0627\u062b\u064a \u0641\u064a \u0648\u0627\u062d\u062f; 3-in-1 Schall-Gesichtsmassageger\u00e4t",
+   "likelyProductIds": [
+    30
+   ]
+  },
+  {
+   "n": 81,
+   "kind": "product",
+   "subject": "pair of white sneakers with retractable wheels and LED light strips on black background (variant crop)",
+   "likelyProductIds": [
+    19
+   ],
+   "nearDuplicateOf": [
+    61,
+    71
+   ]
+  },
+  {
+   "n": 82,
+   "kind": "product",
+   "subject": "woman using white blackhead vacuum suction device on nose",
+   "visibleText": "Blackhead terminator; Negative Pressure Blackhead and Acne Suction; Safe and gentle on skin",
+   "likelyProductIds": [
+    46,
+    26,
+    16
+   ]
+  },
+  {
+   "n": 83,
+   "kind": "jewelry",
+   "subject": "model photo plus gold necklaces with black clover and chains",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    48
+   ]
+  },
+  {
+   "n": 84,
+   "kind": "jewelry",
+   "subject": "gold bow pendant and flower pendant necklaces",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    77
+   ]
+  },
+  {
+   "n": 85,
+   "kind": "jewelry",
+   "subject": "gold necklace with crystal bar",
+   "likelyProductIds": []
+  },
+  {
+   "n": 86,
+   "kind": "product",
+   "subject": "dark green and gold heating massage waist belt with digital display on woman's abdomen",
+   "visibleText": "HZW Cross-border Hot-selling Products; Supports OEM/ODM Customization; SGS Certification",
+   "likelyProductIds": [
+    39,
+    45,
+    29
+   ],
+   "nearDuplicateOf": [
+    5
+   ]
+  },
+  {
+   "n": 87,
+   "kind": "jewelry",
+   "subject": "gold necklaces: snake chain, circle crystal, rose pendant",
+   "likelyProductIds": []
+  },
+  {
+   "n": 88,
+   "kind": "product",
+   "subject": "YANXI gold handheld red-light LED facial device ('collagen cannon')",
+   "visibleText": "YANXI; Collagen Cannon; OEM Branding; Cross-border Supply; New Product Custom Mold",
+   "likelyProductIds": [
+    40,
+    43
+   ]
+  },
+  {
+   "n": 89,
+   "kind": "product",
+   "subject": "three green KDK facial massagers showing 3 interchangeable heads (eye, neck, face)",
+   "visibleText": "3 Interchangeable Heads; Eye + Neck + Face 3-in-1",
+   "likelyProductIds": [
+    30
+   ]
+  },
+  {
+   "n": 90,
+   "kind": "product",
+   "subject": "before/after of older woman's cheek with gold red-light facial device",
+   "visibleText": "\u0642\u0628\u0644; \u0628\u0639\u062f",
+   "likelyProductIds": [
+    40,
+    43
+   ],
+   "nearDuplicateOf": [
+    75
+   ]
+  },
+  {
+   "n": 91,
+   "kind": "product",
+   "subject": "black facial beauty device with 22 red LED dots (red light, microcurrent, vibration)",
+   "visibleText": "22-Pole Golden Dot Matrix Stamp-Style Skin Care; Microcurrent for Rapid Lifting; Three modes to switch freely",
+   "likelyProductIds": [
+    40,
+    43
+   ],
+   "nearDuplicateOf": [
+    41
+   ]
+  },
+  {
+   "n": 92,
+   "kind": "jewelry",
+   "subject": "gold nugget pendant with pearl on chain",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    10,
+    36
+   ]
+  },
+  {
+   "n": 93,
+   "kind": "jewelry",
+   "subject": "gold cube pendant with crystal",
+   "likelyProductIds": []
+  },
+  {
+   "n": 94,
+   "kind": "product",
+   "subject": "white electric shoe dryer with foldable tubes holding sneakers",
+   "visibleText": "Dry and clean; Say Goodbye to Athlete's Foot",
+   "likelyProductIds": [
+    42,
+    22
+   ]
+  },
+  {
+   "n": 95,
+   "kind": "jewelry",
+   "subject": "gold solitaire crystal pendant necklace",
+   "likelyProductIds": []
+  },
+  {
+   "n": 96,
+   "kind": "jewelry",
+   "subject": "Gold necklace set on white: small cross-shaped pendant chain, snake chain with rectangular pendant, pearl drop lariat",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    125
+   ]
+  },
+  {
+   "n": 97,
+   "kind": "jewelry",
+   "subject": "Gold necklaces: Y-drop chain, white mother-of-pearl heart pendant, beaded station chain",
+   "likelyProductIds": [],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 98,
+   "kind": "product",
+   "subject": "Five heated massage waist/abdomen belt units (menstrual pain belts) in green and white with gold trim and digital displays, on green background",
+   "visibleText": "Outer Carton Dimensions: 65*40*55CM; Internal dimensions 270*140*60CM; 50 Products Per Pack",
+   "likelyProductIds": [
+    39,
+    45,
+    29
+   ],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 99,
+   "kind": "product",
+   "subject": "Black silicone hexagon-pattern LED face mask glowing red worn by a woman",
+   "visibleText": "288 LED beads, 3-gear timing; Skin-friendly Silicone; 7-Color Light + Infrared; Suitable for Whole Body",
+   "likelyProductIds": [
+    24,
+    32
+   ],
+   "nearDuplicateOf": [
+    109
+   ]
+  },
+  {
+   "n": 100,
+   "kind": "product",
+   "subject": "White plasma/mole removal beauty pen with digital display, surrounded by circles showing freckles, mole, nevus, granulation, tattoos, warts",
+   "visibleText": "Solve Multiple Skin Problems; Freckles; Mole; Nevus; Granulation; Tattoos; Warts",
+   "likelyProductIds": [
+    34
+   ],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 101,
+   "kind": "jewelry",
+   "subject": "Gold necklaces: dainty chain, pearl knot pendant, white enamel flower pendant",
+   "likelyProductIds": [],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 102,
+   "kind": "product",
+   "subject": "Pet GPS tracker ad: cat and border collie dog on grass wearing tracker collars",
+   "visibleText": "Beidou 8th Generation Max; Real-Time Tracking in Seconds; TOP1; oda; 30-Day Trial",
+   "likelyProductIds": [
+    4
+   ],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 103,
+   "kind": "jewelry",
+   "subject": "Gold necklaces: Y-chain, white flower cluster pendant, scattered petal charms",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    123
+   ]
+  },
+  {
+   "n": 104,
+   "kind": "jewelry",
+   "subject": "Gold chain necklace with small gold heart stations and center heart",
+   "likelyProductIds": [],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 105,
+   "kind": "jewelry",
+   "subject": "Double-layer gold necklace with small crystal and teardrop crystal pendant",
+   "likelyProductIds": [],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 106,
+   "kind": "jewelry",
+   "subject": "Layered gold necklace: bar pendant and hammered coin disc pendant",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    135
+   ]
+  },
+  {
+   "n": 107,
+   "kind": "jewelry",
+   "subject": "Gold necklaces: star/cross crystal pendant, oval locket, rectangular crystal drop",
+   "likelyProductIds": [],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 108,
+   "kind": "jewelry",
+   "subject": "Gold necklaces: crystal bow pendant and small gold flower pendant",
+   "likelyProductIds": [],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 109,
+   "kind": "product",
+   "subject": "Black hexagon-pattern LED light therapy face mask with red light beside a smiling blonde woman",
+   "likelyProductIds": [
+    24,
+    32
+   ],
+   "nearDuplicateOf": [
+    99
+   ]
+  },
+  {
+   "n": 110,
+   "kind": "jewelry",
+   "subject": "Gold necklaces: snake chain, crystal circle pendant, gold rose pendant",
+   "likelyProductIds": [],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 111,
+   "kind": "product",
+   "subject": "Gold egg-shaped facial beauty device with red LED dot head (ATFA Golden Collagen Egg), red light / microcurrent face device",
+   "visibleText": "Deeper Energy Activation; 5-Minute Full Face Treatment; ATFA - Golden Collagen Egg; Neck and Face Wrinkles Reduction; Firming and Elastic; Skin Beautification and Anti-Wrinkle; Pore Refining Functions",
+   "likelyProductIds": [
+    40,
+    43,
+    44
+   ],
+   "nearDuplicateOf": [
+    117,
+    122
+   ]
+  },
+  {
+   "n": 112,
+   "kind": "jewelry",
+   "subject": "Gold necklaces: crystal-encrusted oval pendant, Y-drop chain, open lariat chain",
+   "likelyProductIds": [],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 113,
+   "kind": "product",
+   "subject": "White high-top sneaker with retractable 4-wheel roller skate base and green LED strip",
+   "likelyProductIds": [
+    19
+   ],
+   "nearDuplicateOf": [
+    131
+   ]
+  },
+  {
+   "n": 114,
+   "kind": "jewelry",
+   "subject": "Gold necklace with crystal leaf vine and pear-shaped crystal drop",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    119
+   ]
+  },
+  {
+   "n": 115,
+   "kind": "jewelry",
+   "subject": "Gold necklaces: crystal V chain, mother-of-pearl tulip pendant, gold puffy heart pendant",
+   "likelyProductIds": [],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 116,
+   "kind": "product",
+   "subject": "Gold handheld beauty pen/device with blue LCD showing level 9 and ON/OFF button, dark background (likely plasma/mole removal pen)",
+   "visibleText": "LCD Display; 9 Levels to Choose From; ON/OFF",
+   "likelyProductIds": [
+    34
+   ],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 117,
+   "kind": "product",
+   "subject": "Black/gold facial beauty device head with 22 red LED gold dot matrix (same golden egg red-light device)",
+   "visibleText": "22-Pole Golden Dot Matrix Stamp-Style Skin Care; High-frequency vibration; Microcurrent for Rapid Lifting; Three modes to switch freely",
+   "likelyProductIds": [
+    40,
+    43,
+    44
+   ],
+   "nearDuplicateOf": [
+    111,
+    122
+   ]
+  },
+  {
+   "n": 118,
+   "kind": "product",
+   "subject": "Hand holding a small white capsule-shaped pill box / pill cutter case, pills in background",
+   "visibleText": "Exquisite, compact, and easy to carry",
+   "likelyProductIds": [
+    38
+   ],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 119,
+   "kind": "jewelry",
+   "subject": "Gold necklace with crystal leaf vine and pear-shaped crystal drop",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    114
+   ]
+  },
+  {
+   "n": 120,
+   "kind": "product",
+   "subject": "Green transparent cuttable pill box with blade lid, open showing pills",
+   "visibleText": "Japan YULIKIKER; Cuttable pillbox / 6 colors available; Newly upgraded transparent series",
+   "likelyProductIds": [
+    38
+   ],
+   "nearDuplicateOf": [
+    129
+   ]
+  },
+  {
+   "n": 121,
+   "kind": "product",
+   "subject": "White plasma beauty pen with digital display zapping skin, before/in use/after diagrams",
+   "visibleText": "Ionization carbonization technology; No side effects; Before Use; In Use; Post-Hernia Prolapse",
+   "likelyProductIds": [
+    34
+   ],
+   "nearDuplicateOf": [
+    139,
+    147
+   ]
+  },
+  {
+   "n": 122,
+   "kind": "product",
+   "subject": "Before/after photo of a woman's face; after side shows gold red-LED facial device held to her cheek",
+   "visibleText": "\u0642\u0628\u0644 / \u0628\u0639\u062f (before / after)",
+   "likelyProductIds": [
+    40,
+    43,
+    44
+   ],
+   "nearDuplicateOf": [
+    111,
+    117
+   ]
+  },
+  {
+   "n": 123,
+   "kind": "jewelry",
+   "subject": "Gold necklaces: Y-chain, white flower cluster pendant, scattered petal charms",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    103
+   ]
+  },
+  {
+   "n": 124,
+   "kind": "jewelry",
+   "subject": "Gold jewelry: twisted bangle/choker, pearl teardrop pendant, crystal triangle pendant",
+   "likelyProductIds": [],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 125,
+   "kind": "jewelry",
+   "subject": "Gold necklace set: small cross pendant chain, snake chain with rectangular pendant, pearl drop lariat",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    96
+   ]
+  },
+  {
+   "n": 126,
+   "kind": "product",
+   "subject": "White multifunctional handheld facial beauty device (serum infusion, LED ring head, digital display) on orange-bordered ad",
+   "visibleText": "48-Hour Shipping; Multifunctional Beauty Device; Serum Infusion Device; Wholesale Partners Welcome; Factory-Direct Dropshipping",
+   "likelyProductIds": [
+    20,
+    43,
+    30
+   ],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 127,
+   "kind": "jewelry",
+   "subject": "Gold chain necklace with large round solitaire crystal pendant",
+   "likelyProductIds": [],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 128,
+   "kind": "jewelry",
+   "subject": "Gold chain necklace with small rectangular crystal charms",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    141
+   ]
+  },
+  {
+   "n": 129,
+   "kind": "product",
+   "subject": "Pill boxes with built-in tablet cutter in green, clear and gray, with feature list",
+   "visibleText": "Cut, Store & Carry; Quick tablet cutting; Sealed storage; Compact pill-box design; YULIKIKER",
+   "likelyProductIds": [
+    38
+   ],
+   "nearDuplicateOf": [
+    120
+   ]
+  },
+  {
+   "n": 130,
+   "kind": "product",
+   "subject": "Close-up of curved LED strips of a beauty device in three modes: no light, blue light, red light (microcurrent jawline/neck lifting device)",
+   "visibleText": "Three modes Immersive Skin Care; Microcurrent for Rapid Lifting and Firming of the Jawline; Strong Barrier; Calm and Soothing; Fade Wrinkles",
+   "likelyProductIds": [
+    44,
+    20,
+    43
+   ],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 131,
+   "kind": "product",
+   "subject": "White high-top sneaker with retractable 4-wheel roller skate base and green LED strip",
+   "likelyProductIds": [
+    19
+   ],
+   "nearDuplicateOf": [
+    113
+   ]
+  },
+  {
+   "n": 132,
+   "kind": "jewelry",
+   "subject": "Gold jewelry: flower-station bracelet/choker, chunky chain, dainty charm chain",
+   "likelyProductIds": [],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 133,
+   "kind": "product",
+   "subject": "Woman holding white electric blackhead suction pore cleaner with digital display, pink background",
+   "visibleText": "Facial problems; One machine does it all; Pore cleanser",
+   "likelyProductIds": [
+    16,
+    26,
+    46
+   ],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 134,
+   "kind": "jewelry",
+   "subject": "Gold necklaces: heart pendant layer, flower station chain, open teardrop pendant",
+   "likelyProductIds": [],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 135,
+   "kind": "jewelry",
+   "subject": "Layered gold necklace: bar pendant and hammered coin disc pendant",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    106
+   ]
+  },
+  {
+   "n": 136,
+   "kind": "jewelry",
+   "subject": "Gold necklaces: flower station chain, pearl teardrop pendant, mother-of-pearl oval pendant",
+   "likelyProductIds": [],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 137,
+   "kind": "jewelry",
+   "subject": "Gold necklaces: pearl station chain, sunburst pendant, Y-drop chain",
+   "likelyProductIds": [],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 138,
+   "kind": "product",
+   "subject": "Green handheld heated vibration massager with red light ring and digital display, applied to body",
+   "visibleText": "MinHuang; 9 Adjustable Heat Levels; 40\u00b0C / 50\u00b0C / 60\u00b0C; Warm but not hot",
+   "likelyProductIds": [
+    35
+   ],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 139,
+   "kind": "product",
+   "subject": "White plasma beauty pen with digital display zapping skin, before/in use/after diagrams",
+   "visibleText": "Ionization carbonization technology; No side effects",
+   "likelyProductIds": [
+    34
+   ],
+   "nearDuplicateOf": [
+    121,
+    147
+   ]
+  },
+  {
+   "n": 140,
+   "kind": "jewelry",
+   "subject": "Gold jewelry: snake chain with small pendant, crescent torque choker, bow pendant",
+   "likelyProductIds": [],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 141,
+   "kind": "jewelry",
+   "subject": "Gold chain necklace with small rectangular crystal charms",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    128
+   ]
+  },
+  {
+   "n": 142,
+   "kind": "jewelry",
+   "subject": "Gold necklaces: flower station chain, red crystal drop pendant, black enamel heart pendant",
+   "likelyProductIds": [],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 143,
+   "kind": "product",
+   "subject": "White/black 12-head massage gun with handle and digital display, red-bordered ad",
+   "visibleText": "12 heads Massage Gun; Direct Manufacturer; Intelligent Fixed Frequency + Inverter",
+   "likelyProductIds": [
+    36
+   ],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 144,
+   "kind": "jewelry",
+   "subject": "Gold necklaces: round solitaire crystal pendant and marquise crystal pendant",
+   "likelyProductIds": [],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 145,
+   "kind": "product",
+   "subject": "White 120W smart UV/LED nail dryer lamp with blue light, Arabic/German feature icons, purple banner",
+   "visibleText": "\u0645\u0635\u0628\u0627\u062d \u0623\u0638\u0627\u0641\u0631 \u0630\u0643\u064a \u0628\u0642\u0648\u0629 120 \u0648\u0627\u0637; Intelligente Nagellampe mit 120 W; 36 LEDs, bis zu 50.000 Betriebsstunden",
+   "likelyProductIds": [
+    31
+   ],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 146,
+   "kind": "jewelry",
+   "subject": "Silver necklace with pear-shaped crystal halo pendant",
+   "likelyProductIds": [],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 147,
+   "kind": "product",
+   "subject": "White plasma beauty pen with digital display zapping skin, before/in use/after diagrams",
+   "visibleText": "Ionization carbonization technology; No side effects",
+   "likelyProductIds": [
+    34
+   ],
+   "nearDuplicateOf": [
+    121,
+    139
+   ]
+  },
+  {
+   "n": 148,
+   "kind": "jewelry",
+   "subject": "Gold necklaces: layered moon/coin necklace, Y bar lariat, emerald-drop layered chain",
+   "likelyProductIds": [],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 149,
+   "kind": "jewelry",
+   "subject": "Gold necklaces: crystal oval pendant, bow chain, engraved coin disc pendant",
+   "likelyProductIds": [],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 150,
+   "kind": "logo",
+   "subject": "trend gr store logo icon: purple shopping bag shape with green star accent (cropped close-up)",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    152
+   ]
+  },
+  {
+   "n": 151,
+   "kind": "banner",
+   "subject": "Vertical phone screenshot of trend gr store banner with logo on black background",
+   "visibleText": "trend gr; \u0623\u062d\u062f\u062b \u0627\u0644\u0645\u0646\u062a\u062c\u0627\u062a \u0627\u0644\u0631\u0627\u0626\u062c\u0629; \u0643\u0644 \u062c\u062f\u064a\u062f \u0648\u0645\u0645\u064a\u0632 \u0641\u064a \u0645\u0643\u0627\u0646 \u0648\u0627\u062d\u062f",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    161
+   ]
+  },
+  {
+   "n": 152,
+   "kind": "logo",
+   "subject": "trend gr store logo icon: purple shopping bag shape with green star accent (cropped close-up)",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    150
+   ]
+  },
+  {
+   "n": 153,
+   "kind": "logo",
+   "subject": "trend gr logo with purple bag icon and 'trend' wordmark (cropped)",
+   "visibleText": "trend g",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    150,
+    152
+   ]
+  },
+  {
+   "n": 154,
+   "kind": "product",
+   "subject": "Black CAFELE phone cooler (semiconductor cooling fan) with RGB lights and round digital temperature display",
+   "visibleText": "...ul Lights and Rapid Fre...; Real-time Dynamic Digital Display; CAFELE; Frequency Control; In Stock, Shipping",
+   "likelyProductIds": [
+    9
+   ],
+   "nearDuplicateOf": [
+    155,
+    156,
+    157,
+    158,
+    159
+   ]
+  },
+  {
+   "n": 155,
+   "kind": "product",
+   "subject": "Black CAFELE phone cooler with RGB lights and digital display (identical file to #154)",
+   "visibleText": "Real-time Dynamic Digital Display; CAFELE",
+   "likelyProductIds": [
+    9
+   ],
+   "nearDuplicateOf": [
+    154,
+    156,
+    157,
+    158,
+    159
+   ]
+  },
+  {
+   "n": 156,
+   "kind": "product",
+   "subject": "Black CAFELE phone cooler with RGB lights and digital display (identical file to #154)",
+   "visibleText": "Real-time Dynamic Digital Display; CAFELE",
+   "likelyProductIds": [
+    9
+   ],
+   "nearDuplicateOf": [
+    154,
+    155,
+    157,
+    158,
+    159
+   ]
+  },
+  {
+   "n": 157,
+   "kind": "product",
+   "subject": "Black CAFELE phone cooler with RGB lights and digital display (identical file to #154)",
+   "visibleText": "Real-time Dynamic Digital Display; CAFELE",
+   "likelyProductIds": [
+    9
+   ],
+   "nearDuplicateOf": [
+    154,
+    155,
+    156,
+    158,
+    159
+   ]
+  },
+  {
+   "n": 158,
+   "kind": "product",
+   "subject": "Black CAFELE phone cooler with RGB lights and digital display (identical file to #154)",
+   "visibleText": "Real-time Dynamic Digital Display; CAFELE",
+   "likelyProductIds": [
+    9
+   ],
+   "nearDuplicateOf": [
+    154,
+    155,
+    156,
+    157,
+    159
+   ]
+  },
+  {
+   "n": 159,
+   "kind": "product",
+   "subject": "Black CAFELE phone cooler with RGB lights and digital display (identical file to #154)",
+   "visibleText": "Real-time Dynamic Digital Display; CAFELE",
+   "likelyProductIds": [
+    9
+   ],
+   "nearDuplicateOf": [
+    154,
+    155,
+    156,
+    157,
+    158
+   ]
+  },
+  {
+   "n": 160,
+   "kind": "other",
+   "subject": "Blurred pink/purple abstract background placeholder (tiny 1.7KB file, no content)",
+   "likelyProductIds": [],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 161,
+   "kind": "banner",
+   "subject": "Wide trend gr store hero banner with logo, assorted products (bags, watches, perfumes, nail lamp, phone)",
+   "visibleText": "trend gr; \u0623\u062d\u062f\u062b \u0627\u0644\u0645\u0646\u062a\u062c\u0627\u062a \u0627\u0644\u0631\u0627\u0626\u062c\u0629; \u0643\u0644 \u062c\u062f\u064a\u062f \u0648\u0645\u0645\u064a\u0632 \u0641\u064a \u0645\u0643\u0627\u0646 \u0648\u0627\u062d\u062f; Wiedenstra\u00dfe 11, 49525 Lengerich",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    151
+   ]
+  },
+  {
+   "n": 162,
+   "kind": "product",
+   "subject": "Transparent dome pet umbrella attached to leash over a small white dog outdoors",
+   "visibleText": "Pet Outdoor Umbrella; You can go out and play even in the rain!",
+   "likelyProductIds": [
+    1
+   ],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 163,
+   "kind": "product",
+   "subject": "Low-res (160px) ad: woman lying down holding a white bottle-shaped device to her nose/face (looks like nasal irrigator/aspirator)",
+   "visibleText": "One-button trigger Simple Operation",
+   "likelyProductIds": [],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 164,
+   "kind": "product",
+   "subject": "Four plasma/mole removal beauty pens with digital displays (models D30, D31, FB003, HB005)",
+   "visibleText": "15-Level Beauty Pen; 15 adjustable levels; White illumination; Blue-light function; Yuxin Electronics",
+   "likelyProductIds": [
+    34
+   ],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 165,
+   "kind": "product",
+   "subject": "Low-res (160px) close-up of white suction valve of a device with orange arrows (suction/aspirator, same series as #163)",
+   "visibleText": "One-Way Anti-Backflow Valve Design; Only Suction, No Air Supply",
+   "likelyProductIds": [],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 166,
+   "kind": "product",
+   "subject": "Flexible stainless steel spring drain cleaning grabber tool with claw, mint green background",
+   "visibleText": "Flexible Drain Cleaning Tool",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    167
+   ]
+  },
+  {
+   "n": 167,
+   "kind": "product",
+   "subject": "Flexible stainless steel spring drain cleaning grabber tool with claw, mint green background",
+   "visibleText": "Flexible Drain Cleaning Tool",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    166
+   ]
+  },
+  {
+   "n": 168,
+   "kind": "product",
+   "subject": "Flexible drain cleaning/unclogging grabber tool shown inside a blue S-shaped pipe on teal background",
+   "visibleText": "Easily navigates \"S\" curves; Paper-Based Foreign Object Removal",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    169,
+    188
+   ]
+  },
+  {
+   "n": 169,
+   "kind": "product",
+   "subject": "Flexible drain cleaning grabber tool in S-shaped pipe, teal background",
+   "visibleText": "Easily navigates \"S\" curves; Paper-Based Foreign Object Removal",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    168,
+    188
+   ]
+  },
+  {
+   "n": 170,
+   "kind": "product",
+   "subject": "White sneakers with retractable roller-skate wheels (deformable roller shoes) with rotary lace dial",
+   "visibleText": "",
+   "likelyProductIds": [
+    19
+   ],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 171,
+   "kind": "product",
+   "subject": "White plasma/ionic spot and mole removal pen with digital display, diagram of skin treatment process",
+   "visibleText": "Ionization carbonization technology; No side effects",
+   "likelyProductIds": [
+    34
+   ],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 172,
+   "kind": "product",
+   "subject": "Tip of white plasma skin pen with illuminated needle on dark blue background",
+   "visibleText": "Needle with Illumination; Precisely Locates Skin Problems",
+   "likelyProductIds": [
+    34
+   ],
+   "nearDuplicateOf": [
+    198
+   ]
+  },
+  {
+   "n": 173,
+   "kind": "product",
+   "subject": "Drain cleaning grabber tool collage: bathroom hair clogs, kitchen leftovers, toilet paper, women can use",
+   "visibleText": "Suitable for Many Types of Clogs; Bathroom Hair Clogs; Kitchen Leftovers; Toilet Paper",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    174,
+    189
+   ]
+  },
+  {
+   "n": 174,
+   "kind": "product",
+   "subject": "Drain cleaning grabber tool collage (hair clogs, kitchen leftovers, toilet paper)",
+   "visibleText": "Suitable for Many Types of Clogs",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    173,
+    189
+   ]
+  },
+  {
+   "n": 175,
+   "kind": "product",
+   "subject": "Black and white roller-skate sneakers with retractable wheels on pink/purple background",
+   "visibleText": "",
+   "likelyProductIds": [
+    19
+   ],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 176,
+   "kind": "product",
+   "subject": "Before/after face with acne spots, hand using white plasma spot removal pen",
+   "visibleText": "\u0642\u0628\u0644 / \u0628\u0639\u062f",
+   "likelyProductIds": [
+    34
+   ],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 177,
+   "kind": "product",
+   "subject": "Pink roller-skate sneakers with retractable wheels on blue quilted background",
+   "visibleText": "",
+   "likelyProductIds": [
+    19
+   ],
+   "nearDuplicateOf": [
+    186
+   ]
+  },
+  {
+   "n": 178,
+   "kind": "product",
+   "subject": "Anti-choking first-aid suction device (black plunger with face masks) - small low-res supplier image",
+   "visibleText": "Factory Direct Sales; Anti-squeegee; Quick Foreign Object Removal; Support Factory Inspection",
+   "likelyProductIds": [],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 179,
+   "kind": "product",
+   "subject": "Magnetic levitating light bulb lamp on wooden base, letterboxed (video-thumbnail style) with Trend GR watermark",
+   "visibleText": "Trend GR; EVERO CLOTHING",
+   "likelyProductIds": [
+    14
+   ],
+   "nearDuplicateOf": [
+    180
+   ]
+  },
+  {
+   "n": 180,
+   "kind": "product",
+   "subject": "Magnetic levitating light bulb lamp on wooden base, letterboxed, Trend GR watermark",
+   "visibleText": "Trend GR; EVERO CLOTHING",
+   "likelyProductIds": [
+    14
+   ],
+   "nearDuplicateOf": [
+    179
+   ]
+  },
+  {
+   "n": 181,
+   "kind": "jewelry",
+   "subject": "Three gold necklaces: layered chain, Y-drop pendant, gold ball pendant",
+   "visibleText": "",
+   "likelyProductIds": [],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 182,
+   "kind": "product",
+   "subject": "Black credit-card-thin Bluetooth tracker card (Apple Find My / Android Find Hub) leaning on beige wallet",
+   "visibleText": "Thin as a Business Card, Invisible in Everyday Life; Say Goodbye to Loss Anxiety; Works with Apple Find My; Works with Android Find Hub",
+   "likelyProductIds": [
+    4
+   ],
+   "nearDuplicateOf": [
+    183,
+    184,
+    185
+   ]
+  },
+  {
+   "n": 183,
+   "kind": "product",
+   "subject": "Black card-shaped Find My tracker with wallet",
+   "visibleText": "Thin as a Business Card; Works with Apple Find My",
+   "likelyProductIds": [
+    4
+   ],
+   "nearDuplicateOf": [
+    182,
+    184,
+    185
+   ]
+  },
+  {
+   "n": 184,
+   "kind": "product",
+   "subject": "Black card-shaped Find My tracker with wallet",
+   "visibleText": "Thin as a Business Card; Works with Apple Find My",
+   "likelyProductIds": [
+    4
+   ],
+   "nearDuplicateOf": [
+    182,
+    183,
+    185
+   ]
+  },
+  {
+   "n": 185,
+   "kind": "product",
+   "subject": "Black card-shaped Find My tracker with wallet",
+   "visibleText": "Thin as a Business Card; Works with Apple Find My",
+   "likelyProductIds": [
+    4
+   ],
+   "nearDuplicateOf": [
+    182,
+    183,
+    184
+   ]
+  },
+  {
+   "n": 186,
+   "kind": "product",
+   "subject": "Pink roller-skate sneakers with retractable wheels, side view, blue quilted background",
+   "visibleText": "",
+   "likelyProductIds": [
+    19
+   ],
+   "nearDuplicateOf": [
+    177
+   ]
+  },
+  {
+   "n": 187,
+   "kind": "product",
+   "subject": "Coiled flexible spring drain cleaning grabber tool with green handle on mint background",
+   "visibleText": "Flexible Drain Cleaning Tool",
+   "likelyProductIds": [],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 188,
+   "kind": "product",
+   "subject": "Drain grabber tool in S-shaped pipe, teal background",
+   "visibleText": "Easily navigates \"S\" curves",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    168,
+    169
+   ]
+  },
+  {
+   "n": 189,
+   "kind": "product",
+   "subject": "Drain cleaning tool collage of clog types",
+   "visibleText": "Suitable for Many Types of Clogs",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    173,
+    174
+   ]
+  },
+  {
+   "n": 190,
+   "kind": "jewelry",
+   "subject": "Gold necklaces: layered fine chain on model neck and black four-leaf clover station necklace",
+   "visibleText": "",
+   "likelyProductIds": [],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 191,
+   "kind": "product",
+   "subject": "Le.Dou white/pink ergonomic back and lumbar support cushion with zone diagram",
+   "visibleText": "Le.Dou; Ergonomic Design; Soft and Hard Zones; Back Support; Lumbar Support",
+   "likelyProductIds": [
+    37
+   ],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 192,
+   "kind": "product",
+   "subject": "Gold egg-shaped red light therapy facial device emitting red LEDs onto skin layers",
+   "visibleText": "Red Light Infusion Mode; Covering Skin Layers to Stimulate Collagen",
+   "likelyProductIds": [
+    40,
+    43
+   ],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 193,
+   "kind": "jewelry",
+   "subject": "Three gold necklaces: nugget pendant, bow chain, bar pendant",
+   "visibleText": "",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    232,
+    237
+   ]
+  },
+  {
+   "n": 194,
+   "kind": "product",
+   "subject": "White neck and face beauty massager (V-shaped head with purple LED) with digital display",
+   "visibleText": "An All-in-one Solution for Youthful Rejuvenation; Cleansing; Microcurrent; Warming Moisturizing",
+   "likelyProductIds": [
+    44,
+    20,
+    30
+   ],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 195,
+   "kind": "jewelry",
+   "subject": "Gold paperclip link chain necklace",
+   "visibleText": "",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    216
+   ]
+  },
+  {
+   "n": 196,
+   "kind": "product",
+   "subject": "Woman using white neck-lifting device with purple light on neck, feature icons",
+   "visibleText": "STARTING FROM THE NECK; Deep cleaning; Sonic vibration; Nourish import; massage",
+   "likelyProductIds": [
+    44,
+    20,
+    30
+   ],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 197,
+   "kind": "product",
+   "subject": "Gold plasma/spot removal pen held in hand with spotlight beam, black background",
+   "visibleText": "Spotlight Positioning; Double-Click Power to Activate Spotlight Mode",
+   "likelyProductIds": [
+    34
+   ],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 198,
+   "kind": "product",
+   "subject": "White plasma pen tip with illuminated needle on dark blue background",
+   "visibleText": "Needle with Illumination; Precisely Locates Skin Problems",
+   "likelyProductIds": [
+    34
+   ],
+   "nearDuplicateOf": [
+    172
+   ]
+  },
+  {
+   "n": 199,
+   "kind": "product",
+   "subject": "Green massage gift set box (SHUISHIKE) with handheld massage device and accessories",
+   "visibleText": "Massage Gift Set: A Closer Look; Handheld massage device; Digital display; Floral gift presentation; Coordinated accessories",
+   "likelyProductIds": [
+    35
+   ],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 200,
+   "kind": "jewelry",
+   "subject": "Gold necklace with open-cube pendant holding large crystal",
+   "visibleText": "",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    203
+   ]
+  },
+  {
+   "n": 201,
+   "kind": "product",
+   "subject": "ATFA golden collagen egg facial device with red LED head",
+   "visibleText": "Deeper Energy Activation; 5-Minute Full Face Treatment; ATFA - Golden Collagen Egg; Neck and Face Wrinkles Reduction; Firming and Elastic",
+   "likelyProductIds": [
+    40,
+    43
+   ],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 202,
+   "kind": "jewelry",
+   "subject": "Three gold necklaces: square gem pendant, Y-chain, black teardrop",
+   "visibleText": "",
+   "likelyProductIds": [],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 203,
+   "kind": "jewelry",
+   "subject": "Gold necklace with open-cube crystal pendant",
+   "visibleText": "",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    200
+   ]
+  },
+  {
+   "n": 204,
+   "kind": "product",
+   "subject": "Arabic ad for white/rose-gold blackhead suction pore cleaner with before/after nose and 5 suction heads",
+   "visibleText": "\u062c\u0647\u0627\u0632 \u062a\u0646\u0638\u064a\u0641 \u0627\u0644\u0645\u0633\u0627\u0645 \u0648\u0625\u0632\u0627\u0644\u0629 \u0627\u0644\u0631\u0624\u0648\u0633 \u0627\u0644\u0633\u0648\u062f\u0627\u0621; \u0642\u0628\u0644 / \u0628\u0639\u062f; 5 \u0631\u0624\u0648\u0633 \u0645\u062e\u062a\u0644\u0641\u0629 \u0644\u0646\u062a\u0627\u0626\u062c \u0623\u0641\u0636\u0644; \u0627\u0637\u0644\u0628\u0647\u0627 \u0627\u0644\u0622\u0646",
+   "likelyProductIds": [
+    26,
+    46,
+    16
+   ],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 205,
+   "kind": "jewelry",
+   "subject": "Three gold necklaces: layered moon, Y-chain, emerald drop",
+   "visibleText": "",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    219
+   ]
+  },
+  {
+   "n": 206,
+   "kind": "jewelry",
+   "subject": "Three gold necklaces: flower station, red teardrop, black heart",
+   "visibleText": "",
+   "likelyProductIds": [],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 207,
+   "kind": "jewelry",
+   "subject": "Three gold necklaces: crystal teardrop, leaf, crystal bar",
+   "visibleText": "",
+   "likelyProductIds": [],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 208,
+   "kind": "jewelry",
+   "subject": "Gold necklace with black disc Roman numeral pendant",
+   "visibleText": "",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    222,
+    225
+   ]
+  },
+  {
+   "n": 209,
+   "kind": "product",
+   "subject": "Arabic ad for KAKUSAN black LED facial mask (144 LED beads), before/after faces",
+   "visibleText": "\u0646\u062a\u064a\u062c\u0629 \u0645\u0630\u0647\u0644\u0629 \u0645\u0646 \u0623\u0648\u0644 \u0627\u0633\u062a\u062e\u062f\u0627\u0645; KAKUSAN LED Facial Mask; 144 LED beads; \u0642\u0628\u0644 / \u0628\u0639\u062f",
+   "likelyProductIds": [
+    24,
+    32
+   ],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 210,
+   "kind": "jewelry",
+   "subject": "Three gold necklaces: plain chain, sun pendant, coin locket",
+   "visibleText": "",
+   "likelyProductIds": [],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 211,
+   "kind": "jewelry",
+   "subject": "Three gold necklaces: star station, oval pearl, white oval pendant",
+   "visibleText": "",
+   "likelyProductIds": [],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 212,
+   "kind": "jewelry",
+   "subject": "Three gold necklaces: star chain, butterfly Y-chain, pearl bar",
+   "visibleText": "",
+   "likelyProductIds": [],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 213,
+   "kind": "product",
+   "subject": "Before/after 30 days face with spots, inset white cosmetic skin care pen",
+   "visibleText": "Vorher / \u0642\u0628\u0644; \u0628\u0639\u062f 30 \u064a\u0648\u0645\u0627\u064b / Nach 30 Tagen; \u0642\u0644\u0645 \u0627\u0644\u0639\u0646\u0627\u064a\u0629 \u0627\u0644\u062a\u062c\u0645\u064a\u0644\u064a\u0629 \u0628\u0627\u0644\u0628\u0634\u0631\u0629; Kosmetischer Hautpflege-Stift",
+   "likelyProductIds": [
+    34
+   ],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 214,
+   "kind": "jewelry",
+   "subject": "Gold adjustable lariat necklace with heart drop",
+   "visibleText": "",
+   "likelyProductIds": [],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 215,
+   "kind": "jewelry",
+   "subject": "Gold necklace with open shell pendant holding pearl",
+   "visibleText": "",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    226
+   ]
+  },
+  {
+   "n": 216,
+   "kind": "jewelry",
+   "subject": "Gold paperclip link chain necklace",
+   "visibleText": "",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    195
+   ]
+  },
+  {
+   "n": 217,
+   "kind": "product",
+   "subject": "Le.Dou lumbar/back support cushion on office chair, woman sitting at laptop",
+   "visibleText": "Le.Dou; Fits snugly and provides support; Golden angle; Comfortable lumbar curve",
+   "likelyProductIds": [
+    37
+   ],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 218,
+   "kind": "product",
+   "subject": "White SUN X5 Plus UV/LED gel nail lamp with hand inside, thermometer graphic, Arabic/German text",
+   "visibleText": "\u062d\u0645\u0627\u064a\u0629 \u0630\u0643\u064a\u0629 \u0645\u0646 \u0627\u0644\u062d\u0631\u0627\u0631\u0629 \u0627\u0644\u0632\u0627\u0626\u062f\u0629; Intelligenter \u00dcberhitzungsschutz; SUN X5; \u062c\u0648\u062f\u0629 \u0639\u0627\u0644\u064a\u0629 .. \u0648\u0633\u0639\u0631 \u0644\u0627 \u064a\u0641\u0648\u062a",
+   "likelyProductIds": [
+    31,
+    12
+   ],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 219,
+   "kind": "jewelry",
+   "subject": "Three gold necklaces: layered moon, Y-chain, emerald drop",
+   "visibleText": "",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    205
+   ]
+  },
+  {
+   "n": 220,
+   "kind": "jewelry",
+   "subject": "Three gold necklaces: heart pendant, flower station, oval drop",
+   "visibleText": "",
+   "likelyProductIds": [],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 221,
+   "kind": "banner",
+   "subject": "Wide Trend GR store banner with purple logo and assortment of products (perfume, bag, nail lamp, phone)",
+   "visibleText": "trend gr; \u0623\u062d\u062f\u062b \u0627\u0644\u0645\u0646\u062a\u062c\u0627\u062a \u0627\u0644\u0631\u0627\u0626\u062c\u0629",
+   "likelyProductIds": [],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 222,
+   "kind": "jewelry",
+   "subject": "Gold necklace with black disc Roman numeral pendant",
+   "visibleText": "",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    208,
+    225
+   ]
+  },
+  {
+   "n": 223,
+   "kind": "jewelry",
+   "subject": "Gold herringbone/snake chain necklace",
+   "visibleText": "",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    239
+   ]
+  },
+  {
+   "n": 224,
+   "kind": "jewelry",
+   "subject": "Two gold necklaces: round solitaire crystal and marquise crystal",
+   "visibleText": "",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    233
+   ]
+  },
+  {
+   "n": 225,
+   "kind": "jewelry",
+   "subject": "Gold necklace with black disc Roman numeral pendant",
+   "visibleText": "",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    208,
+    222
+   ]
+  },
+  {
+   "n": 226,
+   "kind": "jewelry",
+   "subject": "Gold necklace with open shell pearl pendant",
+   "visibleText": "",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    215
+   ]
+  },
+  {
+   "n": 227,
+   "kind": "jewelry",
+   "subject": "Three gold necklaces: bar, teardrop, star chain",
+   "visibleText": "",
+   "likelyProductIds": [],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 228,
+   "kind": "product",
+   "subject": "Cream portable shoe dryer with fold-out holders drying sneakers in a wardrobe, digital display",
+   "visibleText": "Constant Temperature Quick-Drying Shoe Dryer; Compact and portable + faster shoe drying + circulating drying + intelligent constant temperature",
+   "likelyProductIds": [
+    22,
+    42
+   ],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 229,
+   "kind": "product",
+   "subject": "White menstrual heating/massage waist belt with round digital display and black strap",
+   "visibleText": "",
+   "likelyProductIds": [
+    39,
+    45,
+    29
+   ],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 230,
+   "kind": "jewelry",
+   "subject": "Three gold necklaces: pearl bar, pearl drops, pearl horseshoe",
+   "visibleText": "",
+   "likelyProductIds": [],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 231,
+   "kind": "jewelry",
+   "subject": "Three gold necklaces: snake chain, crystal circle, rose pendant",
+   "visibleText": "",
+   "likelyProductIds": [],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 232,
+   "kind": "jewelry",
+   "subject": "Three gold necklaces: nugget, bow, bar",
+   "visibleText": "",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    193,
+    237
+   ]
+  },
+  {
+   "n": 233,
+   "kind": "jewelry",
+   "subject": "Two gold necklaces: round solitaire crystal and marquise crystal",
+   "visibleText": "",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    224
+   ]
+  },
+  {
+   "n": 234,
+   "kind": "jewelry",
+   "subject": "Gold necklace with white mother-of-pearl flower/clover stations",
+   "visibleText": "",
+   "likelyProductIds": [],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 235,
+   "kind": "jewelry",
+   "subject": "Gold necklace with curved crystal bar",
+   "visibleText": "",
+   "likelyProductIds": [],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 236,
+   "kind": "product",
+   "subject": "White/rose-gold blackhead suction pore cleaner with box, USB cable and 4 extra suction heads (5 total)",
+   "visibleText": "Multifunctional Cleaning Instrument",
+   "likelyProductIds": [
+    26,
+    46,
+    16
+   ],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 237,
+   "kind": "jewelry",
+   "subject": "Three gold necklaces: nugget, bow, bar",
+   "visibleText": "",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    193,
+    232
+   ]
+  },
+  {
+   "n": 238,
+   "kind": "jewelry",
+   "subject": "Gold chain necklace with small heart stations",
+   "visibleText": "",
+   "likelyProductIds": [],
+   "nearDuplicateOf": []
+  },
+  {
+   "n": 239,
+   "kind": "jewelry",
+   "subject": "Gold herringbone/snake chain necklace",
+   "visibleText": "",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    223
+   ]
+  },
+  {
+   "n": 240,
+   "kind": "jewelry",
+   "subject": "Gold chain necklace with curved bar of clear crystal stones",
+   "likelyProductIds": []
+  },
+  {
+   "n": 241,
+   "kind": "jewelry",
+   "subject": "Three gold necklaces: sun/flower crystal pendant, teardrop pendant, snake chain with star accents",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    276
+   ]
+  },
+  {
+   "n": 242,
+   "kind": "jewelry",
+   "subject": "Three gold necklaces: small star station chain, red pear-shaped gem pendant, black enamel heart pendant",
+   "likelyProductIds": []
+  },
+  {
+   "n": 243,
+   "kind": "jewelry",
+   "subject": "Gold necklace with white mother-of-pearl five-petal clover/flower stations",
+   "likelyProductIds": []
+  },
+  {
+   "n": 244,
+   "kind": "jewelry",
+   "subject": "Three gold necklaces: plain chain, crystal sunburst pendant, round coin locket",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    277
+   ]
+  },
+  {
+   "n": 245,
+   "kind": "product",
+   "subject": "Pink electric pedicure callus remover in clear blister pack with spare roller head, USB cable, manual and pink box",
+   "visibleText": "FINISHING TOUCH ELECTRONIC PEDICURE TOOL, 2 heads included 1 coarse 1 fine, dual speed, rechargeable",
+   "likelyProductIds": [
+    41,
+    8
+   ]
+  },
+  {
+   "n": 246,
+   "kind": "jewelry",
+   "subject": "Gold necklaces: Y-drop chain, white mother-of-pearl heart pendant, pearl station chain",
+   "likelyProductIds": []
+  },
+  {
+   "n": 247,
+   "kind": "jewelry",
+   "subject": "Three gold necklaces: dotted chain, pearl-in-gold nugget pendant, white enamel flower pendant",
+   "likelyProductIds": []
+  },
+  {
+   "n": 248,
+   "kind": "jewelry",
+   "subject": "Double-layer gold necklace with small crystal bezel drops",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    273
+   ]
+  },
+  {
+   "n": 249,
+   "kind": "jewelry",
+   "subject": "Three gold necklaces: star crystal, oval opal pendant, rectangular crystal pendant",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    255
+   ]
+  },
+  {
+   "n": 250,
+   "kind": "product",
+   "subject": "Before/after face photo of woman; after side holds pink handheld facial beauty device with round metal head ringed by multicolor LED lights (RF/EMS/LED skin device)",
+   "visibleText": "\u0642\u0628\u0644 / \u0628\u0639\u062f",
+   "likelyProductIds": [
+    43,
+    20,
+    30
+   ]
+  },
+  {
+   "n": 251,
+   "kind": "product",
+   "subject": "White and rose-gold blackhead vacuum suction device with LCD, four spare clear suction heads, woman using it on nose, before/after nose pores",
+   "likelyProductIds": [
+    26,
+    46,
+    16
+   ]
+  },
+  {
+   "n": 252,
+   "kind": "product",
+   "subject": "Gold egg-shaped facial device with red LED dot-matrix head (ATFA Golden Collagen Egg) on dark background",
+   "visibleText": "Deeper Energy Activation, 5-Minute Full Face Treatment, ATFA - Golden Collagen Egg, Neck and Face Wrinkles Reduction, Firming and Elastic, Skin Beautification and Anti-Wrinkle, Pore Refining Functions",
+   "likelyProductIds": [
+    40,
+    43
+   ],
+   "nearDuplicateOf": [
+    286
+   ]
+  },
+  {
+   "n": 253,
+   "kind": "product",
+   "subject": "Before/after of older woman's face; after side shows gold egg-shaped red-light facial device on cheek",
+   "visibleText": "\u0642\u0628\u0644 / \u0628\u0639\u062f",
+   "likelyProductIds": [
+    40,
+    43
+   ],
+   "nearDuplicateOf": [
+    287
+   ]
+  },
+  {
+   "n": 254,
+   "kind": "product",
+   "subject": "Close-up of white mole/spot removal pen tip with illuminated needle over dark blue sparkling background",
+   "visibleText": "Needle with Illumination, Precisely Locates Skin Problems",
+   "likelyProductIds": [
+    34
+   ],
+   "nearDuplicateOf": [
+    281
+   ]
+  },
+  {
+   "n": 255,
+   "kind": "jewelry",
+   "subject": "Three gold necklaces: star crystal, oval opal pendant, rectangular crystal pendant",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    249
+   ]
+  },
+  {
+   "n": 256,
+   "kind": "jewelry",
+   "subject": "Gold necklaces: butterfly chain, open torque collar, bow pendant",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    268
+   ]
+  },
+  {
+   "n": 257,
+   "kind": "jewelry",
+   "subject": "Double-layer gold flat snake/herringbone chain necklace",
+   "likelyProductIds": []
+  },
+  {
+   "n": 258,
+   "kind": "jewelry",
+   "subject": "Three gold necklaces: crystal teardrop halo pendant, leaf/feather pendant, rectangular tag pendant",
+   "likelyProductIds": []
+  },
+  {
+   "n": 259,
+   "kind": "jewelry",
+   "subject": "Three gold necklaces: paperclip chain with drop, snake chain with crystal, sun pendant",
+   "likelyProductIds": []
+  },
+  {
+   "n": 260,
+   "kind": "product",
+   "subject": "Collage of many electric shoe dryers (foldable boot dryers, plug-in types, black/purple/white) with feature callouts",
+   "visibleText": "SHOE DRYER, Warm Air Drying, Foldable Storage, Overheat protection, 10-year factory, Dedicated shoe dryer, Supports OEM/ODM Customization",
+   "likelyProductIds": [
+    22,
+    42
+   ]
+  },
+  {
+   "n": 261,
+   "kind": "jewelry",
+   "subject": "Gold chain necklace with baguette crystal stations",
+   "likelyProductIds": []
+  },
+  {
+   "n": 262,
+   "kind": "jewelry",
+   "subject": "Three gold necklaces: freshwater pearl bar chain, pearl drop chain, horseshoe pearl pendant",
+   "likelyProductIds": []
+  },
+  {
+   "n": 263,
+   "kind": "jewelry",
+   "subject": "Double-layer fine gold necklace with small crystal drops",
+   "likelyProductIds": []
+  },
+  {
+   "n": 264,
+   "kind": "product",
+   "subject": "Infographic of facial LED device's three light modes (white, blue, red dot matrices) in gold panels on dark background",
+   "visibleText": "Three modes Immersive Skin Care, STRONG BARRIER No light mode shrinks pores, CALM AND SOOTHING Energizing Blue Light, FADE WRINKLES Empowering Red Light Reduction and Anti-Wrinkle Reduction",
+   "likelyProductIds": [
+    40,
+    43
+   ],
+   "nearDuplicateOf": [
+    288
+   ]
+  },
+  {
+   "n": 265,
+   "kind": "jewelry",
+   "subject": "Three gold necklaces: vertical bar pendant, teardrop pendant, butterfly chain",
+   "likelyProductIds": []
+  },
+  {
+   "n": 266,
+   "kind": "jewelry",
+   "subject": "Three gold necklaces: dainty cross, snake chain with initial/letter pendant, pearl lariat",
+   "likelyProductIds": []
+  },
+  {
+   "n": 267,
+   "kind": "jewelry",
+   "subject": "Gold jewelry: twisted choker, pearl-in-gold nugget pendant, crystal triangle pendant",
+   "likelyProductIds": []
+  },
+  {
+   "n": 268,
+   "kind": "jewelry",
+   "subject": "Gold necklaces: butterfly chain, open torque collar, bow pendant",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    256
+   ]
+  },
+  {
+   "n": 269,
+   "kind": "product",
+   "subject": "Dark-green and rose-gold T-shaped neck/face lifting massager (KDK) on dark green background",
+   "visibleText": "Acoustic vibration 10,000 rpm, Activate collagen, Lifting and tightening, KDK",
+   "likelyProductIds": [
+    44,
+    20
+   ]
+  },
+  {
+   "n": 270,
+   "kind": "jewelry",
+   "subject": "Gold necklace with large round solitaire crystal pendant",
+   "likelyProductIds": []
+  },
+  {
+   "n": 271,
+   "kind": "jewelry",
+   "subject": "Three gold necklaces: crystal V chain, pearl-tulip pendant, puffy heart pendant",
+   "likelyProductIds": []
+  },
+  {
+   "n": 272,
+   "kind": "product",
+   "subject": "Black high-top sneaker with retractable 4-wheel roller skate sole (white sole, quad wheels)",
+   "likelyProductIds": [
+    19
+   ],
+   "nearDuplicateOf": [
+    285
+   ]
+  },
+  {
+   "n": 273,
+   "kind": "jewelry",
+   "subject": "Double-layer gold necklace with small crystal bezel drops",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    248
+   ]
+  },
+  {
+   "n": 274,
+   "kind": "product",
+   "subject": "Before/after of woman's face with pores/freckles; after side using white-and-gold blackhead vacuum suction device on cheek",
+   "visibleText": "\u0642\u0628\u0644 / \u0628\u0639\u062f",
+   "likelyProductIds": [
+    26,
+    46,
+    16
+   ]
+  },
+  {
+   "n": 275,
+   "kind": "jewelry",
+   "subject": "Gold necklaces: star chain, sunburst pendant, small lariat drop",
+   "likelyProductIds": []
+  },
+  {
+   "n": 276,
+   "kind": "jewelry",
+   "subject": "Three gold necklaces: sun/flower crystal pendant, teardrop pendant, snake chain with star accents",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    241
+   ]
+  },
+  {
+   "n": 277,
+   "kind": "jewelry",
+   "subject": "Three gold necklaces: plain chain, crystal sunburst pendant, round coin locket",
+   "likelyProductIds": [],
+   "nearDuplicateOf": [
+    244
+   ]
+  },
+  {
+   "n": 278,
+   "kind": "product",
+   "subject": "White neck & face beauty massager with green LED head and LCD display, feature icons",
+   "visibleText": "Neck Beauty Device, Vibration Face and Neck Massager, Cleansing & Brightening, Micro-current, Warming Moisturizing",
+   "likelyProductIds": [
+    44,
+    20
+   ]
+  },
+  {
+   "n": 279,
+   "kind": "jewelry",
+   "subject": "Double-layer gold necklace with horizontal bar and hammered coin pendant",
+   "likelyProductIds": []
+  },
+  {
+   "n": 280,
+   "kind": "product",
+   "subject": "Four eye-massager wands (pink, rose gold, purple, pearl white) with oval metal heated head, small LCD and two buttons",
+   "likelyProductIds": [
+    33,
+    30
+   ]
+  },
+  {
+   "n": 281,
+   "kind": "product",
+   "subject": "Close-up of white mole/spot removal pen tip with illuminated needle over dark blue sparkling background",
+   "visibleText": "Needle with Illumination, Precisely Locates Skin Problems",
+   "likelyProductIds": [
+    34
+   ],
+   "nearDuplicateOf": [
+    254
+   ]
+  },
+  {
+   "n": 282,
+   "kind": "product",
+   "subject": "White plasma/ion mole and spot removal pen with digital display, skin-layer diagram and before/after spot removal steps",
+   "visibleText": "Ionization carbonization technology, No side effects",
+   "likelyProductIds": [
+    34
+   ]
+  },
+  {
+   "n": 283,
+   "kind": "product",
+   "subject": "Pair of white high-top roller-skate sneakers with retractable wheels and glowing LED soles (yellow/blue) on black background",
+   "likelyProductIds": [
+    19
+   ]
+  },
+  {
+   "n": 284,
+   "kind": "product",
+   "subject": "Pair of white roller-skate sneakers with green LED light strip and retractable quad wheels",
+   "likelyProductIds": [
+    19
+   ]
+  },
+  {
+   "n": 285,
+   "kind": "product",
+   "subject": "Black high-top sneaker with retractable 4-wheel roller skate sole",
+   "likelyProductIds": [
+    19
+   ],
+   "nearDuplicateOf": [
+    272
+   ]
+  },
+  {
+   "n": 286,
+   "kind": "product",
+   "subject": "Gold egg-shaped facial device with red LED dot-matrix head (ATFA Golden Collagen Egg)",
+   "visibleText": "Deeper Energy Activation, 5-Minute Full Face Treatment, ATFA - Golden Collagen Egg",
+   "likelyProductIds": [
+    40,
+    43
+   ],
+   "nearDuplicateOf": [
+    252
+   ]
+  },
+  {
+   "n": 287,
+   "kind": "product",
+   "subject": "Before/after of older woman's face with gold egg-shaped red-light facial device",
+   "visibleText": "\u0642\u0628\u0644 / \u0628\u0639\u062f",
+   "likelyProductIds": [
+    40,
+    43
+   ],
+   "nearDuplicateOf": [
+    253
+   ]
+  },
+  {
+   "n": 288,
+   "kind": "product",
+   "subject": "Infographic of facial LED device's three light modes (white, blue, red)",
+   "visibleText": "Three modes Immersive Skin Care, STRONG BARRIER, CALM AND SOOTHING, FADE WRINKLES",
+   "likelyProductIds": [
+    40,
+    43
+   ],
+   "nearDuplicateOf": [
+    264
+   ]
+  },
+  {
+   "n": 289,
+   "kind": "product",
+   "subject": "Close-up of black/gold egg facial device's red 22-LED dot-matrix head with numbered features",
+   "visibleText": "22-Pole Golden Dot Matrix Stamp-Style Skin Care, High-frequency vibration 10000/MIN, Microcurrent for Rapid Lifting, Three modes to switch freely",
+   "likelyProductIds": [
+    40,
+    43
+   ]
+  },
+  {
+   "n": 290,
+   "kind": "product",
+   "subject": "Pet tracker infographic: golden retriever running to owner with phone, dog wearing orange collar tracker",
+   "visibleText": "Innovative Dual-Mode Pet Finding Technology, Lost Pet Finding Efficiency Increased, One-button ring, Remote call",
+   "likelyProductIds": [
+    4
+   ]
+  },
+  {
+   "n": 291,
+   "kind": "product",
+   "subject": "Pet GPS tracker ad: border collie and cat with collar trackers on grass",
+   "visibleText": "Beidou 8th Generation Max, Real-Time Tracking in Seconds, TOP1, No Card Needed, 0 Lifetime Fees, 30-Day Trial",
+   "likelyProductIds": [
+    4
+   ]
+  },
+  {
+   "n": 292,
+   "kind": "product",
+   "subject": "Pet tracker infographic showing internal chip board of tracker device",
+   "visibleText": "Beidou 8th Generation Max omnidirectional positioning, Overcoming 5G Positioning Inaccuracy Issues",
+   "likelyProductIds": [
+    4
+   ]
+  },
+  {
+   "n": 293,
+   "kind": "product",
+   "subject": "Hand holding gold mole/spot removal pen emitting spotlight beam on black background",
+   "visibleText": "Spotlight Positioning, Double-Click Power to Activate Spotlight Mode for Clear Visibility at Night",
+   "likelyProductIds": [
+    34
+   ]
+  }
+ ],
+ "missingNs": []
+}

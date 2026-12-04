@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="facebook-domain-verification" content="so8xrausso2wmffjzbzt27jaqzkdil" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Shop trending gadgets, beauty tools, jewelry, accessories and home essentials at Trend Jr. Clear prices, free shipping and cash on delivery." />
+    <script>
+      // Language and text direction before the first paint (same rules as src/i18n/languages.js)
+      (function () {
+        try {
+          var ok = { en: 1, de: 1, ar: 1, fr: 1, es: 1 };
+          var lang = new URLSearchParams(location.search).get('lang');
+          if (!ok[lang]) lang = localStorage.getItem('trendjr_lang');
+          if (!ok[lang]) {
+            var nav = String(navigator.language || '').toLowerCase();
+            lang = nav.slice(0, 2);
+            if (!ok[lang]) lang = 'en';
+          }
+          document.documentElement.lang = lang;
+          document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="icon" type="image/svg+xml" href="/assets/trend_gr_bag_icon-tHtqR6uj.svg" />
+    <title>Trend Jr | Direct Online Shopping for Tech, Fashion & Home</title>
+    <!-- Web fonts from Bunny Fonts (EU, no logging) instead of Google Fonts -->
+    <link rel="preconnect" href="https://fonts.bunny.net" crossorigin />
+    <link
+      rel="preload"
+      as="style"
+      href="https://fonts.bunny.net/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      onload="this.onload=null;this.rel='stylesheet'"
+    />
+    <noscript>
+      <link rel="stylesheet" href="https://fonts.bunny.net/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" />
+    </noscript>
+    <script type="module" crossorigin src="/assets/index-CZ4ZODDZ.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-3rTfyv7Y.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>

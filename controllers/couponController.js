@@ -1,6 +1,7 @@
 const Coupon = require("../modules/coupon");
 const httpError = require("../utils/httpError");
 const v = require("../utils/validate");
+const { customerCouponProblem } = require("../utils/couponLimits");
 
 const CODE_PATTERN = /^[A-Z0-9_-]{3,32}$/;
 const STATUSES = ["active", "inactive", "scheduled", "expired", "used-up"];
@@ -63,7 +64,37 @@ function cleanCouponInput(body, { partial, current = null }) {
   const isActive = v.boolean(body.isActive, "isActive");
   if (isActive !== undefined) out.isActive = isActive;
 
+  if (body.perCustomerLimit !== undefined) {
+    out.perCustomerLimit = v.number(body.perCustomerLimit, "perCustomerLimit", { min: 1, max: 1000, integer: true }) ?? null;
+  }
+  const isWelcome = v.boolean(body.isWelcome, "isWelcome");
+  if (isWelcome !== undefined) out.isWelcome = isWelcome;
+  if (body.image !== undefined) out.image = v.text(body.image, "image", { max: 500, allowEmpty: true }) ?? "";
+
+  checkWelcomeRules(out, current);
   return out;
+}
+
+// The welcome coupon is one clear offer: it ends on a date, needs a minimum order, and its
+// discount is never more than that minimum (fixed: the value; percent: its cap). Shown to
+// customers as "From an order of X. Valid until D. Once per customer."
+function checkWelcomeRules(out, current) {
+  const merged = { ...(current ? current.toObject() : {}), ...out };
+  if (!merged.isWelcome) return;
+  if (!merged.expiresAt) throw httpError(400, "A welcome coupon needs an end date");
+  if ((out.expiresAt !== undefined || out.isWelcome === true) && merged.expiresAt <= new Date()) {
+    throw httpError(400, "A welcome coupon's end date must be in the future");
+  }
+  if (!(merged.minOrderAmount > 0)) throw httpError(400, "A welcome coupon needs a minimum order value");
+  if (merged.type === "percent" && merged.maxDiscount == null) throw httpError(400, "A percent welcome coupon needs a maximum discount");
+  const largest = merged.type === "percent" ? merged.maxDiscount : merged.value;
+  if (largest > merged.minOrderAmount) throw httpError(400, "A welcome coupon's discount can't be more than its minimum order value");
+  if (merged.perCustomerLimit == null) out.perCustomerLimit = 1; // once per customer
+}
+
+// Only one welcome coupon: marking one hands the role over
+async function keepOneWelcome(coupon) {
+  if (coupon.isWelcome) await Coupon.updateMany({ _id: { $ne: coupon._id }, isWelcome: true }, { $set: { isWelcome: false } });
 }
 
 // Database filter for a computed status (see Coupon#statusAt)
@@ -123,6 +154,7 @@ async function createCoupon(req, res) {
   if (data.type === "fixed") data.maxDiscount = null;
   if (await Coupon.exists({ code: data.code })) throw httpError(409, "A coupon with this code already exists");
   const coupon = await Coupon.create(data);
+  await keepOneWelcome(coupon);
   res.status(201).json(coupon);
 }
 
@@ -138,6 +170,7 @@ async function updateCoupon(req, res) {
 
   coupon.set(data);
   await coupon.save();
+  await keepOneWelcome(coupon);
   res.json(coupon);
 }
 
@@ -160,6 +193,8 @@ async function validateCoupon(req, res) {
   if (!coupon) throw httpError(404, "This coupon code is not valid");
   const result = coupon.evaluate(amount);
   if (!result.ok) throw httpError(400, result.reason);
+  const problem = await customerCouponProblem(coupon, req.user);
+  if (problem) throw httpError(400, problem);
 
   res.json({
     code: coupon.code,

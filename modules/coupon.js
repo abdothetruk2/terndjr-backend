@@ -64,6 +64,26 @@ const couponSchema = new mongoose.Schema(
       min: 0,
     },
 
+    // Orders one customer may place with it (null = no limit). Welcome coupons: 1.
+    perCustomerLimit: {
+      type: Number,
+      default: null,
+    },
+
+    // The welcome coupon: offered once to new visitors by the welcome popup
+    // (controllers/welcomeCouponController.js). At most one coupon is the welcome coupon.
+    isWelcome: {
+      type: Boolean,
+      default: false,
+      index: true,
+    },
+
+    // Optional picture for the welcome popup (a media path, e.g. "uploads/….jpg")
+    image: {
+      type: String,
+      default: "",
+    },
+
     isActive: {
       type: Boolean,
       default: true,

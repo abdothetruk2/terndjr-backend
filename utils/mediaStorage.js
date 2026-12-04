@@ -12,10 +12,6 @@
 //
 //   UPLOADS_DIR  folder for the files (default: uploads/ next to server.js). Use a folder
 //                outside the app on hosts that replace the app folder on every deploy.
-//
-// Uploads used to go to Cloudinary. Its settings (CLOUDINARY_URL, or CLOUDINARY_CLOUD_NAME /
-// CLOUDINARY_API_KEY / CLOUDINARY_API_SECRET, and CLOUDINARY_FOLDER) are still read so the
-// media manager can list and delete files that are left there; nothing new is sent to it.
 const fs = require("fs/promises");
 const path = require("path");
 const crypto = require("crypto");
@@ -26,17 +22,6 @@ const UPLOAD_DIR = path.resolve(ROOT, process.env.UPLOADS_DIR || "uploads");
 const COPY_FOLDERS = Object.keys(COPY_WIDTHS); // ["w480", "w960"]
 const PHOTO_EXTENSIONS = ["jpg", "jpeg", "png", "webp", "gif"];
 const VIDEO_MIME = { mp4: "video/mp4", webm: "video/webm", mov: "video/quicktime" };
-
-function cloudinaryConfig() {
-  const url = process.env.CLOUDINARY_URL;
-  if (url) {
-    const match = /^cloudinary:\/\/([^:]+):([^@]+)@([^/?#]+)/.exec(url.trim());
-    if (match) return { apiKey: match[1], apiSecret: match[2], cloudName: match[3] };
-  }
-  const { CLOUDINARY_CLOUD_NAME: cloudName, CLOUDINARY_API_KEY: apiKey, CLOUDINARY_API_SECRET: apiSecret } = process.env;
-  if (cloudName && apiKey && apiSecret) return { cloudName, apiKey, apiSecret };
-  return null;
-}
 
 const storageName = () => "local";
 
@@ -158,7 +143,6 @@ module.exports = {
   copyNameOf,
   isSafeName,
   storageName,
-  cloudinaryConfig,
   UPLOAD_DIR,
   COPY_FOLDERS,
   PHOTO_EXTENSIONS,

@@ -58,12 +58,10 @@ const orderSchema = new mongoose.Schema({
         required: true
       },
 
-      // Gift options of this line (the same product with other gift options is a line of
-      // its own). Not a gift: no wrapping and no message. Older orders have none of these
-      // fields; they read as "not a gift".
-      isGift: { type: Boolean, default: false },
-      giftWrap: { type: Boolean, default: false },
-      giftMessage: { type: String, trim: true, maxlength: 200, default: "" }
+      // The customer marked this line as a gift (only a flag: no wrapping, no message, no
+      // fee). The same product as a gift and not as a gift is two lines. Older orders have
+      // no such field; they read as "not a gift".
+      isGift: { type: Boolean, default: false }
     }
   ],
 
@@ -97,7 +95,8 @@ const orderSchema = new mongoose.Schema({
   coupon: {
     code: String,
     type: { type: String },
-    value: Number
+    value: Number,
+    welcome: Boolean // it was the welcome coupon (one per customer, whichever it is)
   },
 
   totalPrice: {

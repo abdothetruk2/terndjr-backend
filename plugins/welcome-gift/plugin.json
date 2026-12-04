@@ -1,0 +1,9 @@
+{
+  "name": "welcome-gift",
+  "title": "Gift card (welcome popup)",
+  "version": "2.0.0",
+  "description": "A popup with coupon tickets to collect, a countdown and a row of deals. Set it up under Admin > Gift card (the React half: src/plugins/welcome-gift).",
+  "author": "Trend Jr",
+  "enabledByDefault": false,
+  "adminWhenOff": true
+}
