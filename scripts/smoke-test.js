@@ -352,42 +352,39 @@ async function main() {
   check("cancelling restocks it (1 → 2, sold 0)", r.status === 200 && p.stock === 2 && p.sold_count === 0, JSON.stringify({ status: r.status, stock: p.stock, sold: p.sold_count }));
 
   // ------------------------------------------------------------------
-  section("Gift options");
+  section("Gift flag");
   const quote = (items) => req("POST", "/api/orders/quote", { token: otherToken, body: { items } });
-  r = await quote([
-    { product: untracked.id, quantity: 1 },
-    { product: untracked.id, quantity: 2, isGift: true, giftWrap: true, giftMessage: "  Alles Gute!\r\n\r\n\r\n\r\nDein Max‮  " },
-  ]);
+  r = await quote([{ product: untracked.id, quantity: 1 }, { product: untracked.id, quantity: 2, isGift: true }]);
   const giftLines = r.data.items || [];
   check("gift and plain lines of one product stay apart", r.status === 200 && giftLines.length === 2 && r.data.subtotal === 12 && giftLines[0].isGift === false && giftLines[1].isGift === true && giftLines[1].quantity === 2, JSON.stringify(r.data).slice(0, 300));
-  check("gift message cleaned (trimmed, one empty line at most, hidden characters removed)", giftLines[1]?.giftMessage === "Alles Gute!\n\nDein Max" && giftLines[1]?.giftWrap === true, JSON.stringify(giftLines[1]?.giftMessage));
-  r = await quote([
-    { product: untracked.id, quantity: 1, isGift: true, giftMessage: "Hi" },
-    { product: untracked.id, quantity: 2, isGift: true, giftMessage: " Hi " },
-  ]);
-  check("identical gift options are one line", r.status === 200 && r.data.items?.length === 1 && r.data.items[0].quantity === 3, JSON.stringify(r.data.items));
-  r = await quote([{ product: untracked.id, quantity: 1, isGift: false, giftWrap: true, giftMessage: "not a gift" }]);
-  check("not a gift: no wrapping and no message", r.status === 200 && r.data.items?.[0]?.giftWrap === false && r.data.items[0].giftMessage === "", JSON.stringify(r.data.items));
+  check("a gift costs nothing extra (2 × 4 + 1 × 4 = 12)", r.data.total === 12, JSON.stringify(r.data).slice(0, 300));
+  r = await quote([{ product: untracked.id, quantity: 1, isGift: true }, { product: untracked.id, quantity: 2, isGift: "true" }]);
+  check("two gift lines of one product are one line", r.status === 200 && r.data.items?.length === 1 && r.data.items[0].quantity === 3 && r.data.items[0].isGift === true, JSON.stringify(r.data.items));
+  r = await quote([{ product: untracked.id, quantity: 1, isGift: true, giftWrap: true, giftMessage: "x".repeat(500) }]);
+  const legacy = r.data.items?.[0] || {};
+  check("giftWrap / giftMessage from an older storefront are ignored, not refused", r.status === 200 && legacy.isGift === true && !("giftWrap" in legacy) && !("giftMessage" in legacy), JSON.stringify(r.data).slice(0, 300));
+  r = await quote([{ product: untracked.id, quantity: 1, isGift: false }]);
+  check("isGift false is a plain line", r.status === 200 && r.data.items?.[0]?.isGift === false, JSON.stringify(r.data.items));
   r = await quote([{ product: tracked.id, quantity: 2 }, { product: tracked.id, quantity: 2, isGift: true }]);
   check("stock counts gift and plain lines together (2 + 2 of 3)", r.status === 200 && r.data.ok === false && r.data.problems.length === 1 && /Only 3 left/.test(r.data.problems[0].message), JSON.stringify(r.data.problems));
-  r = await quote([{ product: untracked.id, quantity: 1, isGift: true, giftMessage: "x".repeat(201) }]);
-  check("gift message over 200 characters (400)", r.status === 400 && r.data.message === "Gift message must be at most 200 characters", JSON.stringify(r.data));
-  r = await quote([{ product: untracked.id, quantity: 1, isGift: true, giftMessage: "x".repeat(200) }]);
-  check("gift message of exactly 200 characters", r.status === 200 && r.data.items?.[0]?.giftMessage.length === 200);
   r = await quote([{ product: untracked.id, quantity: 1, isGift: "yes" }]);
-  check("isGift must be true or false (400)", r.status === 400, JSON.stringify(r.data));
-  r = await quote([{ product: untracked.id, quantity: 1, isGift: true, giftMessage: { $gt: "" } }]);
-  check("gift message must be text (400)", r.status === 400, JSON.stringify(r.data));
+  check("isGift must be true or false (400)", r.status === 400 && r.data.message === "isGift must be true or false", JSON.stringify(r.data));
+  r = await quote([{ product: untracked.id, quantity: 1, isGift: { $ne: false } }]);
+  check("isGift must not be an object (400)", r.status === 400, JSON.stringify(r.data));
 
   r = await req("POST", "/api/orders", {
     token: otherToken,
-    body: { items: [{ product: untracked.id, quantity: 1, isGift: true, giftWrap: true, giftMessage: "Für Oma ❤" }, { product: untracked.id, quantity: 1 }], shippingAddress: address },
+    body: { items: [{ product: untracked.id, quantity: 1, isGift: true }, { product: untracked.id, quantity: 1 }], shippingAddress: address },
   });
   const giftOrder = r.data;
-  check("order with a gift line (201)", r.status === 201 && giftOrder.items?.length === 2, JSON.stringify(r.data).slice(0, 300));
+  check("order with a gift line (201)", r.status === 201 && giftOrder.items?.length === 2 && giftOrder.totalPrice === 8, JSON.stringify(r.data).slice(0, 300));
   r = await req("GET", `/api/orders/${giftOrder._id}`, { token: adminToken });
   const savedLines = r.data.items || [];
-  check("gift options saved on its line, the plain line has none", savedLines[0]?.isGift === true && savedLines[0]?.giftWrap === true && savedLines[0]?.giftMessage === "Für Oma ❤" && savedLines[1]?.isGift === false && savedLines[1]?.giftWrap === false && savedLines[1]?.giftMessage === "", JSON.stringify(savedLines));
+  check("the gift flag is saved on its line, the plain line is not a gift", savedLines[0]?.isGift === true && savedLines[1]?.isGift === false, JSON.stringify(savedLines));
+  check("no wrapping or message fields are stored", savedLines.every((line) => !("giftWrap" in line) && !("giftMessage" in line)), JSON.stringify(savedLines));
+  r = await req("GET", "/api/orders/my-orders", { token: otherToken });
+  const mine = Array.isArray(r.data) ? r.data : r.data?.orders || [];
+  check("the customer's order list shows the flag", r.status === 200 && mine.some((order) => order._id === giftOrder._id && order.items?.some((line) => line.isGift === true)), JSON.stringify(r.data).slice(0, 200));
   // An order saved before gift options existed (no gift fields at all)
   const otherUser = await User.findOne({ username: other }).select("_id").lean();
   const oldOrder = await Order.collection.insertOne({
@@ -397,7 +394,7 @@ async function main() {
     createdAt: new Date(), updatedAt: new Date(),
   });
   r = await req("GET", `/api/orders/${oldOrder.insertedId}`, { token: otherToken });
-  check("an older order without gift fields still loads, as not a gift", r.status === 200 && r.data.items?.[0]?.isGift === false && r.data.items[0].giftMessage === "", JSON.stringify(r.data.items));
+  check("an older order without gift fields still loads, as not a gift", r.status === 200 && r.data.items?.[0]?.isGift === false, JSON.stringify(r.data.items));
   r = await req("GET", `/api/orders?search=${encodeURIComponent(`ORD-ZZ-${rand}`)}`, { token: adminToken });
   check("the admin order list loads it too", r.status === 200 && r.data.length === 1, JSON.stringify(r.data).slice(0, 200));
 }

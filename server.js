@@ -8,6 +8,7 @@ const productRoutes = require("./router/product");
 const orderRoutes = require("./router/order");
 const categoryRoutes = require("./router/category");
 const couponRoutes = require("./router/coupon");
+const welcomeCouponRoutes = require("./router/welcomeCoupon");
 const adminRoutes = require("./router/admin");
 const newsletterRoutes = require("./router/newsletter");
 const currencyRoutes = require("./router/currency");
@@ -21,7 +22,7 @@ const PORT = process.env.PORT || 3000;
 const MONGO_URI = process.env.MONGO_URI || "mongodb://127.0.0.1:27017/trendjr";
 
 // Frontend origins allowed to call the API (comma-separated CORS_ORIGIN in .env)
-const CORS_ORIGINS = (process.env.CORS_ORIGIN || "https://trendjr-front.onrender.com")
+const CORS_ORIGINS = (process.env.CORS_ORIGIN || "https://trend-gr.de")
   .split(",")
   .map((origin) => origin.trim())
   .filter(Boolean);
@@ -63,6 +64,7 @@ app.use("/api/products", cache.cacheResponse({ publicRoute: true }), productRout
 app.use("/api/orders", orderRoutes);
 app.use("/api/categories", cache.cacheResponse({ publicRoute: true }), categoryRoutes);
 app.use("/api/coupons", couponRoutes);
+app.use("/api/welcome-coupon", welcomeCouponRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/newsletter", newsletterRoutes);
 app.use("/api/currency", currencyRoutes);

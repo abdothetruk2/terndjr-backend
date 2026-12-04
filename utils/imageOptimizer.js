@@ -1,4 +1,4 @@
-// Image optimization on this server (it replaced Cloudinary's processing).
+// Image optimization on this server.
 //
 // Every uploaded photo is
 //   - turned upright (camera orientation) and stripped of its metadata (camera data,

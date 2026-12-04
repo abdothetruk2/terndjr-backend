@@ -111,7 +111,7 @@ Listeners run after the response is sent. An error in a listener is only logged.
 
 | Hook | Payload | Use it to |
 | --- | --- | --- |
-| `order:beforeCreate` | `{ user, items, subtotal, shippingFee, discount, total, shippingAddress, couponCode, notes }` (each item: `{ productId, name, sku, price, quantity, subtotal, isGift, giftWrap, giftMessage }`) | refuse an order: `throw api.error(400, "…")` — the customer sees the message |
+| `order:beforeCreate` | `{ user, items, subtotal, shippingFee, discount, total, shippingAddress, couponCode, notes }` (each item: `{ productId, name, sku, price, quantity, subtotal, isGift }`) | refuse an order: `throw api.error(400, "…")` — the customer sees the message |
 | `product:beforeSave` | `{ data, existing, source }` | change `data` (the fields being saved: add a SKU, round prices…) or refuse with an error |
 | `user:beforeRegister` | `{ data: { username, email, phone }, source, profile? }` | refuse a sign-up (blocked domains, invite-only…) or change `data`; `profile` is the Google profile for Google sign-ups |
 
@@ -288,3 +288,21 @@ HTTP routes behind it: `GET/PUT/DELETE /api/admin/plugins/<name>/store/<key>`,
 | `order-webhook` | Node.js | POSTs every new order to a URL, HMAC-signed (event + secret setting + admin route) |
 | `min-order` | Node.js (single file) + React | refuses orders below a minimum (hook) and says how much is missing in the cart (slot) |
 | `store-stats` | Node.js + React | developer example: cached public route, admin routes, `api.store`, `api.schedule`, `api.model`, dashboard card, own admin page with sidebar link |
+| `welcome-gift` | Node.js + React | a welcome popup with coupon tickets to collect, a countdown and a row of deals (`store.overlay` slot) |
+
+`welcome-gift` (off by default): the backend answers `GET /api/plugins/welcome-gift/offer` with
+the coupon codes listed in its settings that are active right now (never other codes, never the
+coupon's internal description) and up to 6 deal products, cached for 60 s; outside the campaign's
+`startsAt`/`endsAt` dates it answers an empty offer. It is set up on its own dashboard page,
+Admin > Gift card (sidebar, Sales section, shown even while it is off: `adminWhenOff`), with the
+rules: who (`audience`: everyone, new visitors, guests, signed-in customers), which pages, devices,
+languages, when it opens (`trigger`: after N seconds, after scrolling N %, on leaving), how often
+(`once`, `day`, `week`, `session`, `always`), the countdown, start/end dates and whether to stop
+once every code is collected. It never shows on the cart, checkout, sign-in, account, orders or
+legal pages, nor over another dialog. Defaults and checks are in `src/plugins/welcome-gift/rules.js`,
+read by the popup and the dashboard page alike. Views, collected codes and clicks are counted per
+day (`POST /api/plugins/welcome-gift/event`, limited per visitor); the page shows them with the
+orders that used the gift's codes (`GET /api/admin/plugins/welcome-gift/api/stats`) and previews
+unsaved settings (`POST …/api/preview`). The per-visitor countdown and the collected codes are kept
+in the visitor's browser (`trendjr_gift_*`); the checkout offers the collected codes ("Use your
+gift code …").

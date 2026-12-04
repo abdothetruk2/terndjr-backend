@@ -51,6 +51,7 @@ function cleanManifest(raw, folder) {
     description: String(raw.description || ""),
     author: String(raw.author || ""),
     enabledByDefault: raw.enabledByDefault === true,
+    adminWhenOff: raw.adminWhenOff === true, // its admin routes also answer while it is off
     settings: settings
       .filter((field) => field && typeof field.key === "string" && /^[a-zA-Z][\w]{0,39}$/.test(field.key))
       .map((field) => ({
@@ -252,9 +253,12 @@ function publicHandler(req, res, next) {
   if (!entry || entry.error || !isEnabled(req.params.plugin)) return next(); // -> 404
   entry.router(req, res, next);
 }
+// Admin routes follow the plugin's switch too, unless its manifest says "adminWhenOff": true
+// (a plugin whose dashboard page previews it and shows its numbers before it is turned on)
 function adminHandler(req, res, next) {
   const entry = registry.get(req.params.plugin);
-  if (!entry || entry.error || !isEnabled(req.params.plugin)) return next();
+  if (!entry || entry.error) return next();
+  if (!isEnabled(req.params.plugin) && entry.manifest.adminWhenOff !== true) return next();
   entry.adminRouter(req, res, next);
 }
 

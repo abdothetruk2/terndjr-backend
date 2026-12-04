@@ -5,7 +5,8 @@ const { getAdminProducts, getAdminProduct } = require("../controllers/productCon
 const { getAdminCategories } = require("../controllers/categoryController");
 const { listCustomers, getCustomer, updateCustomer } = require("../controllers/customerController");
 const { listSubscribers, deleteSubscriber } = require("../controllers/newsletterController");
-const { uploadMedia, uploadStatus, MEDIA_TYPES, MAX_BYTES } = require("../controllers/uploadController");
+const { uploadMedia, uploadFromUrl, uploadStatus, MEDIA_TYPES, MAX_BYTES } = require("../controllers/uploadController");
+const { productFromUrl } = require("../controllers/productFromUrlController");
 const { translate, translationStatus, testDeepl } = require("../controllers/translateController");
 const { refreshRates } = require("../controllers/currencyController");
 const settings = require("../controllers/settingsController");
@@ -13,6 +14,7 @@ const media = require("../controllers/mediaController");
 const importer = require("../controllers/importController");
 const bulk = require("../controllers/bulkController");
 const cache = require("../utils/cache");
+const rateLimit = require("../utils/rateLimit");
 const plugins = require("../utils/plugins");
 const pluginStore = require("../controllers/pluginStoreController");
 
@@ -66,7 +68,6 @@ router.post("/media/replace", media.replaceMedia);
 router.delete("/media", media.deleteMedia);
 router.post("/media/delete", media.deleteMany);
 router.post("/media/attach", bulk.attachMedia);
-router.post("/media/import-cloudinary", media.importCloudinary);
 
 // Bulk product import from Excel / CSV / Word / PDF
 router.get("/import/template.xlsx", importer.template);
@@ -92,6 +93,20 @@ router.post(
   "/uploads",
   express.raw({ type: Object.keys(MEDIA_TYPES), limit: MAX_BYTES }),
   uploadMedia
+);
+
+// Copy a photo (or video) from a web address: the server downloads it (utils/remoteMedia.js)
+router.post(
+  "/uploads/from-url",
+  rateLimit({ windowMs: 10 * 60 * 1000, max: 150, message: "Too many photos copied from the web at once. Please wait a few minutes." }),
+  uploadFromUrl
+);
+
+// Read a product page of another shop for "Fill from a product page" (saves nothing)
+router.post(
+  "/products/from-url",
+  rateLimit({ windowMs: 10 * 60 * 1000, max: 60, message: "Too many product pages read at once. Please wait a few minutes." }),
+  productFromUrl
 );
 
 module.exports = router;
