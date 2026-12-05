@@ -1,7 +1,9 @@
 // Optimizes the photos already in the uploads folder (new uploads are optimized as they
 // arrive). Safe to run any time; nothing in the database changes.
 //
-//   npm run media:optimize                     make the missing WebP copies (uploads/w320 … w960)
+//   npm run media:optimize                     make the missing WebP copies (uploads/w320 … w960),
+//                                              and again the ones too big for their size
+//                                              (made before imageOptimizer's copyBudget)
 //   npm run media:optimize -- --originals      also shrink big photos in place: upright, at most
 //                                              IMAGE_MAX_SIZE px, no camera data, same name and format
 //   npm run media:optimize -- --force          remake every copy
@@ -13,7 +15,7 @@ const path = require("path");
 require("dotenv").config({ path: path.join(__dirname, "..", ".env"), quiet: true });
 const fs = require("fs/promises");
 const { UPLOAD_DIR, COPY_FOLDERS, copyNameOf, writeCopies } = require("../utils/mediaStorage");
-const { isAvailable, MAX_SIZE, QUALITY } = require("../utils/imageOptimizer");
+const { isAvailable, copyBudget, MAX_SIZE, QUALITY } = require("../utils/imageOptimizer");
 
 const args = new Set(process.argv.slice(2));
 const DRY = args.has("--dry-run");
@@ -41,6 +43,17 @@ async function shrink(file) {
   // Worth it: at least 10% smaller, or the photo had to be turned upright
   if (!rotated && output.length > input.length * 0.9) return null;
   return { input, output };
+}
+
+// A copy too big for its size (made before copyBudget existed). One that stays over it
+// even at the lowest quality is made again on every run (into the same file: harmless).
+async function tooBig(file) {
+  try {
+    const [{ size }, meta] = await Promise.all([fs.stat(file), require("sharp")(file).metadata()]);
+    return (meta.pages || 1) === 1 && size > copyBudget(meta.width, meta.height);
+  } catch {
+    return false; // missing: made anyway (see main)
+  }
 }
 
 async function main() {
@@ -74,10 +87,11 @@ async function main() {
           }
         }
       }
-      // Copies missing, older than the photo, or --force
+      // Copies missing, older than the photo, too big, or --force
       const photoTime = await mtime(file);
-      const copyTimes = await Promise.all(COPY_FOLDERS.map((folder) => mtime(path.join(UPLOAD_DIR, folder, copyNameOf(name)))));
-      if (FORCE || copyTimes.some((time) => time < photoTime)) {
+      const copies = COPY_FOLDERS.map((folder) => path.join(UPLOAD_DIR, folder, copyNameOf(name)));
+      const copyTimes = await Promise.all(copies.map(mtime));
+      if (FORCE || copyTimes.some((time) => time < photoTime) || (await Promise.all(copies.map(tooBig))).some(Boolean)) {
         stats.copies += 1;
         if (!DRY) await writeCopies(name, await fs.readFile(file));
       }

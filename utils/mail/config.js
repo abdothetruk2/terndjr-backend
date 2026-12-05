@@ -17,7 +17,7 @@ function resolveMail(mail, site = {}) {
   const envProvider = PROVIDERS.includes(env("MAIL_PROVIDER")) ? env("MAIL_PROVIDER") : "";
   // "off" chosen in the dashboard wins; "" = not chosen there: MAIL_PROVIDER from .env
   const provider = saved.provider === "off" ? "off" : PROVIDERS.includes(saved.provider) ? saved.provider : envProvider || "off";
-  const storeName = site.branding?.siteName?.trim() || env("STORE_NAME") || "Trend Jr";
+  const storeName = site.branding?.siteName?.trim() || env("STORE_NAME") || "trend gr";
   const storeEmail = site.store?.email?.trim() || "";
   return {
     provider,

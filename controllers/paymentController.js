@@ -34,6 +34,9 @@ async function options(req, res) {
       // Currencies an online method takes (null = any); checkout hides it for others
       currencies: payments.PROVIDERS[id]?.currencies || null,
       ...(payments.PROVIDERS[id] ? { test: payments.PROVIDERS[id].mode(s) !== "live" } : {}),
+      // PayPal's Client ID is public (the PayPal button loads PayPal's script with it); the
+      // secret never leaves this server
+      ...(id === "paypal" ? { clientId: s.paypalClientId } : {}),
     })),
     bankTransfer: ready.includes("bank_transfer")
       ? { holder: s.bankHolder, iban: s.bankIban, bic: s.bankBic, bank: s.bankName, days: s.bankDays }

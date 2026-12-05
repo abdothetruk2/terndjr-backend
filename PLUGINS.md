@@ -1,4 +1,4 @@
-# Trend Jr plugins
+# trend gr plugins
 
 A plugin adds a feature without touching the store's own code. It can have a
 **backend half** (Node.js, in `Trend-jr-back/plugins/`), a **frontend half**

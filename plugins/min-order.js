@@ -6,7 +6,7 @@ module.exports = {
   title: "Minimum order value",
   version: "1.0.0",
   description: "Customers can only order from a minimum amount (before shipping). The cart shows how much is missing.",
-  author: "Trend Jr",
+  author: "trend gr",
   enabledByDefault: false,
   settings: [
     { key: "minimum", label: "Minimum order (USD, before shipping)", type: "number", default: 15 },

@@ -68,7 +68,7 @@ async function paymentSettings() {
     paypalClientId: paypalKeys[paypalMode].clientId,
     paypalClientSecret: paypalKeys[paypalMode].clientSecret,
     mollieApiKey: saved.mollieApiKey || env("MOLLIE_API_KEY"),
-    storeName: doc?.branding?.siteName?.trim() || env("STORE_NAME") || "Trend Jr",
+    storeName: doc?.branding?.siteName?.trim() || env("STORE_NAME") || "trend gr",
     // Where each key comes from (Admin > Payments shows it)
     sources: {
       stripeSecretKey: from(saved.stripeSecretKey, "STRIPE_SECRET_KEY"),

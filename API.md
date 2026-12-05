@@ -1,4 +1,4 @@
-# Trend Jr API
+# trend gr API
 
 Base URL: `http://localhost:3000/api` (port comes from `PORT` in `.env`, default `3000`)
 
@@ -630,7 +630,7 @@ minutes; 0 = never) and their stock and coupon go back; a payment on its way (SE
     { "id": "cash", "currencies": null },
     { "id": "bank_transfer", "currencies": null },
     { "id": "stripe", "currencies": null, "test": true },
-    { "id": "paypal", "currencies": ["AUD", "BRL", "CAD", "…", "USD"], "test": false },
+    { "id": "paypal", "currencies": ["AUD", "BRL", "CAD", "…", "USD"], "test": false, "clientId": "AU0q…" },
     { "id": "mollie", "currencies": ["AED", "AUD", "…", "ZAR"], "test": false }
   ],
   "bankTransfer": { "holder": "Trend GmbH", "iban": "DE89 3704 0044 0532 0130 00", "bic": "COBADEFFXXX", "bank": "…", "days": 7 },
@@ -640,6 +640,9 @@ minutes; 0 = never) and their stock and coupon go back; a payment on its way (SE
 
 Only methods that are turned on and have their keys. `currencies: null` means any; checkout hides a method that
 can't take the shopper's currency. `test: true` when the keys are test/sandbox keys.
+
+`clientId` (PayPal only) is the public Client ID of the key pair checkout uses: the storefront loads PayPal's
+button script with it (`src/components/PayPalButton.jsx`). The secret never leaves the server.
 
 ### POST `/payments/orders/:id/checkout`
 

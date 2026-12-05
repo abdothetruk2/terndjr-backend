@@ -159,6 +159,8 @@ async function main() {
     if (r.status === 201) {
       filler = r.data;
       created.products.push(filler.id);
+      // Known price: a list that already has the filler line is not padded a second time
+      prices.set(filler.id, minimum);
     }
   }
   const padded = (items) => {
@@ -411,7 +413,8 @@ async function main() {
   r = await placeOrder(otherToken, { items: giftItems, shippingAddress: address });
   const giftOrder = r.data;
   const fillerTotal = giftItems.length > 2 ? minimum : 0; // the filler line, when the minimum needed it
-  check("order with a gift line (201)", r.status === 201 && giftOrder.items?.length === giftItems.length && giftOrder.totalPrice === 8 + fillerTotal, JSON.stringify(r.data).slice(0, 300));
+  check("order with a gift line (201)", r.status === 201 && giftOrder.items?.length === giftItems.length && giftOrder.totalPrice === 8 + fillerTotal,
+    `status ${r.status}, ${giftOrder.items?.length} lines (expected ${giftItems.length}), total ${giftOrder.totalPrice} (expected ${8 + fillerTotal}) ${JSON.stringify(r.data).slice(0, 200)}`);
   r = await req("GET", `/api/orders/${giftOrder._id}`, { token: adminToken });
   const savedLines = r.data.items || [];
   check("the gift flag is saved on its line, the plain line is not a gift", savedLines[0]?.isGift === true && savedLines[1]?.isGift === false, JSON.stringify(savedLines));
