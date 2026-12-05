@@ -7,6 +7,7 @@ const { listCustomers, getCustomer, updateCustomer } = require("../controllers/c
 const { listSubscribers, deleteSubscriber } = require("../controllers/newsletterController");
 const { uploadMedia, uploadFromUrl, uploadStatus, MEDIA_TYPES, MAX_BYTES } = require("../controllers/uploadController");
 const { productFromUrl } = require("../controllers/productFromUrlController");
+const googleSearch = require("../controllers/googleSearchController");
 const { translate, translationStatus, testDeepl } = require("../controllers/translateController");
 const { refreshRates } = require("../controllers/currencyController");
 const settings = require("../controllers/settingsController");
@@ -117,6 +118,27 @@ router.post(
   "/products/from-url",
   rateLimit({ windowMs: 10 * 60 * 1000, max: 60, message: "Too many product pages read at once. Please wait a few minutes." }),
   productFromUrl
+);
+
+// Google search by a product's name (photos and product pages) through the search service
+// set in Admin > Sign-in & services (a search saves nothing; every new one uses a credit
+// there). The key can also be typed in the product form: tested, then saved (/key).
+router.get("/google-search/status", googleSearch.status);
+router.post(
+  "/google-search",
+  // Searches run as the admin types (a pause of 0.7 s), so the limit is generous
+  rateLimit({ windowMs: 10 * 60 * 1000, max: 200, message: "Too many Google searches at once. Please wait a few minutes." }),
+  googleSearch.search
+);
+router.post(
+  "/google-search/test",
+  rateLimit({ windowMs: 10 * 60 * 1000, max: 10, message: "Too many tests at once. Please wait a few minutes." }),
+  googleSearch.test
+);
+router.post(
+  "/google-search/key",
+  rateLimit({ windowMs: 10 * 60 * 1000, max: 10, message: "Too many tests at once. Please wait a few minutes." }),
+  googleSearch.saveKey
 );
 
 module.exports = router;

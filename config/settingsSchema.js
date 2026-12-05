@@ -95,6 +95,10 @@ const SCHEMA = {
     perPage: f.int(8, 60, 20),
     gridColumns: f.oneOf(["auto", "3", "4", "5", "6"], "auto"),
     gridColumnsPhone: f.oneOf(["1", "2"], "2"),
+    // Products without a main photo are left out of store lists (utils/storeVisibility.js)
+    hideWithoutImage: f.bool(false),
+    // On the search page, when nothing is found: a button that searches Google for the same words
+    searchGoogleLink: f.bool(false),
     cardImageFit: f.oneOf(["cover", "contain"], "cover"),
     cardRatio: f.oneOf(["square", "portrait", "landscape"], "square"),
     cardShowBrand: f.bool(true),
@@ -150,6 +154,12 @@ const SCHEMA = {
   // Outside services (Admin > Sign-in & services)
   integrations: {
     deeplApiKey: f.secret(/^([\w-]{20,60}(:fx)?)?$/, "must be a DeepL API key (like 1234…-abcd:fx)"),
+    // Google search by a product's name in the product form ("Find photos on Google", "Find the
+    // product on Google"). Google's own search API takes no new customers, so a search service
+    // delivers Google's results (utils/googleSearch.js). Empty key: .env (SERPER_API_KEY,
+    // SERPAPI_API_KEY); without any key the product form opens Google in a new tab instead.
+    googleSearchProvider: f.oneOf(["serper", "serpapi"], "serper"),
+    googleSearchKey: f.secret(/^([\w-]{20,100})?$/, "must be the API key of the search service (Serper.dev or SerpApi)"),
     // Google AdSense: the publisher ID is public by design (it is in every ad request).
     // The site code loads on store pages only, never in the dashboard.
     adsense: f.bool(false),

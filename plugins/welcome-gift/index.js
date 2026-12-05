@@ -157,9 +157,11 @@ function register(api) {
     if (scheduleState(api.settings) !== "running") return res.json({ coupons: [], products: [] });
     const codes = configuredCodes(api.settings.coupons);
     const ids = configuredIds(api.settings.products);
-    // Keyed by the settings, so a saved change shows at once instead of after the minute
+    // Keyed by the settings and the cache generation, so a saved change (a product hidden, a
+    // coupon edited) shows at once instead of after the minute
     const hash = crypto.createHash("sha1").update(JSON.stringify([codes, ids])).digest("hex").slice(0, 16);
-    const key = `welcome-gift:offer:${hash}`;
+    const gen = typeof api.cache.generation === "function" ? await api.cache.generation() : 0;
+    const key = `welcome-gift:offer:g${gen}:${hash}`;
     let offer = await api.cache.get(key);
     if (!offer) {
       const [coupons, products] = await Promise.all([activeCoupons(codes, new Date()), dealProducts(ids)]);

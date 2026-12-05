@@ -10,6 +10,13 @@ const localizedText = {
   es: String,
 };
 
+// Keywords per store language for what the main photo shows ("magnet", "wood", "led"),
+// lowercase, written by scripts/generate-image-tags.js. The store search matches them
+// with the name and description. Unset on products that have not been tagged.
+const localizedTags = Object.fromEntries(
+  Object.keys(localizedText).map((lang) => [lang, { type: [{ type: String, lowercase: true, trim: true }], default: undefined }])
+);
+
 const productSchema = new mongoose.Schema(
   {
     // Public numeric id used by the frontend (/api/products/:id)
@@ -57,6 +64,10 @@ const productSchema = new mongoose.Schema(
     // formats as `image`). Left unset on products that have only one photo.
     images: { type: [String], default: undefined },
 
+    // { en: ["magnet", "wooden base"], de: ["magnet", "holzsockel"], … } (see localizedTags).
+    // Only for search: left out of the store API's product JSON (toJSON below).
+    imageTags: localizedTags,
+
     // Category slug set from the admin dashboard. Imported products are linked
     // through "category-request:<slug>" entries in `tags` instead; the product
     // list filter matches either.
@@ -81,5 +92,14 @@ const productSchema = new mongoose.Schema(
     timestamps: { createdAt: "created_at", updatedAt: "updated_at" },
   }
 );
+
+// The image keywords are only for search, so product JSON leaves them out (the admin
+// API adds them back in toAdminJSON).
+productSchema.set("toJSON", {
+  transform(doc, ret) {
+    delete ret.imageTags;
+    return ret;
+  },
+});
 
 module.exports = mongoose.model("Product", productSchema);

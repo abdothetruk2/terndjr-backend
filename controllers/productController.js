@@ -5,6 +5,7 @@ const httpError = require("../utils/httpError");
 const v = require("../utils/validate");
 const { STOCK_FILTERS } = require("../utils/inventory");
 const events = require("../utils/events");
+const { photoFilter } = require("../utils/storeVisibility");
 
 const DEFAULT_LIMIT = 20;
 const MAX_LIMIT = 100;
@@ -104,6 +105,7 @@ function categoryOf(doc) {
 function toAdminJSON(doc) {
   const json = Product.hydrate(doc).toJSON();
   json.category_slug = categoryOf(doc);
+  if (doc.imageTags) json.imageTags = doc.imageTags; // toJSON drops them for the store
   return json;
 }
 
@@ -239,13 +241,23 @@ async function getAllProducts(req, res) {
       throw httpError(400, `ids must be a comma-separated list of up to ${MAX_LIMIT} product ids`);
     }
     filter.id = { $in: list.map(Number) };
+  } else {
+    // "Hide products without a photo"; a cart asking by ids still gets its products
+    Object.assign(filter, await photoFilter());
   }
   if (brand) filter.brand = String(brand);
   if (featured !== undefined) filter.featured = featured === "true";
-  if (search) {
-    // Names in every language, so a German or Arabic word finds the product too
-    const rx = new RegExp(v.escapeRegex(String(search).trim()), "i");
-    filter.$or = [...v.STORE_LANGUAGES.map((lang) => ({ [`name.${lang}`]: rx })), { brand: rx }];
+  // Case-insensitive part of a word or phrase. Every store language is searched, so a
+  // German or Arabic word finds the product too.
+  const searchRx = search ? new RegExp(v.escapeRegex(String(search).trim()), "i") : null;
+  if (searchRx) {
+    const inEveryLanguage = (field) => v.STORE_LANGUAGES.map((lang) => ({ [`${field}.${lang}`]: searchRx }));
+    filter.$or = [
+      ...inEveryLanguage("name"),
+      { brand: searchRx },
+      ...inEveryLanguage("description"),
+      ...inEveryLanguage("imageTags"), // what the main photo shows (scripts/generate-image-tags.js)
+    ];
   }
   if (category) filter.$and = [await categoryClause(String(category))];
   if (discounted === "true") filter.discount = { $gt: 0 };
@@ -255,10 +267,26 @@ async function getAllProducts(req, res) {
     filter.$expr = { $lte: [asNumber("$price"), max] };
   }
 
+  // Search in the default order: products whose name (or brand) matches come first, then
+  // those found only by their description or photo keywords. A chosen sort is kept as is.
+  const rankByName = searchRx && !SORTS[sort];
+  const asText = (field) => ({ $convert: { input: field, to: "string", onError: "", onNull: "" } });
+  const nameMatch = rankByName && {
+    $or: [...v.STORE_LANGUAGES.map((lang) => `$name.${lang}`), "$brand"].map((field) => ({
+      $regexMatch: { input: asText(field), regex: searchRx },
+    })),
+  };
+
   const pipeline = [
     { $match: filter },
-    { $addFields: { _price: asNumber("$price"), _rating: asNumber("$rating") } },
-    { $sort: SORTS[sort] || { id: 1 } },
+    {
+      $addFields: {
+        _price: asNumber("$price"),
+        _rating: asNumber("$rating"),
+        ...(rankByName && { _rank: { $cond: [nameMatch, 0, 1] } }),
+      },
+    },
+    { $sort: rankByName ? { _rank: 1, id: 1 } : SORTS[sort] || { id: 1 } },
   ];
 
   // Pagination is opt-in, so clients that don't send page/limit still get the full list.
@@ -271,7 +299,7 @@ async function getAllProducts(req, res) {
     pipeline.push({ $skip: (pageNum - 1) * limitNum }, { $limit: limitNum });
   }
 
-  pipeline.push({ $project: { _price: 0, _rating: 0 } });
+  pipeline.push({ $project: { _price: 0, _rating: 0, ...(rankByName && { _rank: 0 }) } });
   const docs = await Product.aggregate(pipeline);
 
   // hydrate() gives the exact same JSON shape as Product.find()
@@ -280,7 +308,7 @@ async function getAllProducts(req, res) {
 
 // GET /api/products/flash
 async function getFlashProducts(req, res) {
-  const products = await Product.find({ flash_sale: true, is_active: { $ne: false } }).sort({ id: 1 });
+  const products = await Product.find({ flash_sale: true, is_active: { $ne: false }, ...(await photoFilter()) }).sort({ id: 1 });
   res.json(products);
 }
 

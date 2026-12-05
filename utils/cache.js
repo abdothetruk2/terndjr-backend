@@ -162,7 +162,7 @@ function cacheResponse({ ttl = TTL, publicRoute = false } = {}) {
 }
 
 // Express middleware: after any successful change under /api, outdated entries are dropped
-const READ_ONLY_POSTS = /^\/api\/admin\/(translate|import\/parse|uploads|cache|products\/from-url)/;
+const READ_ONLY_POSTS = /^\/api\/admin\/(translate|import\/parse|uploads|cache|products\/from-url|google-search)/;
 function invalidateOnWrite(req, res, next) {
   if (req.method === "GET" || req.method === "HEAD" || req.method === "OPTIONS") return next();
   if (READ_ONLY_POSTS.test(req.originalUrl)) return next();
@@ -172,4 +172,4 @@ function invalidateOnWrite(req, res, next) {
   next();
 }
 
-module.exports = { connect, get, set, bump, clear, info, cacheResponse, invalidateOnWrite };
+module.exports = { connect, get, set, bump, clear, info, generation, cacheResponse, invalidateOnWrite };

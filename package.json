@@ -11,19 +11,20 @@
     "test:payments": "node scripts/payments-test.js",
     "dev": "nodemon server.js",
     "plugin:new": "node scripts/newPlugin.js",
-    "media:optimize": "node scripts/optimizeUploads.js"
+    "media:optimize": "node scripts/optimizeUploads.js",
+    "media:tags": "node scripts/generate-image-tags.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
     "bcrypt": "^6.0.0",
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",
-    "exceljs": "^4.4.0",
+    "exceljs": "^3.4.0",
     "express": "^5.3.0",
     "jsonwebtoken": "^9.0.3",
     "mammoth": "^1.13.0",
     "mongoose": "^9.12.3",
-    "nodemon": "^3.1.14",
+    "nodemon": "^3.1.11",
     "pdf-parse": "^2.4.5",
     "redis": "^6.4.0",
     "sharp": "^0.35.6"
