@@ -1,4 +1,4 @@
-# Trend Jr API
+# trend gr API
 
 Base URL: `http://localhost:3000/api` (port comes from `PORT` in `.env`, default `3000`)
 

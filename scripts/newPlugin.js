@@ -54,11 +54,11 @@ const manifest = {
 
 if (single) {
   const fields = JSON.stringify(manifest, null, 2).slice(1, -2).replace(/^ {2}"(\w+)":/gm, "  $1:");
-  fs.writeFileSync(target, `// ${title} — Trend Jr plugin. Guide: PLUGINS.md\nmodule.exports = {${fields},\n\n${body}\n};\n`);
+  fs.writeFileSync(target, `// ${title} — trend gr plugin. Guide: PLUGINS.md\nmodule.exports = {${fields},\n\n${body}\n};\n`);
 } else {
   fs.mkdirSync(target, { recursive: true });
   fs.writeFileSync(path.join(target, "plugin.json"), `${JSON.stringify(manifest, null, 2)}\n`);
-  fs.writeFileSync(path.join(target, "index.js"), `// ${title} — Trend Jr plugin. Guide: PLUGINS.md\nmodule.exports = {\n${body}\n};\n`);
+  fs.writeFileSync(path.join(target, "index.js"), `// ${title} — trend gr plugin. Guide: PLUGINS.md\nmodule.exports = {\n${body}\n};\n`);
 }
 console.log(`Created ${path.relative(process.cwd(), target)}`);
 console.log("Next: restart the backend, then turn it on in Admin > Plugins.");

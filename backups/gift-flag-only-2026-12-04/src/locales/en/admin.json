@@ -5,7 +5,7 @@
   "openMenu": "Open admin menu",
   "closeMenu": "Close admin menu",
   "viewStore": "View store",
-  "tabTitle": "{{section}} · Trend Jr Admin",
+  "tabTitle": "{{section}} · trend gr Admin",
   "sections": {
    "overview": "Overview",
    "catalog": "Catalog",
@@ -723,7 +723,7 @@
   },
   "logo": "Logo",
   "logoText": "Shown in the store header, the menu and the dashboard. PNG or SVG with a transparent background looks best.",
-  "logoImage": "Logo image (empty = the Trend Jr bag icon)",
+  "logoImage": "Logo image (empty = the trend gr bag icon)",
   "logoHeight": "Logo height",
   "showName": "Show the store name next to the logo",
   "showNameText": "Turn off when the logo already contains the name.",

@@ -21,7 +21,7 @@
  },
  "header": {
   "openMenu": "Open menu",
-  "homeLink": "Trend Jr home",
+  "homeLink": "trend gr home",
   "tagline": "Direct Market",
   "searchPlaceholder": "Search gadgets, beauty, jewelry, deals...",
   "searchLabel": "Search products",
@@ -54,7 +54,7 @@
   "help": "Help",
   "trackOrder": "Track Order",
   "helpCenter": "Help Center",
-  "sell": "Sell on Trend Jr"
+  "sell": "Sell on trend gr"
  },
  "footer": {
   "allProducts": "All Products",
@@ -69,14 +69,14 @@
   "newsletterDone": "Thanks! You're on the list.",
   "newsletterLabel": "Get weekly drop alerts & private codes",
   "join": "Join",
-  "aboutUs": "About Trend Jr",
+  "aboutUs": "About trend gr",
   "contactUs": "Contact Us",
   "createAccount": "Create Account",
-  "about": "Trend Jr brings you trending gadgets, beauty tools, jewelry, accessories and home essentials at clear prices, with free shipping and cash on delivery.",
+  "about": "trend gr brings you trending gadgets, beauty tools, jewelry, accessories and home essentials at clear prices, with free shipping and cash on delivery.",
   "shop": "Shop",
   "customerCare": "Customer Care",
   "companyAccount": "Company & Account",
-  "copyright": "© {{year}} Trend Jr Commerce. All rights reserved.",
+  "copyright": "© {{year}} trend gr Commerce. All rights reserved.",
   "paymentDelivery": "Payment and delivery",
   "cod": "Cash on delivery",
   "freeShipping": "Free shipping",
@@ -97,7 +97,7 @@
   "helpFaq": "Help & FAQ",
   "title": "Menu",
   "close": "Close menu",
-  "welcome": "Welcome to Trend Jr",
+  "welcome": "Welcome to trend gr",
   "welcomeText": "Sign in to follow your orders and keep your favorites.",
   "browse": "Browse",
   "yourAccount": "Your account"
@@ -174,11 +174,11 @@
   "viewDetails": "View full details"
  },
  "seo": {
-  "defaultTitle": "Trend Jr | Direct Online Shopping for Tech, Fashion & Home",
-  "defaultDescription": "Shop trending gadgets, beauty tools, jewelry, accessories and home essentials at Trend Jr. Clear prices, free shipping and cash on delivery."
+  "defaultTitle": "trend gr | Direct Online Shopping for Tech, Fashion & Home",
+  "defaultDescription": "Shop trending gadgets, beauty tools, jewelry, accessories and home essentials at trend gr. Clear prices, free shipping and cash on delivery."
  },
  "hero": {
-  "srTitle": "Trend Jr: the latest trending products, all in one place",
+  "srTitle": "trend gr: the latest trending products, all in one place",
   "badge": "The latest trending products",
   "subtitle": "Everything new and special in one place",
   "shopNow": "Shop now",
@@ -204,7 +204,7 @@
   }
  },
  "trust": {
-  "eyebrow": "Why Choose Trend Jr?",
+  "eyebrow": "Why Choose trend gr?",
   "title": "From Factory to Your Door — Full Transparency",
   "text": "Average worldwide delivery in 7–21 days with end-to-end parcel visibility.",
   "delivery": {
@@ -428,7 +428,7 @@
   "title": "Shop all products",
   "eyebrow": "Discover something good",
   "text": "Browse our collection of everyday essentials, trending finds, and products worth keeping.",
-  "metaDescription": "Browse every Trend Jr product: gadgets, beauty tools, jewelry, accessories and home essentials with free shipping and cash on delivery."
+  "metaDescription": "Browse every trend gr product: gadgets, beauty tools, jewelry, accessories and home essentials with free shipping and cash on delivery."
  },
  "categoryPage": {
   "notFound": "Category not found",
@@ -436,7 +436,7 @@
   "notFoundText": "It may have been removed or the link is wrong.",
   "browseAll": "Browse all products",
   "eyebrow": "Explore collection",
-  "metaDescription": "Shop {{name}} at Trend Jr: clear prices, free shipping and cash on delivery."
+  "metaDescription": "Shop {{name}} at trend gr: clear prices, free shipping and cash on delivery."
  },
  "search": {
   "metaTitle": "Search: {{q}}",
@@ -577,7 +577,7 @@
    "product": "Product question",
    "shipping": "Shipping and delivery",
    "returns": "Returns and refunds",
-   "selling": "Selling on Trend Jr",
+   "selling": "Selling on trend gr",
    "other": "Other"
   }
  },

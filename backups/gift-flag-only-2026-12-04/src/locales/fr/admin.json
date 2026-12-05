@@ -5,7 +5,7 @@
   "openMenu": "Ouvrir le menu admin",
   "closeMenu": "Fermer le menu admin",
   "viewStore": "Voir la boutique",
-  "tabTitle": "{{section}} · Admin Trend Jr",
+  "tabTitle": "{{section}} · Admin trend gr",
   "sections": {
    "overview": "Vue d'ensemble",
    "catalog": "Catalogue",
@@ -751,7 +751,7 @@
   },
   "logo": "Logo",
   "logoText": "Affiché dans l'en-tête, le menu et le tableau de bord. Un PNG ou SVG à fond transparent rend le mieux.",
-  "logoImage": "Image du logo (vide = icône sac Trend Jr)",
+  "logoImage": "Image du logo (vide = icône sac trend gr)",
   "logoHeight": "Hauteur du logo",
   "showName": "Afficher le nom de la boutique à côté du logo",
   "showNameText": "À désactiver si le logo contient déjà le nom.",

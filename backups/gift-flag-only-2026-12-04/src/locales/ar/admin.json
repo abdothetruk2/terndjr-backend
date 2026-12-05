@@ -5,7 +5,7 @@
   "openMenu": "فتح قائمة الإدارة",
   "closeMenu": "إغلاق قائمة الإدارة",
   "viewStore": "عرض المتجر",
-  "tabTitle": "{{section}} · إدارة Trend Jr",
+  "tabTitle": "{{section}} · إدارة trend gr",
   "sections": {
    "overview": "نظرة عامة",
    "catalog": "الكتالوج",
@@ -855,7 +855,7 @@
   },
   "logo": "الشعار",
   "logoText": "يظهر في رأس المتجر والقائمة ولوحة التحكم. يبدو PNG أو SVG بخلفية شفافة أفضل.",
-  "logoImage": "صورة الشعار (فارغ = أيقونة حقيبة Trend Jr)",
+  "logoImage": "صورة الشعار (فارغ = أيقونة حقيبة trend gr)",
   "logoHeight": "ارتفاع الشعار",
   "showName": "إظهار اسم المتجر بجانب الشعار",
   "showNameText": "أوقفه إذا كان الشعار يحتوي على الاسم.",

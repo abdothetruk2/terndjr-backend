@@ -358,7 +358,7 @@ async function template(req, res) {
   const columns = [
     ["Name", "Gold heart necklace"], ["Name DE", "Goldene Herzkette"], ["Name AR", "قلادة قلب ذهبية"],
     ["Description", "Elegant necklace for everyday wear.\nMaterial: Stainless steel\nLength: 45 cm"],
-    ["Price", 12.99], ["Old price", 19.99], ["SKU", "NECK-001"], ["Brand", "Trend Jr"], ["Stock", 25],
+    ["Price", 12.99], ["Old price", 19.99], ["SKU", "NECK-001"], ["Brand", "trend gr"], ["Stock", 25],
     ["Category", "jewelry"], ["Image", "https://example.com/photos/necklace.jpg"],
     ["Images", "https://example.com/photos/necklace-2.jpg\nhttps://example.com/photos/necklace-3.jpg"],
     ["Featured", "no"], ["Active", "yes"],

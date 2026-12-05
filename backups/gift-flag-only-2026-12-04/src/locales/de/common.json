@@ -21,7 +21,7 @@
  },
  "header": {
   "openMenu": "Menü öffnen",
-  "homeLink": "Trend Jr Startseite",
+  "homeLink": "trend gr Startseite",
   "tagline": "Direkt-Marktplatz",
   "searchPlaceholder": "Gadgets, Beauty, Schmuck, Angebote suchen...",
   "searchLabel": "Produkte suchen",
@@ -54,7 +54,7 @@
   "help": "Hilfe",
   "trackOrder": "Bestellung verfolgen",
   "helpCenter": "Hilfecenter",
-  "sell": "Auf Trend Jr verkaufen"
+  "sell": "Auf trend gr verkaufen"
  },
  "footer": {
   "allProducts": "Alle Produkte",
@@ -69,14 +69,14 @@
   "newsletterDone": "Danke! Du bist jetzt auf der Liste.",
   "newsletterLabel": "Wöchentliche Neuheiten & exklusive Codes erhalten",
   "join": "Anmelden",
-  "aboutUs": "Über Trend Jr",
+  "aboutUs": "Über trend gr",
   "contactUs": "Kontakt",
   "createAccount": "Konto erstellen",
-  "about": "Trend Jr bietet dir angesagte Gadgets, Beauty-Tools, Schmuck, Accessoires und Wohn-Essentials zu klaren Preisen – mit kostenlosem Versand und Zahlung bei Lieferung.",
+  "about": "trend gr bietet dir angesagte Gadgets, Beauty-Tools, Schmuck, Accessoires und Wohn-Essentials zu klaren Preisen – mit kostenlosem Versand und Zahlung bei Lieferung.",
   "shop": "Shop",
   "customerCare": "Kundenservice",
   "companyAccount": "Unternehmen & Konto",
-  "copyright": "© {{year}} Trend Jr Commerce. Alle Rechte vorbehalten.",
+  "copyright": "© {{year}} trend gr Commerce. Alle Rechte vorbehalten.",
   "paymentDelivery": "Zahlung und Lieferung",
   "cod": "Zahlung bei Lieferung",
   "freeShipping": "Kostenloser Versand",
@@ -97,7 +97,7 @@
   "helpFaq": "Hilfe & FAQ",
   "title": "Menü",
   "close": "Menü schließen",
-  "welcome": "Willkommen bei Trend Jr",
+  "welcome": "Willkommen bei trend gr",
   "welcomeText": "Melde dich an, um deine Bestellungen zu verfolgen und Favoriten zu speichern.",
   "browse": "Entdecken",
   "yourAccount": "Dein Konto"
@@ -174,11 +174,11 @@
   "viewDetails": "Alle Details ansehen"
  },
  "seo": {
-  "defaultTitle": "Trend Jr | Online direkt einkaufen: Technik, Mode & Wohnen",
-  "defaultDescription": "Angesagte Gadgets, Beauty-Tools, Schmuck, Accessoires und Wohn-Essentials bei Trend Jr. Klare Preise, kostenloser Versand und Zahlung bei Lieferung."
+  "defaultTitle": "trend gr | Online direkt einkaufen: Technik, Mode & Wohnen",
+  "defaultDescription": "Angesagte Gadgets, Beauty-Tools, Schmuck, Accessoires und Wohn-Essentials bei trend gr. Klare Preise, kostenloser Versand und Zahlung bei Lieferung."
  },
  "hero": {
-  "srTitle": "Trend Jr: die neuesten Trendprodukte an einem Ort",
+  "srTitle": "trend gr: die neuesten Trendprodukte an einem Ort",
   "badge": "Die neuesten Trendprodukte",
   "subtitle": "Alles Neue und Besondere an einem Ort",
   "shopNow": "Jetzt shoppen",
@@ -204,7 +204,7 @@
   }
  },
  "trust": {
-  "eyebrow": "Warum Trend Jr?",
+  "eyebrow": "Warum trend gr?",
   "title": "Von der Fabrik bis zu deiner Tür – volle Transparenz",
   "text": "Weltweite Lieferung in durchschnittlich 7–21 Tagen mit Sendungsverfolgung von Anfang bis Ende.",
   "delivery": {
@@ -428,7 +428,7 @@
   "title": "Alle Produkte",
   "eyebrow": "Entdecke etwas Gutes",
   "text": "Stöbere in unserer Auswahl an Alltagshelfern, Trendfunden und Produkten, die bleiben.",
-  "metaDescription": "Alle Produkte von Trend Jr: Gadgets, Beauty-Tools, Schmuck, Accessoires und Wohn-Essentials mit kostenlosem Versand und Zahlung bei Lieferung."
+  "metaDescription": "Alle Produkte von trend gr: Gadgets, Beauty-Tools, Schmuck, Accessoires und Wohn-Essentials mit kostenlosem Versand und Zahlung bei Lieferung."
  },
  "categoryPage": {
   "notFound": "Kategorie nicht gefunden",
@@ -436,7 +436,7 @@
   "notFoundText": "Sie wurde vielleicht entfernt oder der Link ist falsch.",
   "browseAll": "Alle Produkte ansehen",
   "eyebrow": "Kollektion entdecken",
-  "metaDescription": "{{name}} bei Trend Jr kaufen: klare Preise, kostenloser Versand und Zahlung bei Lieferung."
+  "metaDescription": "{{name}} bei trend gr kaufen: klare Preise, kostenloser Versand und Zahlung bei Lieferung."
  },
  "search": {
   "metaTitle": "Suche: {{q}}",
@@ -577,7 +577,7 @@
    "product": "Frage zum Produkt",
    "shipping": "Versand und Lieferung",
    "returns": "Rücksendungen und Erstattungen",
-   "selling": "Auf Trend Jr verkaufen",
+   "selling": "Auf trend gr verkaufen",
    "other": "Sonstiges"
   }
  },

@@ -5,7 +5,7 @@
   "openMenu": "Abrir el menú de administración",
   "closeMenu": "Cerrar el menú de administración",
   "viewStore": "Ver tienda",
-  "tabTitle": "{{section}} · Admin Trend Jr",
+  "tabTitle": "{{section}} · Admin trend gr",
   "sections": {
    "overview": "Resumen",
    "catalog": "Catálogo",
@@ -751,7 +751,7 @@
   },
   "logo": "Logo",
   "logoText": "Se muestra en la cabecera, el menú y el panel. Un PNG o SVG con fondo transparente queda mejor.",
-  "logoImage": "Imagen del logo (vacío = icono de bolsa de Trend Jr)",
+  "logoImage": "Imagen del logo (vacío = icono de bolsa de trend gr)",
   "logoHeight": "Altura del logo",
   "showName": "Mostrar el nombre de la tienda junto al logo",
   "showNameText": "Desactívalo si el logo ya incluye el nombre.",

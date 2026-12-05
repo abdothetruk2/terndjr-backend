@@ -21,7 +21,7 @@
  },
  "header": {
   "openMenu": "Abrir menú",
-  "homeLink": "Inicio de Trend Jr",
+  "homeLink": "Inicio de trend gr",
   "tagline": "Mercado directo",
   "searchPlaceholder": "Buscar gadgets, belleza, joyas, ofertas...",
   "searchLabel": "Buscar productos",
@@ -56,7 +56,7 @@
   "help": "Ayuda",
   "trackOrder": "Seguir pedido",
   "helpCenter": "Centro de ayuda",
-  "sell": "Vende en Trend Jr"
+  "sell": "Vende en trend gr"
  },
  "footer": {
   "allProducts": "Todos los productos",
@@ -71,14 +71,14 @@
   "newsletterDone": "¡Gracias! Ya estás en la lista.",
   "newsletterLabel": "Recibe cada semana las novedades y códigos exclusivos",
   "join": "Unirme",
-  "aboutUs": "Sobre Trend Jr",
+  "aboutUs": "Sobre trend gr",
   "contactUs": "Contáctanos",
   "createAccount": "Crear cuenta",
-  "about": "Trend Jr te trae gadgets de moda, herramientas de belleza, joyas, accesorios y artículos esenciales para el hogar a precios claros, con envío gratis y pago contra reembolso.",
+  "about": "trend gr te trae gadgets de moda, herramientas de belleza, joyas, accesorios y artículos esenciales para el hogar a precios claros, con envío gratis y pago contra reembolso.",
   "shop": "Tienda",
   "customerCare": "Atención al cliente",
   "companyAccount": "Empresa y cuenta",
-  "copyright": "© {{year}} Trend Jr Commerce. Todos los derechos reservados.",
+  "copyright": "© {{year}} trend gr Commerce. Todos los derechos reservados.",
   "paymentDelivery": "Pago y entrega",
   "cod": "Pago contra reembolso",
   "freeShipping": "Envío gratis",
@@ -99,7 +99,7 @@
   "helpFaq": "Ayuda y preguntas frecuentes",
   "title": "Menú",
   "close": "Cerrar menú",
-  "welcome": "Bienvenido a Trend Jr",
+  "welcome": "Bienvenido a trend gr",
   "welcomeText": "Inicia sesión para seguir tus pedidos y guardar tus favoritos.",
   "browse": "Explorar",
   "yourAccount": "Tu cuenta"
@@ -180,11 +180,11 @@
   "onlyLeftInStock_many": "Solo quedan {{count}} en stock"
  },
  "seo": {
-  "defaultTitle": "Trend Jr | Compras online directas de tecnología, moda y hogar",
-  "defaultDescription": "Gadgets de moda, herramientas de belleza, joyas, accesorios y artículos esenciales para el hogar en Trend Jr. Precios claros, envío gratis y pago contra reembolso."
+  "defaultTitle": "trend gr | Compras online directas de tecnología, moda y hogar",
+  "defaultDescription": "Gadgets de moda, herramientas de belleza, joyas, accesorios y artículos esenciales para el hogar en trend gr. Precios claros, envío gratis y pago contra reembolso."
  },
  "hero": {
-  "srTitle": "Trend Jr: las últimas tendencias, todas en un solo lugar",
+  "srTitle": "trend gr: las últimas tendencias, todas en un solo lugar",
   "badge": "Los productos más en tendencia",
   "subtitle": "Todo lo nuevo y especial en un solo lugar",
   "shopNow": "Comprar ahora",
@@ -210,7 +210,7 @@
   }
  },
  "trust": {
-  "eyebrow": "¿Por qué elegir Trend Jr?",
+  "eyebrow": "¿Por qué elegir trend gr?",
   "title": "De la fábrica a tu puerta, con total transparencia",
   "text": "Entrega mundial en 7–21 días de media con seguimiento completo del paquete.",
   "delivery": {
@@ -435,7 +435,7 @@
   "title": "Todos los productos",
   "eyebrow": "Descubre algo bueno",
   "text": "Explora nuestra colección de básicos del día a día, hallazgos de moda y productos que merecen la pena.",
-  "metaDescription": "Todos los productos de Trend Jr: gadgets, herramientas de belleza, joyas, accesorios y artículos para el hogar con envío gratis y pago contra reembolso."
+  "metaDescription": "Todos los productos de trend gr: gadgets, herramientas de belleza, joyas, accesorios y artículos para el hogar con envío gratis y pago contra reembolso."
  },
  "categoryPage": {
   "notFound": "Categoría no encontrada",
@@ -443,7 +443,7 @@
   "notFoundText": "Puede que se haya eliminado o que el enlace sea incorrecto.",
   "browseAll": "Ver todos los productos",
   "eyebrow": "Explora la colección",
-  "metaDescription": "Compra {{name}} en Trend Jr: precios claros, envío gratis y pago contra reembolso."
+  "metaDescription": "Compra {{name}} en trend gr: precios claros, envío gratis y pago contra reembolso."
  },
  "search": {
   "metaTitle": "Búsqueda: {{q}}",
@@ -584,7 +584,7 @@
    "product": "Pregunta sobre un producto",
    "shipping": "Envío y entrega",
    "returns": "Devoluciones y reembolsos",
-   "selling": "Vender en Trend Jr",
+   "selling": "Vender en trend gr",
    "other": "Otro"
   }
  },

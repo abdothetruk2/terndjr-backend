@@ -50,7 +50,7 @@ import { currentLocale } from "../src/i18n";
 import { formatNumber } from "../src/utils/format";
 import { WhatsAppIcon, FacebookIcon } from "../src/components/BrandIcons";
 
-const STORE_NAME = "Trend Jr";
+const STORE_NAME = "trend gr";
 const LOW_STOCK = 5;
 // Delivery promise (days), from Admin > Appearance > Products (default 7–21)
 function useDeliveryDays() {

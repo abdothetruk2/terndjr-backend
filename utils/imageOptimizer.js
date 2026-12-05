@@ -8,7 +8,8 @@
 //     PNG (logos, icons and other graphics, when that is about as small).
 //     Animated GIF / WebP files, and files that are already smaller, are kept as they are.
 // The store pages show WebP copies in four widths (makeCopy): uploads/w320, w480, w640 and
-// w960/<name>.webp. The browser picks the smallest one that is sharp on the visitor's screen
+// w960/<name>.webp (at a lower quality for busy pictures that would stay big: copyBudget).
+// The browser picks the smallest one that is sharp on the visitor's screen
 // (phones in a two-column grid need about 320 px, or 640 px on 3x screens).
 //
 //   IMAGE_MAX_SIZE  longest side in pixels, 640–6000 (default 2000)
@@ -26,6 +27,12 @@ const MAX_SIZE = int(process.env.IMAGE_MAX_SIZE, 640, 6000, 2000);
 const QUALITY = int(process.env.IMAGE_QUALITY, 50, 95, 82);
 const COPY_QUALITY = 78; // same as the frontend's scripts/optimize-images.py
 const COPY_WIDTHS = Object.freeze({ w320: 320, w480: 480, w640: 640, w960: 960 });
+// Busy pictures (lots of small text, for example) stay big at COPY_QUALITY. PageSpeed
+// Insights ("Improve image delivery") calls a WebP file under-compressed when it is over
+// 4 KB bigger than 1/6 byte per pixel; such a copy is made again at a lower quality, the
+// first of these that fits (the lowest one when none does). Most copies fit at once.
+const COPY_RETRY_QUALITIES = [70, 62, 55];
+const copyBudget = (width, height) => Math.round((width * height) / 6) + 3584;
 
 const MIME = { jpg: "image/jpeg", png: "image/png", webp: "image/webp", gif: "image/gif" };
 
@@ -121,12 +128,20 @@ async function makeCopy(input, width) {
   if (!isAvailable()) return null;
   const meta = await open(input).metadata();
   const animated = (meta.pages || 1) > 1;
-  let pipeline = open(input, animated ? { animated: true } : {});
-  if (!animated) pipeline = pipeline.rotate();
-  return pipeline
-    .resize({ width, withoutEnlargement: true })
-    .webp({ quality: COPY_QUALITY, effort: 4 })
-    .toBuffer();
+  const encode = (quality, effort) => {
+    let pipeline = open(input, animated ? { animated: true } : {});
+    if (!animated) pipeline = pipeline.rotate();
+    return pipeline
+      .resize({ width, withoutEnlargement: true })
+      .webp({ quality, effort })
+      .toBuffer({ resolveWithObject: true });
+  };
+  let copy = await encode(COPY_QUALITY, 4);
+  for (const quality of COPY_RETRY_QUALITIES) {
+    if (animated || copy.data.length <= copyBudget(copy.info.width, copy.info.height)) break;
+    copy = await encode(quality, 6);
+  }
+  return copy.data;
 }
 
-module.exports = { optimizeImage, makeCopy, inspect, isAvailable, COPY_WIDTHS, MAX_SIZE, QUALITY, MIME };
+module.exports = { optimizeImage, makeCopy, copyBudget, inspect, isAvailable, COPY_WIDTHS, MAX_SIZE, QUALITY, MIME };
