@@ -30,5 +30,7 @@ coverage/
 *.temp
 
 # WebP copies of uploaded photos (the server makes them again when missing)
+uploads/w320/
 uploads/w480/
+uploads/w640/
 uploads/w960/

@@ -1,0 +1,529 @@
+{
+  "imprint": {
+    "title": "Impressum",
+    "intro": "Angaben gemäß § 5 Digitale-Dienste-Gesetz (DDG)",
+    "sections": [
+      {
+        "id": "provider",
+        "title": "Anbieter",
+        "blocks": [
+          {
+            "component": "companyDetails"
+          }
+        ]
+      },
+      {
+        "id": "responsible",
+        "when": "contentResponsible",
+        "title": "Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV",
+        "blocks": [
+          "{{contentResponsible}}"
+        ]
+      },
+      {
+        "id": "dispute",
+        "title": "Verbraucherstreitbeilegung",
+        "blocks": [
+          "Wir sind nicht bereit und nicht verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen."
+        ]
+      },
+      {
+        "id": "links",
+        "title": "Haftung für Links",
+        "blocks": [
+          "Unser Angebot enthält Links zu Websites Dritter, auf deren Inhalte wir keinen Einfluss haben. Für die Inhalte der verlinkten Seiten ist der jeweilige Anbieter verantwortlich. Wird uns eine Rechtsverletzung bekannt, entfernen wir den Link umgehend."
+        ]
+      }
+    ]
+  },
+  "privacy": {
+    "title": "Datenschutzerklärung",
+    "intro": "Hier erfahren Sie, welche personenbezogenen Daten wir verarbeiten, wenn Sie unseren Shop nutzen, wofür wir sie verwenden und welche Rechte Sie haben.",
+    "sections": [
+      {
+        "id": "controller",
+        "title": "1. Verantwortlicher",
+        "blocks": [
+          "Verantwortlich für die Datenverarbeitung auf dieser Website im Sinne der Datenschutz-Grundverordnung (DSGVO) ist:",
+          {
+            "component": "companyDetails"
+          },
+          "Bei Fragen zum Datenschutz erreichen Sie uns unter {{email}}."
+        ]
+      },
+      {
+        "id": "overview",
+        "title": "2. Überblick",
+        "blocks": [
+          "Wir verarbeiten personenbezogene Daten nur, soweit dies für den Betrieb dieser Website und unseres Shops, für die Abwicklung Ihrer Bestellungen oder aufgrund Ihrer Einwilligung erforderlich ist. Wir verkaufen Ihre Daten nicht. Eine automatisierte Entscheidungsfindung einschließlich Profiling im Sinne von Art. 22 DSGVO findet nicht statt.",
+          "Rechtsgrundlagen sind insbesondere Art. 6 Abs. 1 lit. a DSGVO (Einwilligung), lit. b (Vertrag und vorvertragliche Maßnahmen), lit. c (rechtliche Verpflichtung) und lit. f (berechtigtes Interesse). Für das Speichern von Informationen auf Ihrem Endgerät und den Zugriff darauf gilt zusätzlich § 25 des Telekommunikation-Digitale-Dienste-Datenschutz-Gesetzes (TDDDG)."
+        ]
+      },
+      {
+        "id": "hosting",
+        "title": "3. Hosting und Server-Logfiles",
+        "blocks": [
+          {
+            "when": "hostingProvider",
+            "text": "Diese Website und unser Shop-Server werden bei folgenden Dienstleistern gehostet: {{hostingProvider}}. Mit ihnen haben wir Verträge über die Auftragsverarbeitung (Art. 28 DSGVO) geschlossen."
+          },
+          {
+            "when": "!hostingProvider",
+            "text": "Diese Website und unser Shop-Server werden bei externen Dienstleistern (Hostern) betrieben, mit denen wir Verträge über die Auftragsverarbeitung (Art. 28 DSGVO) geschlossen haben."
+          },
+          "Bei jedem Aufruf werden technisch notwendige Daten verarbeitet und in Server-Logfiles gespeichert: IP-Adresse, Datum und Uhrzeit, aufgerufene Seite oder Datei, übertragene Datenmenge, Referrer-URL, Browser und Betriebssystem. Das ist erforderlich, um die Website auszuliefern und ihre Sicherheit und Stabilität zu gewährleisten (berechtigtes Interesse, Art. 6 Abs. 1 lit. f DSGVO). Die Logdaten werden gelöscht, sobald sie für diese Zwecke nicht mehr benötigt werden.",
+          "Zum Schutz vor Missbrauch begrenzen wir die Zahl bestimmter Anfragen pro IP-Adresse (z. B. Anmeldeversuche); dafür hält der Server die IP-Adresse kurzzeitig im Arbeitsspeicher."
+        ]
+      },
+      {
+        "id": "storage",
+        "title": "4. Speicher in Ihrem Browser (Local Storage und Cookies)",
+        "blocks": [
+          "Damit der Shop funktioniert, speichern wir einige Angaben im lokalen Speicher Ihres Browsers (Local Storage):",
+          {
+            "list": [
+              "Warenkorb und Wunschliste",
+              "die gewählte Sprache und Währung sowie zwischengespeicherte Wechselkurse und Shop-Einstellungen (für schnelleres Laden)",
+              "Ihre Anmeldung (ein Anmelde-Token), solange Sie angemeldet sind, und die zuletzt genutzte Anmeldeart"
+            ]
+          },
+          "Diese Speicherungen sind unbedingt erforderlich, um den von Ihnen gewünschten Dienst bereitzustellen (§ 25 Abs. 2 Nr. 2 TDDDG; Art. 6 Abs. 1 lit. b und f DSGVO). Sie können sie jederzeit in den Einstellungen Ihres Browsers löschen.",
+          {
+            "when": "!adsense",
+            "text": "Cookies zu Analyse- oder Werbezwecken setzen wir nicht ein."
+          },
+          {
+            "when": "adsense",
+            "text": "Cookies und ähnliche Technologien zu Werbezwecken setzen wir nur mit Ihrer Einwilligung ein (siehe „Werbung mit Google AdSense“)."
+          }
+        ]
+      },
+      {
+        "id": "account",
+        "title": "5. Kundenkonto",
+        "blocks": [
+          "Für Bestellungen benötigen Sie ein Kundenkonto. Dafür verarbeiten wir Benutzername, E-Mail-Adresse, Passwort (nur als verschlüsselter Hash), auf Wunsch Telefonnummer und Lieferadresse sowie Ihre Bestellungen. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.",
+          "Ihre Angaben können Sie in Ihrem Kundenkonto ändern. Wie Sie Ihr Konto löschen lassen, steht unter „Löschung Ihrer Daten“."
+        ]
+      },
+      {
+        "id": "orders",
+        "title": "6. Bestellungen und Versand",
+        "blocks": [
+          "Wenn Sie bestellen, verarbeiten wir Name, Lieferadresse, Telefonnummer, E-Mail-Adresse, die bestellten Artikel, Preise, Zahlungsart und -status, Ihre Anmerkungen sowie gegebenenfalls Geschenkoptionen und Geschenknachrichten, um den Vertrag zu erfüllen (Art. 6 Abs. 1 lit. b DSGVO).",
+          "Bestätigungen zu Ihrer Bestellung und zu einem Widerruf senden wir Ihnen per E-Mail; dafür nutzen wir einen E-Mail-Versanddienst, der die Daten in unserem Auftrag verarbeitet (Art. 28 DSGVO).",
+          "Für die Lieferung geben wir Name, Lieferadresse und, soweit für die Zustellung nötig, Ihre Telefonnummer an das beauftragte Transportunternehmen weiter.",
+          "Wenn Sie den Vertrag widerrufen, verarbeiten wir die Angaben Ihrer Widerrufserklärung (Name, Bestellnummer, E-Mail-Adresse, Nachricht und Zeitpunkt), um den Widerruf abzuwickeln und nachweisen zu können (Art. 6 Abs. 1 lit. b und c DSGVO).",
+          "Vertrags- und Rechnungsdaten bewahren wir auf, solange gesetzliche Aufbewahrungspflichten bestehen, in der Regel bis zu zehn Jahre (§ 257 HGB, § 147 AO; Art. 6 Abs. 1 lit. c DSGVO)."
+        ]
+      },
+      {
+        "id": "payments",
+        "title": "7. Zahlungsabwicklung",
+        "blocks": [
+          "Je nach gewählter Zahlungsart geben wir die für die Zahlung erforderlichen Daten (insbesondere Name, E-Mail-Adresse, Betrag, Währung und Bestellnummer, bei PayPal auch die Lieferadresse) an den jeweiligen Zahlungsdienstleister weiter (Art. 6 Abs. 1 lit. b DSGVO). Kartendaten, Bankverbindungen und Zugangsdaten geben Sie ausschließlich auf den Seiten des Zahlungsdienstleisters ein; sie werden nicht an uns übermittelt.",
+          "Die Zahlungsdienstleister verarbeiten Daten auch in eigener Verantwortung, etwa zur Betrugsprävention und zur Erfüllung gesetzlicher Pflichten (z. B. nach dem Geldwäschegesetz), und können dabei Identitäts- und Bonitätsprüfungen durchführen. Bei Zahlarten, die über Partner angeboten werden (z. B. Klarna oder PayPal auf der Zahlungsseite von Stripe oder Mollie), gelten zusätzlich deren Datenschutzhinweise.",
+          {
+            "when": "cod",
+            "h": "Zahlung bei Lieferung"
+          },
+          {
+            "when": "cod",
+            "text": "Den Betrag kassiert das Transportunternehmen bei der Zustellung; es erhält dafür Ihren Namen, Ihre Adresse und den Betrag."
+          },
+          {
+            "when": "bank",
+            "h": "Überweisung (Vorkasse)"
+          },
+          {
+            "when": "bank",
+            "text": "Sie überweisen den Betrag auf unser Konto. Name, IBAN, Betrag und Verwendungszweck erhalten wir von unserer Bank."
+          },
+          {
+            "when": "stripe",
+            "h": "Stripe"
+          },
+          {
+            "when": "stripe",
+            "text": "Kartenzahlungen und weitere Zahlarten (z. B. Apple Pay, Google Pay, Link, SEPA-Lastschrift, Klarna, iDEAL, Bancontact, EPS, Przelewy24) wickeln wir über Stripe ab: Stripe Payments Europe, Limited, 1 Grand Canal Street Lower, Grand Canal Dock, Dublin, D02 H210, Irland. Sie werden dazu auf eine Zahlungsseite von Stripe weitergeleitet. Stripe kann Daten auch an Stripe, Inc. in den USA übermitteln; diese ist nach dem EU-US Data Privacy Framework zertifiziert. Datenschutzhinweise: [stripe.com/de/privacy](https://stripe.com/de/privacy)."
+          },
+          {
+            "when": "paypal",
+            "h": "PayPal"
+          },
+          {
+            "when": "paypal",
+            "text": "Bei Zahlung mit PayPal werden Sie zu PayPal weitergeleitet: PayPal (Europe) S.à r.l. et Cie, S.C.A., 22–24 Boulevard Royal, L-2449 Luxemburg. Bei Zahlarten wie „Später bezahlen“, Lastschrift oder Kartenzahlung über PayPal kann PayPal eine Bonitätsprüfung durchführen. Datenschutzhinweise: [paypal.com/de/legalhub/paypal/privacy-full](https://www.paypal.com/de/legalhub/paypal/privacy-full)."
+          },
+          {
+            "when": "mollie",
+            "h": "Mollie"
+          },
+          {
+            "when": "mollie",
+            "text": "Weitere Zahlarten (z. B. Kreditkarte, PayPal, SEPA-Lastschrift, Überweisung, Klarna, iDEAL, Bancontact, EPS) wickeln wir über Mollie ab: Mollie B.V., Keizersgracht 126, 1015 CW Amsterdam, Niederlande. Sie wählen die Zahlart auf einer Zahlungsseite von Mollie. Datenschutzhinweise: [mollie.com/de/privacy](https://www.mollie.com/de/privacy)."
+          }
+        ]
+      },
+      {
+        "id": "google",
+        "when": "google",
+        "title": "8. Anmeldung mit Google",
+        "blocks": [
+          "Sie können sich mit Ihrem Google-Konto anmelden oder registrieren. Anbieter ist die Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland („Google“).",
+          "Der Anmeldedienst von Google wird erst von Servern von Google geladen, wenn Sie auf der Anmelde- oder Registrierungsseite auf die Google-Schaltfläche klicken; dabei erhält Google Ihre IP-Adresse und Browserdaten. Das ist für die von Ihnen gewünschte Anmeldung erforderlich (Art. 6 Abs. 1 lit. b DSGVO, § 25 Abs. 2 Nr. 2 TDDDG). Wenn Sie danach Ihr Google-Konto wählen und zustimmen, erhalten wir von Google ausschließlich Ihren Namen, Ihre E-Mail-Adresse, Ihr Profilbild und Ihre Google-Konto-ID (Berechtigungen „openid“, „email“ und „profile“). Ihr Google-Passwort erhalten wir nicht.",
+          "Wir verwenden diese Daten nur, um Ihr Kundenkonto anzulegen, Sie anzumelden und Ihr Konto zu verwalten (Art. 6 Abs. 1 lit. b DSGVO). Wir nutzen sie nicht für Werbung, verkaufen sie nicht und geben sie nicht an Dritte weiter, es sei denn, das ist zur Erfüllung Ihrer Bestellung nötig oder gesetzlich vorgeschrieben.",
+          {
+            "note": "Die Nutzung und Übertragung von Informationen, die wir über Google-APIs erhalten, an andere Apps erfolgt im Einklang mit der [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy), einschließlich der Anforderungen zur eingeschränkten Nutzung (Limited Use)."
+          },
+          "Den Zugriff können Sie jederzeit unter [myaccount.google.com/permissions](https://myaccount.google.com/permissions) entziehen. Google kann Daten auch in den USA verarbeiten; Google LLC ist nach dem EU-US Data Privacy Framework zertifiziert. Datenschutzerklärung von Google: [policies.google.com/privacy](https://policies.google.com/privacy)."
+        ]
+      },
+      {
+        "id": "facebook",
+        "when": "facebook",
+        "title": "9. Anmeldung mit Facebook",
+        "blocks": [
+          "Sie können sich mit Ihrem Facebook-Konto anmelden oder registrieren. Anbieter ist die Meta Platforms Ireland Limited, Merrion Road, Dublin 4, D04 X2K5, Irland („Meta“).",
+          "Das Facebook-SDK wird erst von Servern von Meta geladen, wenn Sie auf der Anmelde- oder Registrierungsseite auf die Facebook-Schaltfläche klicken; dabei erhält Meta Ihre IP-Adresse und Browserdaten. Das ist für die von Ihnen gewünschte Anmeldung erforderlich (Art. 6 Abs. 1 lit. b DSGVO, § 25 Abs. 2 Nr. 2 TDDDG). Wenn Sie danach erneut auf „Mit Facebook fortfahren“ klicken und zustimmen, erhalten wir Ihren Namen, Ihre E-Mail-Adresse, Ihr Profilbild und eine für unseren Shop vergebene Nutzer-ID. Ihr Facebook-Passwort erhalten wir nicht.",
+          "Wir verwenden diese Daten nur für Ihr Kundenkonto (Art. 6 Abs. 1 lit. b DSGVO) und veröffentlichen nichts in Ihrem Namen auf Facebook.",
+          "Die Verbindung können Sie jederzeit in den Facebook-Einstellungen unter „Apps und Websites“ entfernen. Meta kann Daten auch in den USA verarbeiten; Meta Platforms, Inc. ist nach dem EU-US Data Privacy Framework zertifiziert. Datenschutzrichtlinie von Meta: [facebook.com/privacy/policy](https://www.facebook.com/privacy/policy/)."
+        ]
+      },
+      {
+        "id": "data-deletion",
+        "title": "10. Löschung Ihrer Daten",
+        "blocks": [
+          "Sie können jederzeit verlangen, dass wir Ihr Kundenkonto und Ihre Daten löschen:",
+          "**Per E-Mail:** Schreiben Sie an {{email}} mit dem Betreff „Datenlöschung“ und der E-Mail-Adresse Ihres Kundenkontos. Wir löschen Ihr Konto innerhalb eines Monats und bestätigen Ihnen die Löschung.",
+          "**Wenn Sie sich mit Facebook angemeldet haben:** Entfernen Sie unseren Shop in Facebook unter „Einstellungen und Privatsphäre“ › „Einstellungen“ › „Apps und Websites“ und wählen Sie, dass Ihre Daten gelöscht werden sollen. Meta teilt uns das automatisch mit. Wir entfernen dann die Verknüpfung mit Facebook und Ihr Facebook-Profilbild; ein Konto, das nur über Facebook besteht und keine Bestellungen hat, löschen wir vollständig. Sie erhalten einen Bestätigungscode, mit dem Sie den Stand hier abrufen können.",
+          "**Wenn Sie sich mit Google angemeldet haben:** Entziehen Sie den Zugriff unter [myaccount.google.com/permissions](https://myaccount.google.com/permissions) und schreiben Sie uns an {{email}}, wenn auch Ihr Konto gelöscht werden soll.",
+          "Daten, die wir aufgrund gesetzlicher Aufbewahrungspflichten aufbewahren müssen (z. B. Bestell- und Rechnungsdaten), sperren wir bis zum Ablauf der Fristen und löschen sie danach.",
+          {
+            "component": "deletionStatus"
+          }
+        ]
+      },
+      {
+        "id": "contact",
+        "title": "11. Kontakt",
+        "blocks": [
+          "Wenn Sie uns per E-Mail oder Telefon kontaktieren, verarbeiten wir Ihre Angaben, um Ihre Anfrage zu bearbeiten (Art. 6 Abs. 1 lit. b DSGVO bei Fragen zu Bestellungen, sonst lit. f). Wir löschen sie, wenn die Anfrage erledigt ist und keine Aufbewahrungspflichten bestehen.",
+          {
+            "when": "whatsapp",
+            "h": "WhatsApp"
+          },
+          {
+            "when": "whatsapp",
+            "text": "Über unsere WhatsApp-Schaltfläche können Sie uns per WhatsApp schreiben. WhatsApp wird erst geöffnet, wenn Sie die Schaltfläche anklicken. Anbieter ist die WhatsApp Ireland Limited, Merrion Road, Dublin 4, D04 X2K5, Irland; WhatsApp verarbeitet die Daten in eigener Verantwortung, auch in den USA. Wir erhalten Ihre Telefonnummer, Ihren Profilnamen und Ihre Nachrichten und nutzen sie nur, um Ihre Anfrage zu beantworten (Art. 6 Abs. 1 lit. b bzw. f DSGVO). Bitte senden Sie uns über WhatsApp keine sensiblen Daten; Sie erreichen uns auch per E-Mail. Datenschutzhinweise: [whatsapp.com/legal/privacy-policy-eea](https://www.whatsapp.com/legal/privacy-policy-eea)."
+          }
+        ]
+      },
+      {
+        "id": "newsletter",
+        "when": "newsletter",
+        "title": "12. Newsletter",
+        "blocks": [
+          "Wenn Sie sich für unseren Newsletter anmelden, speichern wir Ihre E-Mail-Adresse und den Zeitpunkt der Anmeldung, um Ihnen Angebote und Neuigkeiten zu senden (Einwilligung, Art. 6 Abs. 1 lit. a DSGVO). Sie können die Einwilligung jederzeit mit Wirkung für die Zukunft widerrufen, z. B. per E-Mail an {{email}}; danach löschen wir Ihre Adresse aus der Liste."
+        ]
+      },
+      {
+        "id": "social",
+        "title": "13. Social-Media-Links und Teilen",
+        "blocks": [
+          "Unsere Links zu Facebook und anderen Netzwerken sowie die Schaltflächen zum Teilen auf den Produktseiten (WhatsApp, Facebook, Link kopieren) sind einfache Links. Es werden keine Inhalte der Netzwerke eingebunden; Daten werden erst übertragen, wenn Sie einen Link anklicken. Dann gelten die Datenschutzhinweise des jeweiligen Netzwerks."
+        ]
+      },
+      {
+        "id": "currency",
+        "title": "14. Sprache, Währung und Land",
+        "blocks": [
+          "Um Preise direkt in Ihrer Landeswährung anzuzeigen, ermittelt unser Server aus Ihrer IP-Adresse das Land, aus dem Sie zugreifen. Dazu kann die IP-Adresse an einen Geolokalisierungsdienst übermittelt werden (api.country.is, ersatzweise ipapi.co der Kloudend, Inc., USA). Gespeichert wird nur das Ergebnis (das Land), höchstens einen Tag lang. Rechtsgrundlage ist unser berechtigtes Interesse an einer passenden Darstellung (Art. 6 Abs. 1 lit. f DSGVO). Sprache und Währung können Sie jederzeit selbst wählen."
+        ]
+      },
+      {
+        "id": "fonts",
+        "title": "15. Schriftarten (Bunny Fonts)",
+        "blocks": [
+          "Für die Darstellung von Schriften laden wir Schriftdateien von Bunny Fonts, einem Dienst der BunnyWay d.o.o., Dunajska cesta 165, 1000 Ljubljana, Slowenien. Dabei wird Ihre IP-Adresse technisch bedingt an die Server des Anbieters übermittelt; nach dessen Angaben werden dabei keine Daten gespeichert oder an Dritte weitergegeben (keine Logs, kein Tracking). Rechtsgrundlage ist unser berechtigtes Interesse an einer einheitlichen und schnellen Darstellung (Art. 6 Abs. 1 lit. f DSGVO). Datenschutzhinweise: [bunny.net/privacy](https://bunny.net/privacy)."
+        ]
+      },
+      {
+        "id": "adsense",
+        "when": "adsense",
+        "title": "16. Werbung mit Google AdSense",
+        "blocks": [
+          "Auf unseren Shop-Seiten blenden wir Werbung über Google AdSense ein. Anbieter ist die Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland.",
+          "Drittanbieter, einschließlich Google, verwenden Cookies, um Anzeigen auf Grundlage früherer Besuche eines Nutzers auf dieser Website oder anderen Websites bereitzustellen. Mit den Werbe-Cookies können Google und seine Partner Nutzern Anzeigen auf Basis ihrer Besuche auf dieser und/oder anderen Websites im Internet präsentieren.",
+          "Cookies und ähnliche Technologien für Werbung setzen wir nur mit Ihrer Einwilligung ein (Art. 6 Abs. 1 lit. a DSGVO, § 25 Abs. 1 TDDDG). Die Einwilligung holen wir über eine von Google zertifizierte Plattform zur Verwaltung von Einwilligungen ein (Einwilligungsbanner nach dem IAB Transparency & Consent Framework). Ohne Einwilligung kann Google nicht personalisierte oder eingeschränkte Anzeigen ausliefern. Ihre Entscheidung können Sie jederzeit mit Wirkung für die Zukunft ändern oder widerrufen:",
+          {
+            "component": "cookieSettings"
+          },
+          "Personalisierte Werbung können Sie außerdem in den [Einstellungen für Werbung von Google](https://adssettings.google.com) deaktivieren. Die Verwendung von Cookies durch Drittanbieter für personalisierte Werbung können Sie unter [www.aboutads.info](https://www.aboutads.info/choices/) und [www.youronlinechoices.eu](https://www.youronlinechoices.eu/) deaktivieren.",
+          "Google kann Daten auch in den USA verarbeiten (EU-US Data Privacy Framework). Wie Google Daten von Websites verwendet, die Google-Dienste nutzen: [policies.google.com/technologies/partner-sites](https://policies.google.com/technologies/partner-sites). Datenschutzerklärung: [policies.google.com/privacy](https://policies.google.com/privacy)."
+        ]
+      },
+      {
+        "id": "recipients",
+        "title": "17. Empfänger und Auftragsverarbeiter",
+        "blocks": [
+          "Wir setzen sorgfältig ausgewählte Dienstleister ein (z. B. für Hosting, die Auslieferung von Bildern und den E-Mail-Versand), die Daten in unserem Auftrag und nach unseren Weisungen verarbeiten (Art. 28 DSGVO). Darüber hinaus geben wir Daten nur weiter, wenn das zur Vertragserfüllung nötig ist (z. B. an Transportunternehmen und Zahlungsdienstleister), Sie eingewilligt haben oder wir gesetzlich dazu verpflichtet sind."
+        ]
+      },
+      {
+        "id": "transfers",
+        "title": "18. Übermittlung in Drittländer",
+        "blocks": [
+          "Einige der genannten Anbieter verarbeiten Daten auch außerhalb der EU und des EWR, insbesondere in den USA. Wir übermitteln Daten nur, wenn für das Land ein Angemessenheitsbeschluss der EU-Kommission besteht (für zertifizierte Unternehmen in den USA: EU-US Data Privacy Framework) oder geeignete Garantien wie die Standardvertragsklauseln der EU-Kommission vereinbart sind (Art. 44 ff. DSGVO)."
+        ]
+      },
+      {
+        "id": "retention",
+        "title": "19. Speicherdauer",
+        "blocks": [
+          "Wir speichern personenbezogene Daten nur so lange, wie es für den jeweiligen Zweck erforderlich ist oder gesetzliche Aufbewahrungsfristen bestehen. Kontodaten speichern wir, bis Sie Ihr Konto löschen lassen; Bestell- und Rechnungsdaten bis zu zehn Jahre (§ 257 HGB, § 147 AO)."
+        ]
+      },
+      {
+        "id": "rights",
+        "title": "20. Ihre Rechte",
+        "blocks": [
+          "Sie haben das Recht auf:",
+          {
+            "list": [
+              "Auskunft über Ihre bei uns gespeicherten Daten (Art. 15 DSGVO)",
+              "Berichtigung unrichtiger Daten (Art. 16 DSGVO)",
+              "Löschung (Art. 17 DSGVO) und Einschränkung der Verarbeitung (Art. 18 DSGVO)",
+              "Datenübertragbarkeit (Art. 20 DSGVO)",
+              "Widerruf einer erteilten Einwilligung mit Wirkung für die Zukunft (Art. 7 Abs. 3 DSGVO)",
+              "Beschwerde bei einer Datenschutz-Aufsichtsbehörde (Art. 77 DSGVO), insbesondere in dem Mitgliedstaat Ihres Aufenthaltsorts, Ihres Arbeitsplatzes oder des Orts des mutmaßlichen Verstoßes"
+            ]
+          },
+          {
+            "when": "supervisoryAuthority",
+            "text": "Für uns zuständig ist: {{supervisoryAuthority}}."
+          },
+          {
+            "note": "**Widerspruchsrecht (Art. 21 DSGVO):** Verarbeiten wir Ihre Daten auf Grundlage eines berechtigten Interesses (Art. 6 Abs. 1 lit. f DSGVO), können Sie dieser Verarbeitung aus Gründen, die sich aus Ihrer besonderen Situation ergeben, jederzeit widersprechen. Der Verarbeitung zu Zwecken der Direktwerbung können Sie jederzeit ohne Angabe von Gründen widersprechen."
+          },
+          "Für all das genügt eine Nachricht an {{email}}."
+        ]
+      },
+      {
+        "id": "security",
+        "title": "21. Datensicherheit",
+        "blocks": [
+          "Diese Website wird verschlüsselt übertragen (TLS). Passwörter speichern wir nur als kryptografischen Hash."
+        ]
+      },
+      {
+        "id": "changes",
+        "title": "22. Änderungen",
+        "blocks": [
+          "Wir passen diese Datenschutzerklärung an, wenn sich unser Angebot oder die Rechtslage ändert. Es gilt die jeweils hier veröffentlichte Fassung."
+        ]
+      }
+    ]
+  },
+  "terms": {
+    "title": "Allgemeine Geschäftsbedingungen",
+    "intro": "Bedingungen für Bestellungen in unserem Online-Shop",
+    "sections": [
+      {
+        "id": "scope",
+        "title": "§ 1 Geltungsbereich",
+        "blocks": [
+          "Diese Allgemeinen Geschäftsbedingungen (AGB) gelten für alle Bestellungen, die Sie über unseren Online-Shop {{siteUrl}} aufgeben. Abweichende Bedingungen des Kunden gelten nicht.",
+          "Verbraucher ist jede natürliche Person, die ein Rechtsgeschäft zu Zwecken abschließt, die überwiegend weder ihrer gewerblichen noch ihrer selbständigen beruflichen Tätigkeit zugerechnet werden können (§ 13 BGB)."
+        ]
+      },
+      {
+        "id": "partner",
+        "title": "§ 2 Vertragspartner, Vertragssprache, Vertragstext",
+        "blocks": [
+          "Ihr Vertragspartner ist {{contactLine}}.",
+          "Für den Vertragsschluss stehen die Sprachen Deutsch und Englisch zur Verfügung. Weichen die Fassungen voneinander ab, ist die deutsche Fassung maßgeblich.",
+          "Wir speichern den Vertragstext (Ihre Bestelldaten) und senden Ihnen die Bestelldaten, diese AGB und die Widerrufsbelehrung per E-Mail. Ihre Bestellungen sehen Sie außerdem in Ihrem Kundenkonto unter „Meine Bestellungen“; diese AGB können Sie hier jederzeit abrufen, ausdrucken oder speichern."
+        ]
+      },
+      {
+        "id": "contract",
+        "title": "§ 3 Vertragsschluss",
+        "blocks": [
+          "Die Darstellung der Produkte im Shop ist kein rechtlich bindendes Angebot, sondern eine Aufforderung zur Bestellung.",
+          "Sie legen Produkte in den Warenkorb und geben an der Kasse Lieferadresse und Zahlungsart an. Vor dem Absenden sehen Sie eine Übersicht Ihrer Bestellung und können Ihre Eingaben jederzeit korrigieren oder den Vorgang abbrechen. Mit Klick auf die Schaltfläche „Zahlungspflichtig bestellen“ geben Sie ein verbindliches Angebot zum Kauf der Waren im Warenkorb ab.",
+          "Den Eingang Ihrer Bestellung bestätigen wir Ihnen unverzüglich per E-Mail. Diese Eingangsbestätigung ist noch keine Annahme Ihres Angebots.",
+          {
+            "when": "online",
+            "text": "Wählen Sie eine Online-Zahlungsart (über Stripe, PayPal oder Mollie), kommt der Vertrag zustande, sobald Sie die Zahlung auf der Seite des Zahlungsdienstleisters abschließen. Schließen Sie die Zahlung nicht ab, kommt kein Vertrag zustande; die Bestellung wird dann nach einiger Zeit automatisch storniert."
+          },
+          {
+            "when": "offline",
+            "text": "Bei Zahlung bei Lieferung und bei Überweisung kommt der Vertrag zustande, wenn wir Ihre Bestellung bestätigen (ihr Status wechselt zu „Bestätigt“) oder die Ware versenden."
+          },
+          "Die Vertragsbestätigung mit dem Vertragsinhalt, diesen AGB und der Widerrufsbelehrung erhalten Sie per E-Mail, spätestens bei Lieferung der Ware."
+        ]
+      },
+      {
+        "id": "prices",
+        "title": "§ 4 Preise und Versandkosten",
+        "blocks": [
+          {
+            "when": "!smallBusiness",
+            "text": "Alle Preise sind Endpreise und enthalten die gesetzliche Umsatzsteuer."
+          },
+          {
+            "when": "smallBusiness",
+            "text": "Alle Preise sind Endpreise. Als Kleinunternehmer im Sinne von § 19 UStG berechnen wir keine Umsatzsteuer."
+          },
+          "Etwaige Versandkosten werden im Warenkorb und an der Kasse vor Abgabe Ihrer Bestellung angegeben.",
+          "Zeigen wir Preise in einer anderen Währung an, rechnen wir sie mit einem aktuellen Wechselkurs um. Maßgeblich ist der an der Kasse angezeigte Gesamtbetrag in der dort angezeigten Währung.",
+          "Bei Lieferungen in Länder außerhalb der Europäischen Union können Zölle, Steuern und Gebühren anfallen, die Sie zu tragen haben."
+        ]
+      },
+      {
+        "id": "delivery",
+        "title": "§ 5 Lieferung",
+        "blocks": [
+          "Wir liefern an die von Ihnen angegebene Lieferadresse. Die voraussichtliche Lieferzeit wird auf der Produktseite und an der Kasse angegeben.",
+          "Bei Zahlung per Überweisung (Vorkasse) beginnt die Lieferfrist am Tag nach Erteilung des Zahlungsauftrags an Ihre Bank, bei den übrigen Zahlungsarten am Tag nach Vertragsschluss.",
+          "Ist ein bestelltes Produkt nicht verfügbar, informieren wir Sie unverzüglich und erstatten bereits geleistete Zahlungen unverzüglich."
+        ]
+      },
+      {
+        "id": "payment",
+        "title": "§ 6 Zahlung",
+        "blocks": [
+          "Die verfügbaren Zahlungsarten werden an der Kasse angezeigt:",
+          {
+            "list": [
+              {
+                "when": "cod",
+                "text": "**Zahlung bei Lieferung:** Sie zahlen den Betrag bei der Zustellung."
+              },
+              {
+                "when": "bank",
+                "text": "**Überweisung (Vorkasse):** Sie überweisen den Betrag innerhalb von {{bankDays}} Tagen nach der Bestellung auf unser Konto; die Bankverbindung sehen Sie nach der Bestellung und in der Bestellbestätigung. Wir versenden die Ware nach Zahlungseingang."
+              },
+              {
+                "when": "online",
+                "text": "**Online-Zahlung** über Stripe, PayPal oder Mollie (z. B. Kredit- oder Debitkarte, Apple Pay, Google Pay, PayPal, Klarna, SEPA-Lastschrift, iDEAL, Bancontact, EPS): Sie werden zur Seite des Zahlungsdienstleisters weitergeleitet, dessen Bedingungen ergänzend gelten. Ihr Konto wird mit Abschluss der Zahlung belastet, bei SEPA-Lastschrift und Überweisung je nach Zahlungsdienst später."
+              }
+            ]
+          },
+          "Der Kaufpreis ist mit Vertragsschluss fällig."
+        ]
+      },
+      {
+        "id": "retention-of-title",
+        "title": "§ 7 Eigentumsvorbehalt",
+        "blocks": [
+          "Die Ware bleibt bis zur vollständigen Bezahlung unser Eigentum."
+        ]
+      },
+      {
+        "id": "withdrawal",
+        "title": "§ 8 Widerrufsrecht",
+        "blocks": [
+          "Verbrauchern steht ein gesetzliches Widerrufsrecht zu. Einzelheiten stehen in unserer [Widerrufsbelehrung](/withdrawal). Den Widerruf können Sie auch über unsere [Widerrufsfunktion](/withdrawal#withdraw) erklären."
+        ]
+      },
+      {
+        "id": "warranty",
+        "title": "§ 9 Gewährleistung und Garantien",
+        "blocks": [
+          "Es gilt das gesetzliche Mängelhaftungsrecht. Für neue Waren beträgt die Verjährungsfrist für Mängelansprüche gegenüber Verbrauchern zwei Jahre ab Ablieferung der Ware.",
+          "Eine Garantie besteht nur, wenn sie beim jeweiligen Produkt ausdrücklich angegeben ist; Ihre gesetzlichen Rechte bleiben davon unberührt.",
+          "Werden Waren mit offensichtlichen Transportschäden geliefert, reklamieren Sie das bitte möglichst sofort beim Zusteller und informieren Sie uns. Versäumen Sie das, hat es für Ihre gesetzlichen Ansprüche keine Folgen."
+        ]
+      },
+      {
+        "id": "liability",
+        "title": "§ 10 Haftung",
+        "blocks": [
+          "Wir haften unbeschränkt bei Vorsatz und grober Fahrlässigkeit, bei Verletzung von Leben, Körper oder Gesundheit, nach dem Produkthaftungsgesetz sowie im Umfang einer übernommenen Garantie.",
+          "Bei leicht fahrlässiger Verletzung einer wesentlichen Vertragspflicht, deren Erfüllung die ordnungsgemäße Durchführung des Vertrags überhaupt erst ermöglicht und auf deren Einhaltung Sie regelmäßig vertrauen dürfen, ist unsere Haftung auf den vertragstypischen, vorhersehbaren Schaden begrenzt. Im Übrigen ist die Haftung für leichte Fahrlässigkeit ausgeschlossen."
+        ]
+      },
+      {
+        "id": "dispute",
+        "title": "§ 11 Streitbeilegung",
+        "blocks": [
+          "Wir sind nicht bereit und nicht verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen."
+        ]
+      },
+      {
+        "id": "final",
+        "title": "§ 12 Schlussbestimmungen",
+        "blocks": [
+          "Es gilt das Recht der Bundesrepublik Deutschland unter Ausschluss des UN-Kaufrechts. Bei Verbrauchern gilt diese Rechtswahl nur, soweit dadurch nicht der Schutz entzogen wird, den zwingende Bestimmungen des Rechts des Staates gewähren, in dem sie ihren gewöhnlichen Aufenthalt haben.",
+          "Sind Sie Kaufmann, juristische Person des öffentlichen Rechts oder öffentlich-rechtliches Sondervermögen, ist Gerichtsstand für alle Streitigkeiten aus diesem Vertrag unser Geschäftssitz.",
+          "Sind einzelne Bestimmungen dieser AGB unwirksam, bleibt der Vertrag im Übrigen wirksam."
+        ]
+      }
+    ]
+  },
+  "withdrawal": {
+    "title": "Widerrufsbelehrung",
+    "intro": "Verbraucher haben ein vierzehntägiges Widerrufsrecht.",
+    "sections": [
+      {
+        "id": "withdraw",
+        "title": "Vertrag widerrufen",
+        "blocks": [
+          {
+            "component": "withdrawalForm"
+          }
+        ]
+      },
+      {
+        "id": "policy",
+        "title": "Widerrufsrecht",
+        "blocks": [
+          "Sie haben das Recht, binnen vierzehn Tagen ohne Angabe von Gründen diesen Vertrag zu widerrufen.",
+          "Die Widerrufsfrist beträgt vierzehn Tage ab dem Tag, an dem Sie oder ein von Ihnen benannter Dritter, der nicht der Beförderer ist, die letzte Ware in Besitz genommen haben bzw. hat.",
+          "Um Ihr Widerrufsrecht auszuüben, müssen Sie uns ({{contactLine}}) mittels einer eindeutigen Erklärung (z. B. ein mit der Post versandter Brief oder E-Mail) über Ihren Entschluss, diesen Vertrag zu widerrufen, informieren. Sie können dafür das beigefügte Muster-Widerrufsformular verwenden, das jedoch nicht vorgeschrieben ist. Sie können Ihr Widerrufsrecht auch online unter {{withdrawalUrl}} ausüben. Wenn Sie diese Online-Funktion nutzen, übermitteln wir Ihnen auf einem dauerhaften Datenträger (z. B. durch eine E-Mail) unverzüglich eine Eingangsbestätigung mit Informationen zum Inhalt der Widerrufserklärung sowie dem Datum und der Uhrzeit ihres Eingangs.",
+          "Zur Wahrung der Widerrufsfrist reicht es aus, dass Sie die Mitteilung über die Ausübung des Widerrufsrechts vor Ablauf der Widerrufsfrist absenden.",
+          {
+            "h": "Folgen des Widerrufs"
+          },
+          "Wenn Sie diesen Vertrag widerrufen, haben wir Ihnen alle Zahlungen, die wir von Ihnen erhalten haben, einschließlich der Lieferkosten (mit Ausnahme der zusätzlichen Kosten, die sich daraus ergeben, dass Sie eine andere Art der Lieferung als die von uns angebotene, günstigste Standardlieferung gewählt haben), unverzüglich und spätestens binnen vierzehn Tagen ab dem Tag zurückzuzahlen, an dem die Mitteilung über Ihren Widerruf dieses Vertrags bei uns eingegangen ist. Für diese Rückzahlung verwenden wir dasselbe Zahlungsmittel, das Sie bei der ursprünglichen Transaktion eingesetzt haben, es sei denn, mit Ihnen wurde ausdrücklich etwas anderes vereinbart; in keinem Fall werden Ihnen wegen dieser Rückzahlung Entgelte berechnet.",
+          "Wir können die Rückzahlung verweigern, bis wir die Waren wieder zurückerhalten haben oder bis Sie den Nachweis erbracht haben, dass Sie die Waren zurückgesandt haben, je nachdem, welches der frühere Zeitpunkt ist.",
+          "Sie haben die Waren unverzüglich und in jedem Fall spätestens binnen vierzehn Tagen ab dem Tag, an dem Sie uns über den Widerruf dieses Vertrags unterrichten, an uns zurückzusenden oder zu übergeben. Die Frist ist gewahrt, wenn Sie die Waren vor Ablauf der Frist von vierzehn Tagen absenden.",
+          "Sie tragen die unmittelbaren Kosten der Rücksendung der Waren.",
+          "Sie müssen für einen etwaigen Wertverlust der Waren nur aufkommen, wenn dieser Wertverlust auf einen zur Prüfung der Beschaffenheit, Eigenschaften und Funktionsweise der Waren nicht notwendigen Umgang mit ihnen zurückzuführen ist.",
+          {
+            "note": "Ende der Widerrufsbelehrung"
+          }
+        ]
+      },
+      {
+        "id": "exceptions",
+        "title": "Ausschluss und vorzeitiges Erlöschen des Widerrufsrechts",
+        "blocks": [
+          "Das Widerrufsrecht besteht nicht bei Verträgen zur Lieferung von Waren, die nicht vorgefertigt sind und für deren Herstellung eine individuelle Auswahl oder Bestimmung durch den Verbraucher maßgeblich ist oder die eindeutig auf die persönlichen Bedürfnisse des Verbrauchers zugeschnitten sind.",
+          "Das Widerrufsrecht erlischt vorzeitig bei Verträgen zur Lieferung versiegelter Waren, die aus Gründen des Gesundheitsschutzes oder der Hygiene nicht zur Rückgabe geeignet sind, wenn ihre Versiegelung nach der Lieferung entfernt wurde."
+        ]
+      },
+      {
+        "id": "form",
+        "title": "Muster-Widerrufsformular",
+        "blocks": [
+          "(Wenn Sie den Vertrag widerrufen wollen, dann füllen Sie bitte dieses Formular aus und senden Sie es zurück.)",
+          {
+            "list": [
+              "An {{contactLine}}",
+              "Hiermit widerrufe(n) ich/wir (*) den von mir/uns (*) abgeschlossenen Vertrag über den Kauf der folgenden Waren (*)/die Erbringung der folgenden Dienstleistung (*)",
+              "Bestellt am (*)/erhalten am (*)",
+              "Name des/der Verbraucher(s)",
+              "Anschrift des/der Verbraucher(s)",
+              "Unterschrift des/der Verbraucher(s) (nur bei Mitteilung auf Papier)",
+              "Datum"
+            ]
+          },
+          "(*) Unzutreffendes streichen."
+        ]
+      }
+    ]
+  }
+}

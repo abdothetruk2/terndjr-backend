@@ -6,6 +6,8 @@
 // It creates its own "zz-test" accounts, products, categories, coupons, orders,
 // uploads and subscribers, and removes all of them at the end (even when a check
 // fails). It refuses to run against anything but localhost unless ALLOW_REMOTE=1.
+// The store's order emails are paused while it runs (its test orders would send them) and
+// put back at the end.
 const path = require("path");
 require("dotenv").config({ path: path.join(__dirname, "..", ".env"), quiet: true });
 const crypto = require("crypto");
@@ -25,11 +27,13 @@ const Product = require("../modules/product");
 const Category = require("../modules/category");
 const Coupon = require("../modules/coupon");
 const Subscriber = require("../modules/subscriber");
+const Setting = require("../modules/setting");
 const { UPLOAD_DIR, deleteLocal } = require("../utils/mediaStorage");
 
 const rand = crypto.randomBytes(3).toString("hex");
 const password = `Zz-${crypto.randomBytes(9).toString("base64url")}`;
 const created = { users: [], products: [], categories: [], coupons: [], uploads: [], subscribers: [] };
+let mailBefore = null; // the store's email settings while they are paused
 
 let passed = 0;
 const failures = [];
@@ -73,6 +77,12 @@ const address = { fullName: "ZZ Tester", phone: "+49 151 0000000", address: "1 T
 
 async function main() {
   await mongoose.connect(process.env.MONGO_URI || "mongodb://127.0.0.1:27017/trendjr");
+  // No order emails for the test orders (Admin > Sign-in & services > Email, or MAIL_PROVIDER)
+  const site = await Setting.collection.findOne({ key: "site" }, { projection: { mail: 1 } });
+  if (site?.mail?.provider !== "off" && (site?.mail?.provider || process.env.MAIL_PROVIDER)) {
+    mailBefore = { had: Boolean(site && "mail" in site), mail: site?.mail };
+    await Setting.collection.updateOne({ key: "site" }, { $set: { "mail.provider": "off" } }, { upsert: true });
+  }
 
   // ------------------------------------------------------------------
   section("Accounts & sign-in");
@@ -113,12 +123,16 @@ async function main() {
   const category = r.data;
   if (category?._id) created.categories.push(category._id);
 
+  const prices = new Map(); // test product id -> price (for the minimum order value below)
   const makeProduct = async (extra) => {
     const res = await req("POST", "/api/products", {
       token: adminToken,
       body: { name: { en: `ZZ Test Product ${rand} ${extra.label}` }, price: extra.price ?? 10, category: category.slug, ...extra.body },
     });
-    if (res.status === 201) created.products.push(res.data.id);
+    if (res.status === 201) {
+      created.products.push(res.data.id);
+      prices.set(res.data.id, Number(res.data.price));
+    }
     return res;
   };
   r = await makeProduct({ label: "tracked", price: 12.5, body: { stock: 3 } });
@@ -132,6 +146,27 @@ async function main() {
   check("create tracked product with stock 0", r.status === 201 && soldOut.track_inventory === true);
   r = await makeProduct({ label: "hidden", price: 5, body: { stock: 5, is_active: false } });
   const hidden = r.data;
+
+  // The live store may refuse small orders (plugins/min-order.js, "Minimum order value").
+  // Then every test order below the minimum gets one extra line of a "filler" product that
+  // costs the minimum, so the order goes through; the checks only look at the other lines.
+  r = await req("GET", "/api/plugins/min-order/rules");
+  const minimum = r.status === 200 ? Number(r.data?.minimum) || 0 : 0;
+  let filler = null;
+  if (minimum > 0) {
+    r = await req("POST", "/api/products", { token: adminToken, body: { name: { en: `ZZ Filler ${rand}` }, price: minimum, stock: 0 } });
+    check(`min-order plugin is on (${minimum}): filler product for small test orders`, r.status === 201, JSON.stringify(r.data));
+    if (r.status === 201) {
+      filler = r.data;
+      created.products.push(filler.id);
+    }
+  }
+  const padded = (items) => {
+    const subtotal = items.reduce((sum, line) => sum + (prices.get(line.product) ?? 0) * line.quantity, 0);
+    return filler && subtotal < minimum ? [...items, { product: filler.id, quantity: 1 }] : items;
+  };
+  // POST /api/orders with the filler line when the minimum needs it
+  const placeOrder = (token, body) => req("POST", "/api/orders", { token, body: { ...body, items: padded(body.items) } });
 
   r = await req("POST", "/api/products", { token: adminToken, body: { name: { en: "x" }, price: "abc" } });
   check("invalid price refused (400)", r.status === 400);
@@ -166,17 +201,14 @@ async function main() {
   r = await req("POST", "/api/orders", { token: userToken, body: { items: [{ product: tracked.id, quantity: 1 }], shippingAddress: { ...address, phone: "x" } } });
   check("order with an invalid phone (400)", r.status === 400);
   r = await req("POST", "/api/orders", { token: userToken, body: { items: [{ product: tracked.id, quantity: 1 }], shippingAddress: address, paymentMethod: "card" } });
-  check("card payment refused (400)", r.status === 400 && /cash on delivery/i.test(r.data.message));
+  check("a payment method that is not offered is refused (400)", r.status === 400 && /not available/i.test(r.data.message), JSON.stringify(r.data));
 
   r = await req("POST", "/api/coupons", { token: adminToken, body: { code: `ZZ${rand}`.toUpperCase(), type: "percent", value: 10, usageLimit: 1 } });
   check("create coupon", r.status === 201, JSON.stringify(r.data));
   const coupon = r.data;
   if (coupon?._id) created.coupons.push(coupon._id);
 
-  r = await req("POST", "/api/orders", {
-    token: userToken,
-    body: { items: [{ product: tracked.id, quantity: 2 }, { product: untracked.id, quantity: 5 }], shippingAddress: address, couponCode: coupon.code, notes: "zz-test" },
-  });
+  r = await placeOrder(userToken, { items: [{ product: tracked.id, quantity: 2 }, { product: untracked.id, quantity: 5 }], shippingAddress: address, couponCode: coupon.code, notes: "zz-test" });
   check("order placed (201): 2×12.50 + 5×4 = 45, 10% off = 40.50", r.status === 201 && r.data.subtotal === 45 && r.data.discount === 4.5 && r.data.totalPrice === 40.5, JSON.stringify(r.data));
   const order1 = r.data;
   check("order lines keep productId, slug and tracked flag", order1.items?.[0]?.productId === tracked.id && order1.items?.[0]?.tracked === true && order1.items?.[1]?.tracked === false);
@@ -187,22 +219,19 @@ async function main() {
   let c = await Coupon.findById(coupon._id).lean();
   check("coupon used once", c.usedCount === 1);
 
-  r = await req("POST", "/api/orders", { token: userToken, body: { items: [{ product: tracked.id, quantity: 2 }], shippingAddress: address } });
+  r = await placeOrder(userToken, { items: [{ product: tracked.id, quantity: 2 }], shippingAddress: address });
   check("more than the stock left (409)", r.status === 409 && /Only 1 left/.test(r.data.message), JSON.stringify(r.data));
-  r = await req("POST", "/api/orders", { token: userToken, body: { items: [{ product: soldOut.id, quantity: 1 }], shippingAddress: address } });
+  r = await placeOrder(userToken, { items: [{ product: soldOut.id, quantity: 1 }], shippingAddress: address });
   check("tracked product at 0 (409)", r.status === 409 && /out of stock/.test(r.data.message));
-  r = await req("POST", "/api/orders", { token: userToken, body: { items: [{ product: untracked.id, quantity: 1 }, { product: soldOut.id, quantity: 1 }], shippingAddress: address } });
+  r = await placeOrder(userToken, { items: [{ product: untracked.id, quantity: 1 }, { product: soldOut.id, quantity: 1 }], shippingAddress: address });
   p = await Product.findOne({ id: untracked.id }).lean();
   check("a failed order reserves nothing (untracked sold count unchanged)", r.status === 409 && p.sold_count === 5);
 
   // Five orders of 1 at the same time against the last unit: exactly one wins
-  const race = await Promise.all(Array.from({ length: 5 }, () => req("POST", "/api/orders", {
-    token: userToken,
-    body: { items: [{ product: tracked.id, quantity: 1 }], shippingAddress: address },
-  })));
+  const race = await Promise.all(Array.from({ length: 5 }, () => placeOrder(userToken, { items: [{ product: tracked.id, quantity: 1 }], shippingAddress: address })));
   const won = race.filter((x) => x.status === 201);
   p = await Product.findOne({ id: tracked.id }).lean();
-  check("concurrent orders never oversell (1 of 5 wins, stock 0)", won.length === 1 && race.filter((x) => x.status === 409).length === 4 && p.stock === 0, race.map((x) => x.status).join(","));
+  check("concurrent orders never oversell (1 of 5 wins, stock 0)", won.length === 1 && race.filter((x) => x.status === 409).length === 4 && p.stock === 0, race.map((x) => `${x.status} ${x.data?.message || ""}`).join(" | "));
   const order2 = won[0]?.data;
 
   // ------------------------------------------------------------------
@@ -220,16 +249,21 @@ async function main() {
   p = await Product.findOne({ id: tracked.id }).lean();
   check("double cancel didn't restock twice", p.stock === 2);
 
-  r = await req("PATCH", `/api/orders/${order2._id}/status`, { token: adminToken, body: { status: "shipped" } });
-  check("admin ships an order", r.status === 200 && r.data.status === "shipped");
-  r = await req("PATCH", `/api/orders/${order2._id}/cancel`, { token: userToken });
-  check("customer can't cancel a shipped order (400)", r.status === 400);
-  r = await req("PATCH", `/api/orders/${order2._id}/status`, { token: adminToken, body: { status: "cancelled" } });
-  check("admin cancels a shipped order", r.status === 200 && r.data.status === "cancelled");
-  p = await Product.findOne({ id: tracked.id }).lean();
-  check("admin cancel restocks (2 → 3)", p.stock === 3 && p.sold_count === 0);
-  r = await req("PATCH", `/api/orders/${order2._id}/status`, { token: adminToken, body: { status: "pending" } });
-  check("a cancelled order can't be reopened (400)", r.status === 400);
+  // The order that won the race above (none when that check failed: these are then skipped)
+  if (!order2?._id) {
+    check("shipping and cancelling an order (skipped: no order won the race)", false);
+  } else {
+    r = await req("PATCH", `/api/orders/${order2._id}/status`, { token: adminToken, body: { status: "shipped" } });
+    check("admin ships an order", r.status === 200 && r.data.status === "shipped");
+    r = await req("PATCH", `/api/orders/${order2._id}/cancel`, { token: userToken });
+    check("customer can't cancel a shipped order (400)", r.status === 400);
+    r = await req("PATCH", `/api/orders/${order2._id}/status`, { token: adminToken, body: { status: "cancelled" } });
+    check("admin cancels a shipped order", r.status === 200 && r.data.status === "cancelled");
+    p = await Product.findOne({ id: tracked.id }).lean();
+    check("admin cancel restocks (2 → 3)", p.stock === 3 && p.sold_count === 0);
+    r = await req("PATCH", `/api/orders/${order2._id}/status`, { token: adminToken, body: { status: "pending" } });
+    check("a cancelled order can't be reopened (400)", r.status === 400);
+  }
 
   // ------------------------------------------------------------------
   section("Customer order pages");
@@ -338,14 +372,15 @@ async function main() {
     price: 6, stock: 2, category: category.slug, is_active: true, created_at: new Date(),
   });
   created.products.push(importedId);
+  prices.set(importedId, 6);
   r = await req("POST", "/api/orders/quote", { token: otherToken, body: { items: [{ product: importedId, quantity: 2 }] } });
   check("quote for a product with a numeric _id", r.status === 200 && r.data.ok === true && r.data.subtotal === 12, JSON.stringify(r.data).slice(0, 200));
-  r = await req("POST", "/api/orders", { token: otherToken, body: { items: [{ product: importedId, quantity: 1 }], shippingAddress: address } });
+  r = await placeOrder(otherToken, { items: [{ product: importedId, quantity: 1 }], shippingAddress: address });
   check("order for a product with a numeric _id (201)", r.status === 201 && r.data.items?.[0]?.product === importedId && r.data.items?.[0]?.productId === importedId, JSON.stringify(r.data).slice(0, 300));
   const order3 = r.data;
   p = await Product.collection.findOne({ _id: importedId });
   check("its stock 2 → 1, sold 1, tracking on", p.stock === 1 && p.sold_count === 1 && p.track_inventory === true, JSON.stringify({ stock: p.stock, sold: p.sold_count }));
-  r = await req("POST", "/api/orders", { token: otherToken, body: { items: [{ product: importedId, quantity: 2 }], shippingAddress: address } });
+  r = await placeOrder(otherToken, { items: [{ product: importedId, quantity: 2 }], shippingAddress: address });
   check("more than its stock (409)", r.status === 409 && /Only 1 left/.test(r.data.message), JSON.stringify(r.data));
   r = await req("PATCH", `/api/orders/${order3._id}/cancel`, { token: otherToken });
   p = await Product.collection.findOne({ _id: importedId });
@@ -372,12 +407,11 @@ async function main() {
   r = await quote([{ product: untracked.id, quantity: 1, isGift: { $ne: false } }]);
   check("isGift must not be an object (400)", r.status === 400, JSON.stringify(r.data));
 
-  r = await req("POST", "/api/orders", {
-    token: otherToken,
-    body: { items: [{ product: untracked.id, quantity: 1, isGift: true }, { product: untracked.id, quantity: 1 }], shippingAddress: address },
-  });
+  const giftItems = padded([{ product: untracked.id, quantity: 1, isGift: true }, { product: untracked.id, quantity: 1 }]);
+  r = await placeOrder(otherToken, { items: giftItems, shippingAddress: address });
   const giftOrder = r.data;
-  check("order with a gift line (201)", r.status === 201 && giftOrder.items?.length === 2 && giftOrder.totalPrice === 8, JSON.stringify(r.data).slice(0, 300));
+  const fillerTotal = giftItems.length > 2 ? minimum : 0; // the filler line, when the minimum needed it
+  check("order with a gift line (201)", r.status === 201 && giftOrder.items?.length === giftItems.length && giftOrder.totalPrice === 8 + fillerTotal, JSON.stringify(r.data).slice(0, 300));
   r = await req("GET", `/api/orders/${giftOrder._id}`, { token: adminToken });
   const savedLines = r.data.items || [];
   check("the gift flag is saved on its line, the plain line is not a gift", savedLines[0]?.isGift === true && savedLines[1]?.isGift === false, JSON.stringify(savedLines));
@@ -402,6 +436,10 @@ async function main() {
 async function cleanup() {
   section("Cleanup");
   try {
+    if (mailBefore) {
+      await Setting.collection.updateOne({ key: "site" }, mailBefore.had ? { $set: { mail: mailBefore.mail } } : { $unset: { mail: "" } });
+      console.log("  order emails turned back on");
+    }
     const users = await User.find({ username: { $in: created.users } }).select("_id").lean();
     const orders = await Order.deleteMany({ user: { $in: users.map((u) => u._id) } });
     const products = await Product.deleteMany({ id: { $in: created.products } });

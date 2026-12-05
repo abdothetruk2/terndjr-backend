@@ -10,6 +10,8 @@ const { productFromUrl } = require("../controllers/productFromUrlController");
 const { translate, translationStatus, testDeepl } = require("../controllers/translateController");
 const { refreshRates } = require("../controllers/currencyController");
 const settings = require("../controllers/settingsController");
+const payments = require("../controllers/paymentController");
+const mail = require("../controllers/mailController");
 const media = require("../controllers/mediaController");
 const importer = require("../controllers/importController");
 const bulk = require("../controllers/bulkController");
@@ -46,6 +48,14 @@ router.post("/translate/test", testDeepl);
 
 // Fetch fresh exchange rates now (they also refresh by themselves)
 router.post("/currency/refresh", refreshRates);
+
+// Payments: which providers work, the webhook URLs to paste, and a key check
+router.get("/payments", payments.adminStatus);
+router.post("/payments/test", payments.adminTest);
+
+// Email: which service sends the order emails, and a test email (at most 30 in 10 minutes)
+router.get("/mail", mail.status);
+router.post("/mail/test", rateLimit({ windowMs: 10 * 60 * 1000, max: 30, message: "Too many test emails. Please wait a few minutes." }), mail.test);
 
 // Appearance: colors, fonts, logo, banner, custom code
 router.get("/settings", settings.getAdminSettings);
