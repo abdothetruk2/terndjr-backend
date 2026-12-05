@@ -1,0 +1,70 @@
+server {
+    server_name trend-gr.de www.trend-gr.de;
+
+    # عدّل المسار ده لمكان ملفات مشروعك الفعلية
+    root /var/www/trend-gr.de/dist;
+    index index.html;
+
+    client_max_body_size 25M;
+
+    access_log /var/log/nginx/trend-gr.de.access.log;
+    error_log  /var/log/nginx/trend-gr.de.error.log warn;
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+
+    # عدّل البورت 3000 لبورت الـ Backend بتاعك (أو احذف البلوك لو موقعك Frontend بس)
+    location /api/ {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection 'upgrade';
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    # Images and videos uploaded from the admin dashboard (served by the backend)
+    location /uploads/ {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        expires 30d;
+        add_header Cache-Control "public, immutable";
+    }
+
+    listen [::]:443 ssl ipv6only=on; # managed by Certbot
+    listen 443 ssl; # managed by Certbot
+    ssl_certificate /etc/letsencrypt/live/trend-gr.de/fullchain.pem; # managed by Certbot
+    ssl_certificate_key /etc/letsencrypt/live/trend-gr.de/privkey.pem; # managed by Certbot
+    include /etc/letsencrypt/options-ssl-nginx.conf; # managed by Certbot
+    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem; # managed by Certbot
+
+
+
+
+}
+server {
+    if ($host = www.trend-gr.de) {
+        return 301 https://$host$request_uri;
+    } # managed by Certbot
+
+
+    if ($host = trend-gr.de) {
+        return 301 https://$host$request_uri;
+    } # managed by Certbot
+
+
+    listen 80;
+    listen [::]:80;
+    server_name trend-gr.de www.trend-gr.de;
+    return 404; # managed by Certbot
+
+
+
+
+}

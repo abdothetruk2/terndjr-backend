@@ -1,9 +1,11 @@
 // Where uploaded images and videos are stored: the uploads folder on this server,
 // served at /uploads/<file> (server.js). Photos are optimized on the way in
-// (utils/imageOptimizer.js) and get two smaller WebP copies for the store pages:
+// (utils/imageOptimizer.js) and get smaller WebP copies for the store pages:
 //
 //   uploads/<name>.jpg           the photo (upright, no metadata, at most 2000 px)
-//   uploads/w480/<name>.webp     product cards, thumbnails
+//   uploads/w320/<name>.webp     product cards on phones, thumbnails
+//   uploads/w480/<name>.webp     product cards
+//   uploads/w640/<name>.webp     product cards on 3x phone screens
 //   uploads/w960/<name>.webp     product page, quick view
 //
 // Copies of photos that are older than this (or were copied into the folder by hand)
@@ -19,7 +21,7 @@ const { optimizeImage, makeCopy, COPY_WIDTHS, MIME } = require("./imageOptimizer
 
 const ROOT = path.join(__dirname, "..");
 const UPLOAD_DIR = path.resolve(ROOT, process.env.UPLOADS_DIR || "uploads");
-const COPY_FOLDERS = Object.keys(COPY_WIDTHS); // ["w480", "w960"]
+const COPY_FOLDERS = Object.keys(COPY_WIDTHS); // ["w320", "w480", "w640", "w960"]
 const PHOTO_EXTENSIONS = ["jpg", "jpeg", "png", "webp", "gif"];
 const VIDEO_MIME = { mp4: "video/mp4", webm: "video/webm", mov: "video/quicktime" };
 
@@ -44,7 +46,7 @@ async function writeAtomic(file, data) {
   }
 }
 
-// Both WebP copies of the photo `name` (made from `input`, the photo's best version)
+// All WebP copies of the photo `name` (made from `input`, the photo's best version)
 async function writeCopies(name, input) {
   await Promise.all(COPY_FOLDERS.map(async (folder) => {
     const data = await makeCopy(input, COPY_WIDTHS[folder]);

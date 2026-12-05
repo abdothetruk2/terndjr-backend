@@ -7,8 +7,9 @@
 //   - saved as a progressive JPEG (photos), WebP (photos with transparency) or lossless
 //     PNG (logos, icons and other graphics, when that is about as small).
 //     Animated GIF / WebP files, and files that are already smaller, are kept as they are.
-// The store pages show WebP copies in two widths (makeCopy), like the catalog photos
-// in the frontend's public/media folder: uploads/w480/<name>.webp, uploads/w960/<name>.webp
+// The store pages show WebP copies in four widths (makeCopy): uploads/w320, w480, w640 and
+// w960/<name>.webp. The browser picks the smallest one that is sharp on the visitor's screen
+// (phones in a two-column grid need about 320 px, or 640 px on 3x screens).
 //
 //   IMAGE_MAX_SIZE  longest side in pixels, 640–6000 (default 2000)
 //   IMAGE_QUALITY   JPEG / WebP quality, 50–95 (default 82)
@@ -24,7 +25,7 @@ const int = (value, min, max, fallback) => {
 const MAX_SIZE = int(process.env.IMAGE_MAX_SIZE, 640, 6000, 2000);
 const QUALITY = int(process.env.IMAGE_QUALITY, 50, 95, 82);
 const COPY_QUALITY = 78; // same as the frontend's scripts/optimize-images.py
-const COPY_WIDTHS = Object.freeze({ w480: 480, w960: 960 });
+const COPY_WIDTHS = Object.freeze({ w320: 320, w480: 480, w640: 640, w960: 960 });
 
 const MIME = { jpg: "image/jpeg", png: "image/png", webp: "image/webp", gif: "image/gif" };
 

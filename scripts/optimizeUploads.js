@@ -1,7 +1,7 @@
 // Optimizes the photos already in the uploads folder (new uploads are optimized as they
 // arrive). Safe to run any time; nothing in the database changes.
 //
-//   npm run media:optimize                     make the missing WebP copies (uploads/w480, uploads/w960)
+//   npm run media:optimize                     make the missing WebP copies (uploads/w320 … w960)
 //   npm run media:optimize -- --originals      also shrink big photos in place: upright, at most
 //                                              IMAGE_MAX_SIZE px, no camera data, same name and format
 //   npm run media:optimize -- --force          remake every copy

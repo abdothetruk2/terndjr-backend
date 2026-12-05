@@ -1,0 +1,189 @@
+diff --git a/.gitignore b/.gitignore
+index d9adf1e..402d8c6 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -30,5 +30,7 @@ coverage/
+ *.temp
+ 
+ # WebP copies of uploaded photos (the server makes them again when missing)
++uploads/w320/
+ uploads/w480/
++uploads/w640/
+ uploads/w960/
+diff --git a/API.md b/API.md
+index 2bbb473..e6c761d 100644
+--- a/API.md
++++ b/API.md
+@@ -990,6 +990,31 @@ POST/PUT/PATCH/DELETE under `/api/products`, `/api/categories`, `/api/admin`, `/
+ `/api/plugins` makes every cached answer outdated at once. `.env`: `CACHE_TTL` (seconds, default 300),
+ `CACHE_DISABLED=true`. **200** — `{ backend: "redis"|"memory", redisConfigured, redisError, enabled, ttl, generation, keys, hits, misses, sets, bumps }`.
+ 
++## Payment options and sitemap
++
++### GET `/payments/options`  (public)
++
++What checkout offers. This server takes cash on delivery only, so the answer is always
++`{ methods: [{ id: "cash", currencies: null }], bankTransfer: null, holdMinutes: 0 }` (the storefront's
++checkout and footer read it: `src/utils/payments.js`). Online payments replace this route when they are added.
++
++### GET `/sitemap.xml` (also `/api/sitemap.xml`)  (public)
++
++Every public page, active category and active product, each with its language versions (`?lang=en|de|ar|fr|es`,
++the store's languages) as `xhtml:link` hreflang alternates and an `x-default`. Built from the catalog, kept for
++10 minutes. Addresses start with `SITE_URL` from `.env` (e.g. `https://www.trend-gr.de`; default: the host the
++request came in on). nginx serves it at the site's `/sitemap.xml`; `robots.txt` (frontend `public/`) points to it.
++
++### Logo size in `GET /settings`
++
++`branding.logoSize` = `{ width, height }` in pixels of the uploaded logo (read once per file), so the storefront
++can give the logo `<img>` its size before it loads. Only in the public answer; never saved.
++
++### Photo copies
++
++Uploaded photos get WebP copies 320, 480, 640 and 960 px wide (`uploads/w320/…` to `uploads/w960/…`); a missing
++copy is made when it is first asked for, or all at once with `npm run media:optimize`.
++
+ ## Currency — `/api/currency`
+ 
+ ### GET `/currency`
+diff --git a/controllers/settingsController.js b/controllers/settingsController.js
+index 662f25c..bf7422d 100644
+--- a/controllers/settingsController.js
++++ b/controllers/settingsController.js
+@@ -347,9 +347,30 @@ function publicPlugins(state = {}) {
+   return out;
+ }
+ 
++// Pixel size of an uploaded picture ("uploads/<name>"), read once per file: the storefront puts
++// the logo's size on its <img>, so the header doesn't move when the picture arrives
++const pictureSizes = new Map();
++function uploadedPictureSize(file) {
++  const name = typeof file === "string" ? /^\/?uploads\/([^/\\]+)$/.exec(file)?.[1] : null;
++  if (!name || name.startsWith(".")) return Promise.resolve(null);
++  if (!pictureSizes.has(name)) {
++    const { UPLOAD_DIR } = require("../utils/mediaStorage");
++    const { inspect } = require("../utils/imageOptimizer");
++    const job = inspect(require("path").join(UPLOAD_DIR, name))
++      .then((info) => (info ? { width: info.width, height: info.height } : null))
++      .catch(() => null)
++      .then((size) => { if (!size) pictureSizes.delete(name); return size; });
++    pictureSizes.set(name, job);
++  }
++  return pictureSizes.get(name);
++}
++
+ async function getPublicSettings(req, res) {
+   const doc = await loadSettings();
+-  res.json({ ...withoutSecrets(merged(doc)), plugins: publicPlugins(doc.plugins), updatedAt: doc.updatedAt || null });
++  const settings = withoutSecrets(merged(doc));
++  const logoSize = await uploadedPictureSize(settings.branding?.logo);
++  if (logoSize && settings.branding) settings.branding = { ...settings.branding, logoSize };
++  res.json({ ...settings, plugins: publicPlugins(doc.plugins), updatedAt: doc.updatedAt || null });
+ }
+ 
+ async function getAdminSettings(req, res) {
+diff --git a/scripts/optimizeUploads.js b/scripts/optimizeUploads.js
+index 32cd03e..1710929 100644
+--- a/scripts/optimizeUploads.js
++++ b/scripts/optimizeUploads.js
+@@ -1,7 +1,7 @@
+ // Optimizes the photos already in the uploads folder (new uploads are optimized as they
+ // arrive). Safe to run any time; nothing in the database changes.
+ //
+-//   npm run media:optimize                     make the missing WebP copies (uploads/w480, uploads/w960)
++//   npm run media:optimize                     make the missing WebP copies (uploads/w320 … w960)
+ //   npm run media:optimize -- --originals      also shrink big photos in place: upright, at most
+ //                                              IMAGE_MAX_SIZE px, no camera data, same name and format
+ //   npm run media:optimize -- --force          remake every copy
+diff --git a/server.js b/server.js
+index c905d14..7bf7bdd 100644
+--- a/server.js
++++ b/server.js
+@@ -72,6 +72,17 @@ app.use("/api/currency", currencyRoutes);
+ // Store appearance (colors, fonts, logo, banner, custom code) and plugin switches
+ app.get("/api/settings", cache.cacheResponse({ publicRoute: true }), getPublicSettings);
+ 
++// What checkout offers. This server takes cash on delivery only (orderController); the
++// storefront asks here for its checkout and footer (src/utils/payments.js). Online
++// payments replace this answer when their routes are added (router/payment.js).
++app.get("/api/payments/options", (req, res) => {
++  res.set("Cache-Control", "public, max-age=300");
++  res.json({ methods: [{ id: "cash", currencies: null }], bankTransfer: null, holdMinutes: 0 });
++});
++
++// Search engines: every public page, category and product (controllers/sitemapController.js)
++app.get(["/sitemap.xml", "/api/sitemap.xml"], require("./controllers/sitemapController").getSitemap);
++
+ // Backend plugins (plugins/<name>/): public routes at /api/plugins/<name>/...
+ plugins.load(app);
+ // Public values a plugin stored under "public.*" keys (also for React-only plugins)
+@@ -79,7 +90,7 @@ app.get("/api/plugins/:plugin/_store/:key", require("./controllers/pluginStoreCo
+ app.use("/api/plugins/:plugin", plugins.publicHandler);
+ 
+ // Images and videos uploaded from the admin dashboard (POST /api/admin/uploads), and the
+-// WebP copies of the photos in uploads/w480 and uploads/w960 (see utils/mediaStorage.js)
++// WebP copies of the photos in uploads/w320 … uploads/w960 (see utils/mediaStorage.js)
+ const UPLOAD_HEADERS = { maxAge: "30d", immutable: true }; // file names are random and never reused
+ app.use("/uploads", express.static(UPLOAD_DIR, {
+   index: false,
+diff --git a/utils/imageOptimizer.js b/utils/imageOptimizer.js
+index a20c242..974df57 100644
+--- a/utils/imageOptimizer.js
++++ b/utils/imageOptimizer.js
+@@ -7,8 +7,9 @@
+ //   - saved as a progressive JPEG (photos), WebP (photos with transparency) or lossless
+ //     PNG (logos, icons and other graphics, when that is about as small).
+ //     Animated GIF / WebP files, and files that are already smaller, are kept as they are.
+-// The store pages show WebP copies in two widths (makeCopy), like the catalog photos
+-// in the frontend's public/media folder: uploads/w480/<name>.webp, uploads/w960/<name>.webp
++// The store pages show WebP copies in four widths (makeCopy): uploads/w320, w480, w640 and
++// w960/<name>.webp. The browser picks the smallest one that is sharp on the visitor's screen
++// (phones in a two-column grid need about 320 px, or 640 px on 3x screens).
+ //
+ //   IMAGE_MAX_SIZE  longest side in pixels, 640–6000 (default 2000)
+ //   IMAGE_QUALITY   JPEG / WebP quality, 50–95 (default 82)
+@@ -24,7 +25,7 @@ const int = (value, min, max, fallback) => {
+ const MAX_SIZE = int(process.env.IMAGE_MAX_SIZE, 640, 6000, 2000);
+ const QUALITY = int(process.env.IMAGE_QUALITY, 50, 95, 82);
+ const COPY_QUALITY = 78; // same as the frontend's scripts/optimize-images.py
+-const COPY_WIDTHS = Object.freeze({ w480: 480, w960: 960 });
++const COPY_WIDTHS = Object.freeze({ w320: 320, w480: 480, w640: 640, w960: 960 });
+ 
+ const MIME = { jpg: "image/jpeg", png: "image/png", webp: "image/webp", gif: "image/gif" };
+ 
+diff --git a/utils/mediaStorage.js b/utils/mediaStorage.js
+index 4d843de..883a976 100644
+--- a/utils/mediaStorage.js
++++ b/utils/mediaStorage.js
+@@ -1,9 +1,11 @@
+ // Where uploaded images and videos are stored: the uploads folder on this server,
+ // served at /uploads/<file> (server.js). Photos are optimized on the way in
+-// (utils/imageOptimizer.js) and get two smaller WebP copies for the store pages:
++// (utils/imageOptimizer.js) and get smaller WebP copies for the store pages:
+ //
+ //   uploads/<name>.jpg           the photo (upright, no metadata, at most 2000 px)
+-//   uploads/w480/<name>.webp     product cards, thumbnails
++//   uploads/w320/<name>.webp     product cards on phones, thumbnails
++//   uploads/w480/<name>.webp     product cards
++//   uploads/w640/<name>.webp     product cards on 3x phone screens
+ //   uploads/w960/<name>.webp     product page, quick view
+ //
+ // Copies of photos that are older than this (or were copied into the folder by hand)
+@@ -19,7 +21,7 @@ const { optimizeImage, makeCopy, COPY_WIDTHS, MIME } = require("./imageOptimizer
+ 
+ const ROOT = path.join(__dirname, "..");
+ const UPLOAD_DIR = path.resolve(ROOT, process.env.UPLOADS_DIR || "uploads");
+-const COPY_FOLDERS = Object.keys(COPY_WIDTHS); // ["w480", "w960"]
++const COPY_FOLDERS = Object.keys(COPY_WIDTHS); // ["w320", "w480", "w640", "w960"]
+ const PHOTO_EXTENSIONS = ["jpg", "jpeg", "png", "webp", "gif"];
+ const VIDEO_MIME = { mp4: "video/mp4", webm: "video/webm", mov: "video/quicktime" };
+ 
+@@ -44,7 +46,7 @@ async function writeAtomic(file, data) {
+   }
+ }
+ 
+-// Both WebP copies of the photo `name` (made from `input`, the photo's best version)
++// All WebP copies of the photo `name` (made from `input`, the photo's best version)
+ async function writeCopies(name, input) {
+   await Promise.all(COPY_FOLDERS.map(async (folder) => {
+     const data = await makeCopy(input, COPY_WIDTHS[folder]);
