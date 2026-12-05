@@ -7,6 +7,7 @@
 const Product = require("../modules/product");
 const Category = require("../modules/category");
 const { readSettings } = require("./settingsController");
+const { photoFilter } = require("../utils/storeVisibility");
 
 const LANGUAGES = ["en", "de", "ar", "fr", "es"];
 const STATIC_PAGES = ["/", "/shop", "/offers", "/about", "/contact", "/faq", "/privacy", "/terms", "/imprint", "/withdrawal"];
@@ -45,7 +46,8 @@ async function buildSitemap(base) {
   const [languages, categories, products] = await Promise.all([
     storeLanguages(),
     Category.find({ isActive: { $ne: false }, is_active: { $ne: false } }).select("slug updatedAt").lean(),
-    Product.find({ is_active: { $ne: false } }).select("id slug updated_at").sort({ id: 1 }).lean(),
+    // Products hidden from the store ("Hide products without a photo") stay out of it too
+    photoFilter().then((extra) => Product.find({ is_active: { $ne: false }, ...extra }).select("id slug updated_at").sort({ id: 1 }).lean()),
   ]);
 
   const pages = [

@@ -3,6 +3,7 @@ const Category = require("../modules/category");
 const Product = require("../modules/product");
 const httpError = require("../utils/httpError");
 const v = require("../utils/validate");
+const { photoFilter } = require("../utils/storeVisibility");
 
 const CATEGORY_TAG = "category-request:";
 const IMAGE_PATTERN = /^(https?:\/\/\S+|\/?(media|uploads)\/[\w\-./]+)$/i;
@@ -114,7 +115,7 @@ async function getCategory(req, res) {
 // Products per category slug, through the `category` field or the imported
 // "category-request:<slug>" tag. visibleOnly: count only products shown in the store.
 async function productCounts({ visibleOnly = false } = {}) {
-  const visible = visibleOnly ? { is_active: { $ne: false } } : {};
+  const visible = visibleOnly ? { is_active: { $ne: false }, ...(await photoFilter()) } : {};
   const [tagCounts, fieldCounts] = await Promise.all([
     Product.aggregate([
       { $match: { ...visible, tags: { $type: "array" } } },

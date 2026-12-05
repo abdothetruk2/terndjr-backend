@@ -149,7 +149,8 @@ function makeApi(name, router, adminRouter) {
       Coupon: require("../modules/coupon"),
       Subscriber: require("../modules/subscriber"),
     },
-    cache: { get: cache.get, set: cache.set, bump: cache.bump },
+    // generation(): goes up with every saved change; put it in a key that must not outlive one
+    cache: { get: cache.get, set: cache.set, bump: cache.bump, generation: cache.generation },
     store: {
       async get(key, fallback = null) {
         const doc = await PluginData.findOne({ plugin: name, key: String(key) }).lean();
