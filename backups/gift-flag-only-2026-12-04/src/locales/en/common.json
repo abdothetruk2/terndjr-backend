@@ -186,20 +186,20 @@
   "address": "Our address",
   "features": {
    "inspected": {
-    "title": "Products inspected",
-    "subtitle": "before shipping"
+    "title": "",
+    "subtitle": "Products inspected before shipping"
    },
    "shipping": {    
-    "title": "Reliable shipping",
-    "subtitle": ""
+    "title": "",
+    "subtitle": "Reliable shipping"
    },
    "latest": {
-    "title": "The latest",
-    "subtitle": "global products"
+    "title": "",
+    "subtitle": "global products "
    },
    "easy": {
-    "title": "Shop easily",
-    "subtitle": "and safely"
+    "title": "Shipping & delivery",
+    "subtitle": "All your orders are shipped in a single package."
    }
   }
  },
