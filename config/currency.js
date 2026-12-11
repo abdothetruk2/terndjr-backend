@@ -1,20 +1,20 @@
 // Currencies the store can show prices in, and which currency a visitor's country uses.
 //
-// Product prices are stored in BASE_CURRENCY (USD) and never change; other
+// Product prices are stored in BASE_CURRENCY (EUR) and never change; other
 // currencies are only a display conversion using cached exchange rates.
 //
 // The store's main currency and the ones shoppers can pick are chosen in the dashboard
 // (Admin > Currency & language, settings.localization). Through .env:
-//   BASE_CURRENCY=USD                                      (the currency prices are entered in)
-//   SUPPORTED_CURRENCIES=USD,EUR,GBP,EGP,SAR,AED          (what the dashboard offers; replaces the list below)
+//   BASE_CURRENCY=EUR                                      (the currency prices are entered in)
+//   SUPPORTED_CURRENCIES=EUR,USD,GBP,EGP,SAR,AED          (what the dashboard offers; replaces the list below)
 //   COUNTRY_CURRENCY_MAP={"MA":"MAD","TN":"TND"}          (JSON, merged over the map below)
 //   DEFAULT_CURRENCY=EUR                                   (main currency until one is chosen in the dashboard)
 
 const parseList = (value) => String(value || "").split(",").map((s) => s.trim().toUpperCase()).filter(Boolean);
 
-const BASE_CURRENCY = (process.env.BASE_CURRENCY || "USD").toUpperCase();
+const BASE_CURRENCY = (process.env.BASE_CURRENCY || "EUR").toUpperCase();
 
-const DEFAULT_SUPPORTED = ["USD", "EUR", "GBP", "EGP", "SAR", "AED", "KWD", "QAR", "CHF", "TRY", "CAD", "AUD", "XOF", "XAF"];
+const DEFAULT_SUPPORTED = ["EUR", "USD", "GBP", "EGP", "SAR", "AED", "KWD", "QAR", "CHF", "TRY", "CAD", "AUD", "XOF", "XAF"];
 
 // CFA francs (no decimals): West African XOF and Central African XAF
 const XOF_COUNTRIES = ["BJ", "BF", "CI", "GW", "ML", "NE", "SN", "TG"];

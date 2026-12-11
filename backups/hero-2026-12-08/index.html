@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+  <head>
+   
+   
+   <meta name="google-adsense-account" content="ca-pub-1012713236280304">
+   <script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1508688624513323');
+fbq('track', 'PageView');
+</script>
+
+<!-- End Meta Pixel Code -->
+
+    <meta charset="UTF-8" />
+    <meta name="facebook-domain-verification" content="so8xrausso2wmffjzbzt27jaqzkdil" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Shop trending gadgets, beauty tools, jewelry, accessories and home essentials at trend gr. Clear prices, free shipping and cash on delivery." />
+    <!-- Meta Pixel. fbq() works at once (calls wait in its queue, PageView included); Meta's
+         own script (~190 KB) loads at the visitor's first scroll, tap, click or key press (the
+         same events as the popups in src/utils/welcomeCoupon.js; not mousemove, which Chrome
+         also fires by itself), so it never competes with the page's first paint. -->
+    <script>
+      !function(f,b,e,v,n){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+      n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+      if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];
+      var events=['scroll','wheel','pointerdown','touchstart','keydown'];
+      var load=function(){
+        if(n.requested)return;n.requested=!0;
+        for(var i=0;i<events.length;i++)f.removeEventListener(events[i],load,true);
+        var t=b.createElement(e);t.async=!0;t.src=v;b.head.appendChild(t);
+      };
+      for(var i=0;i<events.length;i++)f.addEventListener(events[i],load,{capture:true,passive:true});
+      }(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+      fbq('init', '1689694882688414');
+      fbq('track', 'PageView');
+    </script>
+    <!-- End Meta Pixel Code -->
+   <script>
+      // Runs before the first paint:
+      //  - the visitor's language and text direction (same rules as detectLanguage() in
+      //    src/i18n/languages.js, with the store settings kept from the last visit);
+      //  - starts what the app needs first while its code is still downloading: the store
+      //    settings and currency rates (first visit only, read by src/settings/cache.js and
+      //    src/currency) and this language's texts (file names filled in at build time by
+      //    vite.config.js);
+      //  - on the homepage, decides whether the page outline with the banner picture (the
+      //    <template id="home-shell"> in <body>) is shown until the app has started.
+      (function () {
+        var API_URL = "";
+        var TEXTS = {"ar":["/assets/common-DXUNJ9xU.js","/assets/server-CBUoqT6b.js"],"de":["/assets/common-BTqQ28op.js","/assets/server-MVgZPBf8.js"],"en":["/assets/common-DWAgqF23.js","/assets/server-DAOJjSM4.js"],"es":["/assets/common-B-Vh6qo-.js","/assets/server-DDdxQ4tV.js"],"fr":["/assets/common-DlVguphj.js","/assets/server-DeOQ-OyB.js"]};
+        var CODES = ['en', 'de', 'ar', 'fr', 'es'];
+        var d = document;
+        var has = function (list, code) { return !!list && list.indexOf(code) !== -1; };
+        var read = function (key) { try { return localStorage.getItem(key); } catch (e) { return null; } };
+        var add = function (attrs) {
+          var link = d.createElement('link');
+          for (var k in attrs) link.setAttribute(k, attrs[k]);
+          d.head.appendChild(link);
+        };
+
+        var store = null;
+        try { store = JSON.parse(read('trendjr_site_settings') || 'null'); } catch (e) {}
+        var loc = (store && store.localization) || {};
+        var adv = (store && store.advanced) || {};
+        var offered = (loc.languages && loc.languages.length ? loc.languages : adv.languages) || [];
+        var languages = [];
+        for (var i = 0; i < offered.length; i++) if (has(CODES, offered[i])) languages.push(offered[i]);
+        if (!languages.length) languages = CODES;
+        var wantedMain = loc.defaultLanguage || adv.defaultLanguage;
+        var main = has(languages, wantedMain) ? wantedMain : languages[0];
+        var detect = !store || loc.detectLanguage !== false;
+        var inAdmin = location.pathname.indexOf('/admin') === 0;
+        var allowed = function (code) { return has(CODES, code) && (inAdmin || has(languages, code)); };
+        var browser = String(navigator.language || '').toLowerCase().slice(0, 2);
+
+        var saved = null;
+        var raw = read('trendjr_lang');
+        if (raw) {
+          try {
+            var parsed = JSON.parse(raw);
+            saved = parsed && typeof parsed === 'object' ? (parsed.manual ? parsed.code : null) : raw;
+          } catch (e) {
+            saved = raw !== (has(CODES, browser) ? browser : 'en') ? raw : null;
+          }
+        }
+        var lang = null;
+        try { lang = new URLSearchParams(location.search).get('lang'); } catch (e) {}
+        if (!allowed(lang)) lang = allowed(saved) ? saved : (detect && allowed(browser) ? browser : main);
+        d.documentElement.lang = lang;
+        d.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+
+        if (window.fetch) {
+          if (!store) window.__trendjrSettings = fetch(API_URL + '/api/settings').catch(function () { return null; });
+          if (!read('trendjr_rates')) window.__trendjrRates = fetch(API_URL + '/api/currency').catch(function () { return null; });
+        }
+        var texts = TEXTS[lang] || [];
+        for (var j = 0; j < texts.length; j++) add({ rel: 'modulepreload', href: texts[j] });
+
+        // Homepage outline: only when the page starts the way the outline shows it (the default
+        // banner picture as the first section, under the header and category bar). A first visit
+        // has no saved settings: the outline then follows the store's current setup (logo 51 px
+        // high, announcement bar on) - keep these in step with Admin > Appearance and Plugins.
+        if (location.pathname === '/') {
+          var home = (store && store.home && store.home.sections) || [{ id: 'categories', enabled: true }, { id: 'banner', enabled: true }];
+          var first = null;
+          var categories = false;
+          for (var s = 0; s < home.length; s++) {
+            if (!home[s].enabled) continue;
+            if (home[s].id === 'categories') categories = true;
+            else if (!first) first = home[s].id;
+          }
+          var header = (store && store.header) || {};
+          var banner = (store && store.banner) || {};
+          var branding = (store && store.branding) || {};
+          var plugins = store ? store.plugins || {} : { 'announcement-bar': { enabled: true } };
+          var bar = plugins['announcement-bar'] || {};
+          var barConfig = bar.config || {};
+          var barText = typeof barConfig.text === 'string' ? barConfig.text : 'Free shipping on every order this week!';
+          var barClosed = false;
+          try { barClosed = sessionStorage.getItem('trendjr_announcement_closed:' + barText) === '1'; } catch (e) {}
+          var maintenance = !!(store && store.advanced && store.advanced.maintenance);
+          if (first === 'banner' && (!banner.mode || banner.mode === 'default') && !header.showPromoBar && !maintenance) {
+            // The picture starts downloading now: the outline's own <img> appears only after the
+            // stylesheet has loaded (scripts in <body> wait for it). Same srcset/sizes as there
+            // and in src/components/HeroBanner.jsx.
+            add({
+              rel: 'preload', as: 'image', type: 'image/webp', fetchpriority: 'high',
+              imagesrcset: '/banner-720.webp 720w, /banner-900.webp 900w, /banner-1240.webp 1240w, /banner.webp 1744w',
+              imagesizes: '(min-width: 1536px) 1392px, (min-width: 1280px) 1232px, (min-width: 640px) calc(100vw - 48px), calc(100vw - 32px)'
+            });
+            window.__trendjrShell = {
+              // same rules as src/plugins/announcement-bar (it is off unless turned on)
+              announcement: bar.enabled === true && /\S/.test(barText) && !barClosed ? { text: barText, background: barConfig.background || '#4e0d6c' } : null,
+              logoHeight: !store ? 51 : branding.logo ? Math.max(40, Number(branding.logoHeight) || 40) : 40,
+              nav: header.showNav !== false,
+              switchers: header.showLanguage !== false || header.showCurrency !== false,
+              categories: categories
+            };
+          }
+        }
+      })();
+    </script>
+    <link rel="icon" type="image/png" href="/assets/trendgr-CIoJ7954.png" />
+    <title>Trend gr | Direct Online Shopping for Tech, Fashion & Home</title>
+    <!-- Web fonts from Bunny Fonts (EU, no logging) instead of Google Fonts; never render-blocking -->
+    <link rel="preconnect" href="https://fonts.bunny.net" crossorigin />
+    <link
+      rel="preload"
+      as="style"
+      href="https://fonts.bunny.net/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      onload="this.onload=null;this.rel='stylesheet'"
+    />
+    <noscript>
+      <link rel="stylesheet" href="https://fonts.bunny.net/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" />
+    </noscript>
+    <script type="module" crossorigin src="/assets/index-BwRLuijA.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-CAYUFdpX.css">
+  </head>
+  <body>
+    <div id="root"></div>
+    <!-- Homepage outline: painted at once with the real banner picture, and replaced by the
+         app when it starts (src/main.jsx waits until the picture is on screen). Same classes
+         and heights as the announcement bar, header, category bar and banner of the app
+         (src/plugins/announcement-bar, src/components/Header.jsx, CategoryStrip.jsx and
+         HeroBanner.jsx: keep the picture's srcset/sizes the same), so the banner keeps its
+         place when the app takes over. Texts are hidden: they come in the visitor's language. -->
+    <template id="home-shell">
+      <div class="min-h-screen flex flex-col" aria-hidden="true">
+        <div data-shell="announcement" class="relative px-10 py-2 text-center text-xs sm:text-sm"><span class="invisible font-semibold"></span></div>
+        <div class="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 shadow-sm">
+          <div class="container-page flex items-center gap-3 py-3 sm:gap-5">
+            <span class="-ms-1.5 h-10 w-10 shrink-0"></span>
+            <span data-shell="logo" class="w-24 shrink-0"></span>
+            <span class="h-10 min-w-0 max-w-2xl flex-1 rounded-full bg-slate-100"></span>
+          </div>
+          <div data-shell="nav" class="border-t border-slate-100">
+            <div class="container-page py-1.5"><div data-shell="nav-row" class="h-10 sm:h-8"></div></div>
+          </div>
+        </div>
+        <div data-shell="categories" class="border-b border-slate-200/70 bg-white">
+          <div class="container-page flex items-center gap-1.5 overflow-hidden py-2.5">
+            <span class="h-7 w-12 shrink-0 rounded-full bg-slate-200 sm:h-8"></span>
+            <span class="h-7 w-28 shrink-0 rounded-full bg-slate-200 sm:h-8"></span>
+            <span class="h-7 w-28 shrink-0 rounded-full bg-slate-200 sm:h-8"></span>
+            <span class="h-7 w-28 shrink-0 rounded-full bg-slate-200 sm:h-8"></span>
+            <span class="h-7 w-28 shrink-0 rounded-full bg-slate-200 sm:h-8"></span>
+            <span class="h-7 w-28 shrink-0 rounded-full bg-slate-200 sm:h-8"></span>
+            <span class="h-7 w-28 shrink-0 rounded-full bg-slate-200 sm:h-8"></span>
+            <span class="h-7 w-28 shrink-0 rounded-full bg-slate-200 sm:h-8"></span>
+          </div>
+        </div>
+        <div class="flex-1">
+          <div class="container-page pt-5">
+            <div class="mx-auto overflow-hidden rounded-2xl bg-white shadow-lg ring-1 ring-purple-900/10 sm:rounded-3xl">
+              <picture>
+                <source type="image/webp" srcset="/banner-720.webp 720w, /banner-900.webp 900w, /banner-1240.webp 1240w, /banner.webp 1744w" sizes="(min-width: 1536px) 1392px, (min-width: 1280px) 1232px, (min-width: 640px) calc(100vw - 48px), calc(100vw - 32px)" />
+                <img src="/banner.jpg" width="1744" height="504" alt="" fetchpriority="high" class="block h-auto w-full" />
+              </picture>
+              <div class="flex flex-col gap-2 border-t border-purple-900/10 p-2 sm:p-3 lg:flex-row">
+                <span class="h-11 rounded-full bg-primary-700 lg:w-72"></span>
+                <span class="grid flex-1 grid-cols-2 gap-1.5 sm:grid-cols-4">
+                  <span class="h-12 rounded-xl bg-slate-100"></span>
+                  <span class="h-12 rounded-xl bg-slate-100"></span>
+                  <span class="h-12 rounded-xl bg-slate-100"></span>
+                  <span class="h-12 rounded-xl bg-slate-100"></span>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </template>
+    <script>
+      (function () {
+        var shell = window.__trendjrShell;
+        var template = document.getElementById('home-shell');
+        if (!shell || !template) return;
+        var page = template.content.cloneNode(true);
+        var part = function (name) { return page.querySelector('[data-shell="' + name + '"]'); };
+        var bar = part('announcement');
+        if (shell.announcement) {
+          bar.style.background = shell.announcement.background;
+          bar.firstChild.textContent = shell.announcement.text; // hidden, but wraps like the real one
+        } else {
+          bar.remove();
+        }
+        part('logo').style.height = shell.logoHeight + 'px';
+        if (!shell.nav) part('nav').classList.add('sm:hidden');
+        if (!shell.switchers) part('nav-row').classList.replace('h-10', 'h-7');
+        if (!shell.categories) part('categories').remove();
+        var picture = page.querySelector('img');
+        document.getElementById('root').appendChild(page);
+        // Read by src/main.jsx: the app replaces the outline once the picture has been painted
+        // (or could not load; it never waits longer than 3 seconds)
+        window.__trendjrShellPainted = new Promise(function (resolve) {
+          var painted = function () { requestAnimationFrame(function () { setTimeout(resolve, 0); }); };
+          if (picture.complete) painted();
+          picture.addEventListener('load', painted);
+          picture.addEventListener('error', resolve);
+          setTimeout(resolve, 3000);
+        });
+      })();
+    </script>
+  </body>
+</html>

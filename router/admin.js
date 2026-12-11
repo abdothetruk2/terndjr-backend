@@ -6,7 +6,8 @@ const { getAdminCategories } = require("../controllers/categoryController");
 const { listCustomers, getCustomer, updateCustomer } = require("../controllers/customerController");
 const { listSubscribers, deleteSubscriber } = require("../controllers/newsletterController");
 const { uploadMedia, uploadFromUrl, uploadStatus, MEDIA_TYPES, MAX_BYTES } = require("../controllers/uploadController");
-const { productFromUrl } = require("../controllers/productFromUrlController");
+const { productFromUrl, productFromHtml } = require("../controllers/productFromUrlController");
+const bulkUrlImport = require("../controllers/bulkUrlImportController");
 const googleSearch = require("../controllers/googleSearchController");
 const { translate, translationStatus, testDeepl } = require("../controllers/translateController");
 const { refreshRates } = require("../controllers/currencyController");
@@ -118,6 +119,32 @@ router.post(
   "/products/from-url",
   rateLimit({ windowMs: 10 * 60 * 1000, max: 60, message: "Too many product pages read at once. Please wait a few minutes." }),
   productFromUrl
+);
+// The same from a product page's code the admin pasted (shops that refuse the store's
+// reader). Its large body is read only here, after the admin check (server.js
+// LARGE_JSON_ROUTES); the dashboard sends at most 32 million characters of page code
+// (Facebook's pages are large), which JSON-escaped needs up to about 64 MB.
+router.post(
+  "/products/from-html",
+  rateLimit({ windowMs: 10 * 60 * 1000, max: 60, message: "Too many product pages read at once. Please wait a few minutes." }),
+  express.json({ limit: "64mb" }),
+  productFromHtml
+);
+
+// Bulk add from links (Admin > Add from URLs): read many product pages (or one listing
+// page's products) for a preview, then save the checked ones. Reading saves nothing;
+// saving copies the photos into uploads/ and remembers each source page.
+router.post(
+  "/products/bulk-from-url/preview",
+  rateLimit({ windowMs: 10 * 60 * 1000, max: 60, message: "Too many product pages read at once. Please wait a few minutes." }),
+  express.json({ limit: "64mb" }), // pasted page code, as /products/from-html above
+  bulkUrlImport.preview
+);
+router.post(
+  "/products/bulk-from-url/commit",
+  rateLimit({ windowMs: 10 * 60 * 1000, max: 30, message: "Too many products added from links at once. Please wait a few minutes." }),
+  express.json({ limit: "10mb" }),
+  bulkUrlImport.commit
 );
 
 // Google search by a product's name (photos and product pages) through the search service

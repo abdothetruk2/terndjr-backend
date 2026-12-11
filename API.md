@@ -6,17 +6,17 @@ All request and response bodies are JSON.
 
 ### Currencies
 
-Product prices, coupon amounts and order amounts are stored in the base currency (`USD`) and never change.
+Product prices, coupon amounts and order amounts are stored in the base currency (`EUR`) and never change.
 Other currencies are display conversions with exchange rates the backend fetches (open.er-api.com, falling
 back to the ECB rates of api.frankfurter.dev), caches in memory and in the `exchangerates` collection with
 the time of the last successful update, and refreshes every 6 hours (`RATES_TTL_HOURS`). When the rates
-services are down, the saved rates are used; with none saved, only USD is offered.
+services are down, the saved rates are used; with none saved, only EUR is offered.
 
 The store's main currency and the currencies shoppers can pick are chosen in Admin > Currency & language
 (`settings.localization`, see `GET /settings`).
 
-Configuration (`.env`, all optional): `BASE_CURRENCY=USD`, `DEFAULT_CURRENCY=EUR` (main currency until one is chosen in the dashboard),
-`SUPPORTED_CURRENCIES=USD,EUR,GBP,EGP,SAR,AED,KWD,QAR,CHF,TRY,CAD,AUD`,
+Configuration (`.env`, all optional): `BASE_CURRENCY=EUR`, `DEFAULT_CURRENCY=EUR` (main currency until one is chosen in the dashboard),
+`SUPPORTED_CURRENCIES=EUR,USD,GBP,EGP,SAR,AED,KWD,QAR,CHF,TRY,CAD,AUD`,
 `COUNTRY_CURRENCY_MAP={"MA":"MAD"}` (merged over the built-in country map), `RATES_TTL_HOURS=6`.
 
 ### Languages
@@ -240,6 +240,7 @@ Products are looked up by their **numeric `id`** (e.g. `/products/12`), not the 
 | ------------ | ----------------- | ------ | ------------------------------- |
 | GET          | `/products`       | Public | List active products            |
 | GET          | `/products/flash` | Public | List active flash-sale products |
+| GET          | `/products/best-sellers` | Public | List active best-seller products (most sold first) |
 | GET          | `/products/:id`   | Public | Get one active product (hidden products: **404**) |
 | POST         | `/products`       | Admin  | Create a product                |
 | PUT / PATCH  | `/products/:id`   | Admin  | Update a product                |
@@ -253,11 +254,12 @@ Optional query params:
 | ------------ | ------------------------ | ---------------------------------------------- |
 | `brand`      | `?brand=Nivea`           | Exact brand match                              |
 | `featured`   | `?featured=true`         | `true` or `false`                              |
+| `best_seller` | `?best_seller=true`     | `true` or `false`                              |
 | `search`     | `?search=cream`          | Case-insensitive match on name (en/de/ar) or brand |
 | `category`   | `?category=home-kitchen` | Category slug, numeric `id` or `_id`. Matches products of that category or one of its sub-categories: products whose `category` field is the slug (set from the dashboard) or that are tagged `category-request:<slug>` (imported data). Unknown category → empty list |
 | `discounted` | `?discounted=true`       | Only products with `discount > 0`              |
 | `maxPrice`   | `?maxPrice=25`           | Only products with `price <= maxPrice` (**400** if not a number) |
-| `sort`       | `?sort=price-asc`        | `newest`, `popular`, `rating`, `discount`, `price-asc`, `price-desc` (default: by `id`) |
+| `sort`       | `?sort=price-asc`        | `newest`, `best-seller` (marked products first, then most sold), `popular`, `rating`, `discount`, `price-asc`, `price-desc` (default: by `id`) |
 | `page`       | `?page=2`                | Page number, starts at 1                       |
 | `limit`      | `?limit=20`              | Page size, default 20, max 100                 |
 
@@ -289,6 +291,7 @@ the `X-Total-Count` response header (exposed to the browser through CORS).
   "category": "skin-care",
   "tags": ["category-request:skin-care", "..."],
   "featured": false,
+  "best_seller": true,
   "flash_sale": true,
   "reward_points": 5,
   "is_active": true,
@@ -321,7 +324,7 @@ Body: fields from the product object above. Validation:
 | `image` | an `http(s)://` URL, or a `media/…` or `uploads/…` path (a photo: videos are refused with **400**) |
 | `images` | list of up to 12 extra photos **or videos** (`.mp4`, `.webm`, `.mov`), each an `http(s)://` URL or `media/…` / `uploads/…` path (empty entries and repeats are dropped); `[]` or `null` removes them |
 | `category` | slug of an existing category, or `null` |
-| `featured`, `flash_sale`, `is_active` | `true` / `false` |
+| `featured`, `best_seller`, `flash_sale`, `is_active` | `true` / `false` |
 
 `id` is optional — if omitted, the next free number is used.
 
@@ -867,6 +870,8 @@ Every route here needs an admin token (**401** without a valid token, **403** fo
 | POST   | `/admin/uploads`         | Upload an image or a video                               |
 | POST   | `/admin/uploads/from-url` | Copy a photo (or video) from a web address into the store |
 | POST   | `/admin/products/from-url` | Read another shop's product page (name, price, photos…) |
+| POST   | `/admin/products/bulk-from-url/preview` | Read many product pages / links at once for a preview |
+| POST   | `/admin/products/bulk-from-url/commit` | Add the previewed products (photos copied into `uploads/`) |
 | GET    | `/admin/uploads/status`  | Where uploads are stored, and the size limits            |
 | GET/PUT | `/admin/settings`       | Every store option (Appearance page)                     |
 | POST   | `/admin/products/bulk`   | Bulk action on many products                             |
@@ -913,7 +918,7 @@ Revenue counts orders that are **not cancelled**; nothing is estimated.
 ### GET `/admin/products`
 
 Query: `search` (name, brand, SKU, slug or numeric id), `category` (slug; `none` = without category),
-`status` (`active` / `inactive`), `stock` (`in`, `low` = 1–5, `none` = 0), `flag` (`featured`, `flash`, `discounted`),
+`status` (`active` / `inactive`), `stock` (`in`, `low` = 1–5, `none` = 0), `flag` (`featured`, `best_seller`, `flash`, `discounted`),
 `translation` (`missing` = a German, Arabic, French or Spanish name is empty, `missing-de`, `missing-ar`, `missing-fr`, `missing-es`, `complete`),
 `sort` (`id-desc` default, `id-asc`, `updated`, `name-asc`, `newest`, `price-asc`, `price-desc`, `stock-asc`, `stock-desc`, …),
 `page`, `limit`. Same product objects as the public API plus `category_slug` (from the `category` field or the imported tag).
@@ -1003,7 +1008,7 @@ the dashboard lets the admin tick what to use, and copies the chosen photos one 
 ```json
 {
   "source": "https://www.ikea.com/de/de/p/billy-buecherregal-weiss-00263850/",
-  "baseCurrency": "USD",
+  "baseCurrency": "EUR",
   "site": "ikea.com",
   "language": "de",
   "pageLanguage": "de",
@@ -1034,6 +1039,67 @@ pages per 10 minutes.
 (`… add it under Images`), a security check instead of the product (Alibaba, Cloudflare) or no product details
 · **502** the website could not be reached, or refused (`The website did not let the store read this page (error 403)`:
 many large shops block servers) · **504** it took too long.
+
+### POST `/admin/products/bulk-from-url/preview`
+
+```json
+{ "urls": ["https://www.facebook.com/marketplace/item/123", "https://shop.example/products/gold-ring?utm_source=fb"],
+  "expandListings": true, "maxPerListing": 50 }
+```
+
+```json
+{ "items": [{ "url": "https://www.facebook.com/permalink.php?id=1", "html": "<html>…</html>" }] }
+```
+
+Bulk version of `from-url` for **Admin > Add from URLs**. Nothing is saved. Each address is read with the same
+safeguards and product reading as `from-url` (JSON-LD, microdata, meta tags; ratings and reviews never), plus:
+**Facebook / Instagram** share tags (a public post's or Marketplace listing's name, price, text and photo; a
+login wall answers with a row that says to paste the page's code), and **listing pages**: a category, search or
+collection page without product data is recognised, its product links are collected (JSON-LD `ItemList` first,
+then same-shop links scored by address, text and product-card context; navigation, cart, pagination and other
+shops' links are left out) and — with `expandListings` — each product is read as its own row
+(`viaListing: true`, `sourceUrl` stays the listing). With `expandListings: false` the listing comes back as one
+`status: "listing"` row with its `links`. `items` reads pages the admin pasted from their own browser (at most
+32 MB each), like `from-html`. At most 100 addresses per request and 150 pages fetched; three pages at once.
+Tracking parameters (`utm_*`, `fbclid`, …) never change a link, and the same page twice in one reading is one row.
+
+**200** — `{ baseCurrency, expanded: [{ source, found, used }], results: [...] }`. Every row is
+`{ url, sourceUrl, site, language, pageLanguage, productData, inStock, category, name, description, brand, sku,
+price: { amount, currency, base } | null, oldPrice, images: [remote addresses] }` plus `status: "ok" | "failed" |
+"listing"`, and per failure an `error` (that row only; the others still come back), per listing `links`, and per
+product the store already has `existing: { id, by: "source" | "sku" | "slug" }`. `inStock` is the shop's stated
+availability (`null` when it says nothing); `category` is a suggestion from the page (JSON-LD `category` or
+breadcrumb), not yet a store category.
+
+**400** no links, or more than 100 · **422** (per row) a security check, a Facebook login page, or no product
+details on that page. Limited to 60 readings per 10 minutes.
+
+### POST `/admin/products/bulk-from-url/commit`
+
+```json
+{ "rows": [{ "url": "https://shop.example/products/gold-ring",
+             "sourceUrl": "https://shop.example/collections/jewelry",
+             "name": "Gold ring", "description": "Shiny.", "brand": "trend gr", "sku": "GR-1",
+             "price": 12.99, "old_price": 19.99, "category": "jewelry", "language": "en",
+             "images": ["https://shop.example/img/ring.jpg"] }],
+  "options": { "mode": "upsert", "matchBy": "source", "hidden": true, "copyImages": true,
+               "createCategories": false, "defaultCategory": "", "priceAdjustPercent": 20, "defaultStock": 0 } }
+```
+
+Saves the previewed (and in the dashboard corrected) rows, at most 500 at a time. `price` / `old_price` are in the
+store's base currency; `priceAdjustPercent` (-90…500) applies to both. The text goes under `language` and under
+English when English is missing (a product needs an English name). `mode` is `upsert` (default), `create` (skip
+existing) or `update` (skip new); `matchBy` finds existing products by `source` (default: the remembered source
+page tag `source:<address>`, then SKU), `sku`, `slug` or English `name`. Every saved product remembers its source
+page in `tags`, so reading the same links again updates instead of duplicating. With `copyImages` (default) the
+selected photos are downloaded and stored in `uploads/` like `uploads/from-url` (a photo that cannot be copied
+fails only that photo); without it the remote addresses are kept. The first photo becomes `image`, the rest
+`images`. New products start hidden when `hidden` is true (default) and with `defaultStock`. `category` is a
+store slug or a category name resolved like the file import's (unknown names fail the row unless
+`createCategories`).
+
+**200** — `{ created, updated, skipped, failed: [{ row, message, url }], results: [{ row, status, id?, url,
+imagesCopied, imagesFailed, message? }] }`, the same shape as `import/commit`. Limited to 30 saves per 10 minutes.
 
 ### GET `/admin/uploads/status`
 
@@ -1135,7 +1201,7 @@ More sections for the legal pages, payments and ads:
 ```
 
 `ids` (max 5000) or `query` (the same filters as `GET /admin/products`: every matching product).
-Actions: `activate`, `deactivate`, `feature`, `unfeature`, `flashOn`, `flashOff`, `delete`,
+Actions: `activate`, `deactivate`, `feature`, `unfeature`, `bestSellerOn`, `bestSellerOff`, `flashOn`, `flashOff`, `delete`,
 `setStock` (value: whole number), `setCategory` (value: slug, or `""` for none; drops imported category tags),
 `priceChange` (value: percent, −90…500), `saleStart` (value: percent off 1…90; the regular price becomes
 `old_price`), `saleEnd` (price back to `old_price`). Discounts are recalculated. **200** — `{ action, matched, modified }`.
@@ -1206,7 +1272,7 @@ admin `/api/admin/plugins/<name>/api/...` (404 while the plugin is off). How to 
 
    Field keys: `name.<lang>`, `description.<lang>`, `price`, `old_price`, `discount`, `sku`, `brand`, `slug`, `stock`,
    `category` (slug or name in any language; "Parent > Child" uses the last part), `image`, `images` (several
-   separated by new lines, `;` or `|`), `featured`, `flash_sale`, `is_active` (yes/no, true/false, 1/0, ja/nein,
+   separated by new lines, `;` or `|`), `featured`, `best_seller`, `flash_sale`, `is_active` (yes/no, true/false, 1/0, ja/nein,
    oui/non, sí/no, نعم/لا), `rating`, `reviews_count`, `reward_points`. Prices accept `12,99`, `1.299,90`, `€ 12.99`.
    A bare file name like `ring.jpg` becomes `media/ring.jpg`. Empty cells never change existing data.
    `mode`: `upsert` (add + update), `create` (skip existing), `update` (skip new); `matchBy`: `sku`, `slug` or `name`
@@ -1251,7 +1317,7 @@ copy is made when it is first asked for, or all at once with `npm run media:opti
 
 ### GET `/currency`
 
-Everything the store needs at start-up: `{ base, rates: { USD: 1, EUR: 0.91, EGP: 54.2, ... }, provider, providerUpdatedAt,
+Everything the store needs at start-up: `{ base, rates: { EUR: 1, USD: 1.09, EGP: 54.2, ... }, provider, providerUpdatedAt,
 updatedAt, stale, default, currencies: [{ code, decimals }] }`. `updatedAt` is the last successful update; `stale` is
 `true` when the rates are older than `RATES_TTL_HOURS` (a refresh then runs in the background). `default` is the store's
 main currency and `currencies` the ones shoppers can pick (both chosen in Admin > Currency & language); only currencies
@@ -1273,7 +1339,7 @@ cached per IP for a day) or `default` (unknown country, a currency the store doe
 the store's main currency). Limited to
 30 requests a minute per visitor. Outside production `?ip=<address>` tests another visitor's address.
 
-### GET `/currency/convert?amount=19.99&to=EGP[&from=USD]`
+### GET `/currency/convert?amount=19.99&to=EGP[&from=EUR]`
 
 `{ amount, from, to, rate, converted, updatedAt }` — `converted` is rounded to the currency's decimals.
 
@@ -1287,7 +1353,7 @@ Fetches new rates now and returns them like `GET /currency/rates`.
 the database and converted on the server with its own rate — amounts sent by the browser are ignored. Each unit price
 is converted and rounded first, then multiplied, so lines and totals add up exactly.
 
-- The quote adds `currency` (the base, `"USD"`) and `display`: `{ code, rate, ratesUpdatedAt, items: [{ product, price,
-  subtotal }], subtotal, shippingFee, discount, total }` (`null` for USD or when no rate is available).
-- A new order keeps its amounts in USD as before and adds a snapshot `currency: { code, rate, ratesUpdatedAt, subtotal,
-  shippingFee, discount, total }`. Orders placed before this (or in USD) have no `currency` and are in USD.
+- The quote adds `currency` (the base, `"EUR"`) and `display`: `{ code, rate, ratesUpdatedAt, items: [{ product, price,
+  subtotal }], subtotal, shippingFee, discount, total }` (`null` for EUR or when no rate is available).
+- A new order keeps its amounts in EUR as before and adds a snapshot `currency: { code, rate, ratesUpdatedAt, subtotal,
+  shippingFee, discount, total }`. Orders placed before this (or in EUR) have no `currency` and are in EUR.

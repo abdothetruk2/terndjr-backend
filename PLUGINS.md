@@ -138,7 +138,7 @@ module.exports = {
   name: "big-orders",
   title: "Big orders by phone",
   settings: [
-    { key: "max", label: "Largest online order (USD)", type: "number", default: 500 },
+    { key: "max", label: "Largest online order (EUR)", type: "number", default: 500 },
     { key: "slackUrl", label: "Slack webhook", type: "url", secret: true },
   ],
   register(api) {
@@ -232,7 +232,7 @@ crashes is hidden instead of breaking the page.
 | `category.top` | category page, above the products | `category` |
 | `product.afterBuy` | product page, under the buy buttons | `product` |
 | `product.bottom` | product page, under the description | `product` |
-| `cart.summary` | cart page, in the order summary | `items`, `subtotal` (USD) |
+| `cart.summary` | cart page, in the order summary | `items`, `subtotal` (EUR) |
 | `checkout.summary` | checkout, above "Place order" | `items`, `lines`, `quote` |
 | `order.detail` | a customer's order page, at the bottom | `order` |
 | `account.profile` | My account, under the forms | `user` |

@@ -41,6 +41,7 @@ const FIELDS = [
   { key: "image", type: "image", synonyms: ["image", "image url", "main image", "photo", "picture", "img", "bild", "foto", "الصورة", "thumbnail"] },
   { key: "images", type: "images", synonyms: ["images", "gallery", "more images", "additional images", "extra images", "photos", "pictures", "bilder", "الصور"] },
   { key: "featured", type: "boolean", synonyms: ["featured", "highlight", "empfohlen", "مميز"] },
+  { key: "best_seller", type: "boolean", synonyms: ["best seller", "best-seller", "bestseller", "الأكثر مبيعًا", "الأكثر مبيعا", "الأكثر مبيعاً"] },
   { key: "flash_sale", type: "boolean", synonyms: ["flash sale", "flash", "deal"] },
   { key: "is_active", type: "boolean", synonyms: ["active", "visible", "published", "status", "enabled", "aktiv", "مفعل"] },
   { key: "rating", type: "number", synonyms: ["rating", "stars", "bewertung", "التقييم"] },
@@ -376,4 +377,4 @@ async function template(req, res) {
   res.send(Buffer.from(buffer));
 }
 
-module.exports = { parse, commit, template, FIELDS, toNumber, toBoolean, toImageList };
+module.exports = { parse, commit, template, FIELDS, toNumber, toBoolean, toImageList, categoryResolver };

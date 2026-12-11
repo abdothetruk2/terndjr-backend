@@ -2,6 +2,7 @@ const express = require("express");
 const {
   getAllProducts,
   getFlashProducts,
+  getBestSellerProducts,
   getOneProduct,
   createProduct,
   updateProduct,
@@ -14,6 +15,7 @@ const router = express.Router();
 // Public
 router.get("/", getAllProducts);
 router.get("/flash", getFlashProducts); // must stay before "/:id"
+router.get("/best-sellers", getBestSellerProducts); // must stay before "/:id"
 router.get("/:id", getOneProduct);
 
 // Admin

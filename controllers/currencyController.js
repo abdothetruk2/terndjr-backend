@@ -72,7 +72,7 @@ async function detectCurrency(req, res) {
   });
 }
 
-// GET /api/currency/convert?amount=10&to=EGP[&from=USD]
+// GET /api/currency/convert?amount=10&to=EGP[&from=EUR]
 async function convert(req, res) {
   const amount = v.number(req.query.amount, "amount", { required: true, min: 0, max: 1e9 });
   const to = String(req.query.to || "").toUpperCase();

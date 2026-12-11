@@ -48,7 +48,7 @@ app.use(cors({
 }));
 // Large JSON bodies only where they are needed (bulk import, appearance settings);
 // those routes parse their own body after the admin check (router/admin.js).
-const LARGE_JSON_ROUTES = new Set(["/api/admin/import/commit", "/api/admin/settings"]);
+const LARGE_JSON_ROUTES = new Set(["/api/admin/import/commit", "/api/admin/settings", "/api/admin/products/from-html", "/api/admin/products/bulk-from-url/preview", "/api/admin/products/bulk-from-url/commit"]);
 // Stripe signs the raw bytes of its webhook: that route reads the body itself (router/payment.js)
 const RAW_BODY_ROUTES = new Set(["/api/payments/webhooks/stripe"]);
 const jsonParser = express.json();
@@ -76,7 +76,9 @@ app.use("/api/payments", paymentRoutes);
 app.get("/api/settings", cache.cacheResponse({ publicRoute: true }), getPublicSettings);
 
 // Search engines: every public page, category and product (controllers/sitemapController.js)
-app.get(["/sitemap.xml", "/api/sitemap.xml"], require("./controllers/sitemapController").getSitemap);
+// (/sitemap2.xml: the address an older, hand-made sitemap had in Search Console; it now
+// gets the same, always current sitemap)
+app.get(["/sitemap.xml", "/sitemap2.xml", "/api/sitemap.xml"], require("./controllers/sitemapController").getSitemap);
 
 // Backend plugins (plugins/<name>/): public routes at /api/plugins/<name>/...
 plugins.load(app);
@@ -106,6 +108,11 @@ app.get("/uploads/:folder/:file", async (req, res, next) => {
   }
 });
 
+// The storefront's pages, each with its own head for search engines and link previews
+// (controllers/seoPageController.js). nginx sends page addresses here (location @page);
+// /api and /uploads never come here.
+app.get(/^\/(?!api(?:\/|$)|uploads\/)/, require("./controllers/seoPageController").servePage);
+
 // 404 for unknown routes
 app.use((req, res) => {
   res.status(404).json({ message: `Route ${req.method} ${req.originalUrl} not found` });
@@ -126,12 +133,24 @@ app.use((err, req, res, next) => {
     status = 409;
     message = `Duplicate value for: ${Object.keys(err.keyValue || {}).join(", ")}`;
   }
-  if (err.type === "entity.too.large") message = "The upload is too large (images max 10 MB, videos max 50 MB)";
+  if (err.type === "entity.too.large") {
+    // Name the limit that refused the body (each route sets its own; photos and videos
+    // keep theirs in uploadController), and leave a line in the log: a 413 otherwise
+    // shows nowhere, and the route in the log is what tells which limit was too small.
+    const limit = Number(err.limit) || 0;
+    const size = limit >= 1024 * 1024 ? `${Math.round(limit / 1048576)} MB` : `${Math.round(limit / 1024)} KB`;
+    message = `The request is too large (max ${size})`;
+    console.warn(`${req.method} ${req.originalUrl.split("?")[0]} -> 413 body too large (max ${size})`);
+  }
   if (err.type === "entity.parse.failed") message = "The request body is not valid JSON";
 
   if (status >= 500 && !err.expose) {
     console.error(err);
     message = "Server error"; // never send internal details to the client
+  } else if (status >= 500) {
+    // Another service failed (utils/httpError.js): one line for the log, with what only the
+    // server may see (err.detail: e.g. the network error and the website's name)
+    console.warn(`${req.method} ${req.originalUrl.split("?")[0]} -> ${status} ${message}${err.detail ? ` (${err.detail})` : ""}`);
   }
   res.status(status).json({ message });
 });
