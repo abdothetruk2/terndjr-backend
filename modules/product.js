@@ -81,6 +81,10 @@ const productSchema = new mongoose.Schema(
 
     featured: { type: Boolean, default: false },
 
+    // Marked by the admin as a best seller: shown with a badge and first under
+    // the "best-seller" sort / GET /api/products/best-sellers.
+    best_seller: { type: Boolean, default: false },
+
     flash_sale: { type: Boolean, default: false },
 
     reward_points: { type: Number, default: 0 },

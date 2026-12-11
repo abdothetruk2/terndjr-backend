@@ -18,6 +18,8 @@ const asNumber = (field) => ({ $convert: { input: field, to: "double", onError: 
 // GET /api/products?sort=...  (default: by id)
 const SORTS = {
   newest: { created_at: -1, id: 1 },
+  // Products the admin marked as best sellers first, then the most sold / reviewed
+  "best-seller": { best_seller: -1, sold_count: -1, reviews_count: -1, id: 1 },
   popular: { reviews_count: -1, _rating: -1, id: 1 },
   rating: { _rating: -1, reviews_count: -1, id: 1 },
   discount: { discount: -1, id: 1 },
@@ -204,7 +206,7 @@ async function cleanProductInput(body, { partial }) {
     out.image = image;
   }
   if (body.images !== undefined) out.images = cleanImages(body.images);
-  for (const flag of ["featured", "flash_sale", "is_active", "track_inventory"]) {
+  for (const flag of ["featured", "best_seller", "flash_sale", "is_active", "track_inventory"]) {
     const value = v.boolean(body[flag], flag);
     if (value !== undefined) out[flag] = value;
   }
@@ -228,10 +230,10 @@ async function uniqueSlug(base, id) {
   return `${slug}-${id}`;
 }
 
-// GET /api/products?brand=&featured=true&search=
+// GET /api/products?brand=&featured=true&best_seller=true&search=
 //   &category=&discounted=true&maxPrice=&ids=&sort=&page=&limit=
 async function getAllProducts(req, res) {
-  const { brand, featured, search, category, discounted, maxPrice, ids, sort, page, limit } = req.query;
+  const { brand, featured, best_seller, search, category, discounted, maxPrice, ids, sort, page, limit } = req.query;
   const filter = { is_active: { $ne: false } };
 
   // ?ids=12,15,40 -> only these products (the cart refreshes its prices with it)
@@ -247,6 +249,7 @@ async function getAllProducts(req, res) {
   }
   if (brand) filter.brand = String(brand);
   if (featured !== undefined) filter.featured = featured === "true";
+  if (best_seller !== undefined) filter.best_seller = best_seller === "true";
   // Case-insensitive part of a word or phrase. Every store language is searched, so a
   // German or Arabic word finds the product too.
   const searchRx = search ? new RegExp(v.escapeRegex(String(search).trim()), "i") : null;
@@ -312,6 +315,13 @@ async function getFlashProducts(req, res) {
   res.json(products);
 }
 
+// GET /api/products/best-sellers   (marked in Admin > Products, most sold first)
+async function getBestSellerProducts(req, res) {
+  const products = await Product.find({ best_seller: true, is_active: { $ne: false }, ...(await photoFilter()) })
+    .sort({ sold_count: -1, reviews_count: -1, id: 1 });
+  res.json(products);
+}
+
 // GET /api/products/:id   (hidden products are not served to the store)
 async function getOneProduct(req, res) {
   const product = await Product.findOne({ id: parseId(req.params.id), is_active: { $ne: false } });
@@ -329,7 +339,7 @@ async function adminFilter(query = {}) {
   // "none" is the old name of "out"
   const stockParam = query.stock === "none" ? "out" : query.stock;
   const stock = v.oneOf(stockParam, "stock", Object.keys(STOCK_FILTERS));
-  const flag = v.oneOf(query.flag, "flag", ["featured", "flash", "discounted"]);
+  const flag = v.oneOf(query.flag, "flag", ["featured", "best_seller", "flash", "discounted"]);
   const translation = v.oneOf(query.translation, "translation", Object.keys(TRANSLATION_FILTERS));
 
   const and = [];
@@ -346,6 +356,7 @@ async function adminFilter(query = {}) {
   if (status === "inactive") and.push({ is_active: false });
   if (stock) and.push(STOCK_FILTERS[stock]);
   if (flag === "featured") and.push({ featured: true });
+  if (flag === "best_seller") and.push({ best_seller: true });
   if (flag === "flash") and.push({ flash_sale: true });
   if (flag === "discounted") and.push({ discount: { $gt: 0 } });
   if (translation) and.push(TRANSLATION_FILTERS[translation]);
@@ -474,6 +485,7 @@ module.exports = {
   VIDEO_PATTERN,
   getAllProducts,
   getFlashProducts,
+  getBestSellerProducts,
   getOneProduct,
   getAdminProducts,
   getAdminProduct,

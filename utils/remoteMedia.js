@@ -10,6 +10,9 @@
 //     and again for every redirect (at most 5);
 //   - limited time (25 s in all) and size (photos 10 MB, videos 50 MB; of a web page only the
 //     first 4 MB are read);
+//   - cookies a website sets while redirecting are sent back on the next hops of the same
+//     download, like a browser does (some shops redirect through a cookie check first), and
+//     are forgotten afterwards;
 //   - the file's own bytes decide what it is (never the name or the Content-Type), and only
 //     JPEG, PNG, WebP, GIF (+ AVIF/TIFF, converted) photos and MP4, WebM, MOV videos are kept.
 //     SVG is refused (it can carry scripts).
@@ -48,7 +51,12 @@ const MESSAGES = {
   noPhotos: "No photo was found at this address",
   isPhoto: "This address is a photo, not a product page: add it under Images",
   notPage: "This address is not a web page",
+  certificate: "The website's security certificate could not be checked",
 };
+
+// Node's codes for a certificate it can't accept (expired, self-signed, wrong name, an
+// incomplete chain the website should send whole)
+const CERTIFICATE_ERROR = /CERT|SELF_SIGNED|UNABLE_TO_(VERIFY|GET_ISSUER)|ALTNAME|HOSTNAME_MISMATCH/;
 
 // Addresses no public website has: this computer, private networks, link-local (cloud
 // metadata services), carrier NAT, documentation and benchmark ranges, multicast, reserved;
@@ -107,15 +115,68 @@ function checkUrl(raw, base) {
   return url;
 }
 
-function networkError(err) {
-  if (err?.status) return err;
-  if (err?.code === "EBLOCKED") return httpError(400, MESSAGES.blocked);
-  if (err?.code === "ETIMEDOUT" || err?.code === "ESOCKETTIMEDOUT") return httpError(504, MESSAGES.timeout);
-  return httpError(502, MESSAGES.unreachable);
+// An error for the dashboard, with the website's name and the network's own code for the
+// server log (err.detail)
+function withDetail(err, url, cause) {
+  if (!err.detail) err.detail = [cause, url?.hostname].filter(Boolean).join(" ");
+  return err;
+}
+
+function networkError(err, url) {
+  if (err?.status) return withDetail(err, url);
+  const code = err?.code || err?.message || "";
+  if (code === "EBLOCKED") return httpError(400, MESSAGES.blocked);
+  if (code === "ETIMEDOUT" || code === "ESOCKETTIMEDOUT") return withDetail(httpError(504, MESSAGES.timeout), url, code);
+  if (CERTIFICATE_ERROR.test(code)) return withDetail(httpError(502, MESSAGES.certificate), url, code);
+  return withDetail(httpError(502, MESSAGES.unreachable), url, code);
+}
+
+// The cookies of one download (see the top of this file). Only what a browser would send
+// back: the website's own name or a parent of it, the path, Secure only over https.
+function cookieJar() {
+  const cookies = new Map(); // "domain path name" -> cookie
+  return {
+    store(url, headers) {
+      const host = url.hostname.toLowerCase();
+      for (const line of [].concat(headers["set-cookie"] || [])) {
+        const [pair, ...attributes] = String(line).split(";");
+        const eq = pair.indexOf("=");
+        if (eq < 1) continue;
+        const cookie = { name: pair.slice(0, eq).trim(), value: pair.slice(eq + 1).trim(), domain: host, hostOnly: true, path: "/", secure: false };
+        let expired = false;
+        for (const attribute of attributes) {
+          const at = attribute.indexOf("=");
+          const key = (at < 0 ? attribute : attribute.slice(0, at)).trim().toLowerCase();
+          const value = at < 0 ? "" : attribute.slice(at + 1).trim();
+          if (key === "domain" && value) {
+            const domain = value.replace(/^\./, "").toLowerCase();
+            // Its own name or a parent (never a bare ending such as "com")
+            if (!domain.includes(".") || (host !== domain && !host.endsWith(`.${domain}`))) cookie.domain = null;
+            else Object.assign(cookie, { domain, hostOnly: false });
+          } else if (key === "path" && value.startsWith("/")) cookie.path = value;
+          else if (key === "secure") cookie.secure = true;
+          else if (key === "max-age" && Number(value) <= 0) expired = true;
+          else if (key === "expires" && Date.parse(value) < Date.now()) expired = true;
+        }
+        if (!cookie.domain) continue;
+        const id = `${cookie.domain} ${cookie.path} ${cookie.name}`;
+        if (expired) cookies.delete(id);
+        else cookies.set(id, cookie);
+      }
+    },
+    header(url) {
+      const host = url.hostname.toLowerCase();
+      return [...cookies.values()]
+        .filter((c) => (c.hostOnly ? host === c.domain : host === c.domain || host.endsWith(`.${c.domain}`)))
+        .filter((c) => url.pathname.startsWith(c.path) && (!c.secure || url.protocol === "https:"))
+        .map((c) => `${c.name}=${c.value}`)
+        .join("; ");
+    },
+  };
 }
 
 // One GET, without following redirects -> the response (body not read yet)
-function get(url, accept, deadline) {
+function get(url, accept, deadline, cookie = "") {
   return new Promise((resolve, reject) => {
     const lib = url.protocol === "https:" ? https : http;
     const req = lib.request(url, {
@@ -128,12 +189,33 @@ function get(url, accept, deadline) {
         Accept: accept,
         "Accept-Encoding": "gzip, deflate, br",
         "Accept-Language": "en,de;q=0.8",
+        ...(cookie ? { Cookie: cookie } : {}),
       },
     }, resolve);
     req.on("timeout", () => req.destroy(httpError(504, MESSAGES.timeout)));
-    req.on("error", (err) => reject(networkError(err)));
+    req.on("error", (err) => reject(networkError(err, url)));
     req.end();
   });
+}
+
+// Addresses that only lead to another one: a Google result or Google Images link, and the
+// outgoing links of Facebook and Instagram. want: "page" or "photo" (a Google Images link
+// names both). -> the address it leads to, else the address as given.
+function unwrapLink(raw, want = "page") {
+  let url;
+  try { url = new URL(String(raw).trim()); } catch { return raw; }
+  const host = url.hostname.toLowerCase();
+  const param = (...names) => names.map((name) => url.searchParams.get(name)).find(Boolean);
+  let target = null;
+  if (/(^|\.)google\.[a-z]{2,3}(\.[a-z]{2})?$/.test(host)) {
+    if (url.pathname === "/url") target = param("url", "q");
+    else if (url.pathname === "/imgres") target = want === "photo" ? param("imgurl", "imgrefurl") : param("imgrefurl", "imgurl");
+  } else if (/^(l|lm|m|www)\.facebook\.com$/.test(host) && url.pathname === "/l.php") {
+    target = param("u");
+  } else if (host === "l.instagram.com") {
+    target = param("u");
+  }
+  return target && /^https?:\/\/\S+$/i.test(target) ? target : raw;
 }
 
 // The response body, unpacked, stopped at `limit` bytes: an error (tooBig), or with
@@ -326,7 +408,8 @@ function fullSizeVariant(raw) {
 // -> { buffer, ext, kind: "image" | "video", url }   a photo or video to store
 // -> { page: true, url, images: ["https://…", …] }   a web page: the product photos it names
 // Throws an httpError with a message for the dashboard.
-async function fetchRemoteMedia(rawUrl, options = {}) {
+async function fetchRemoteMedia(address, options = {}) {
+  const rawUrl = typeof address === "string" ? unwrapLink(address, "photo") : address;
   const full = typeof rawUrl === "string" ? fullSizeVariant(rawUrl) : null;
   if (full) {
     try {
@@ -341,13 +424,15 @@ async function fetchRemoteMedia(rawUrl, options = {}) {
 async function download(rawUrl, { accept, allowVideo = false }) {
   if (typeof rawUrl !== "string" || !rawUrl.trim()) throw httpError(400, MESSAGES.badUrl);
   const deadline = Date.now() + TIMEOUT_MS;
+  const jar = cookieJar();
   let url = checkUrl(rawUrl);
   let res;
   for (let hop = 0; ; hop += 1) {
-    res = await get(url, accept, deadline);
+    res = await get(url, accept, deadline, jar.header(url));
+    jar.store(url, res.headers);
     if ([301, 302, 303, 307, 308].includes(res.statusCode) && res.headers.location) {
       res.resume();
-      if (hop >= MAX_REDIRECTS) throw httpError(502, MESSAGES.redirects);
+      if (hop >= MAX_REDIRECTS) throw withDetail(httpError(502, MESSAGES.redirects), url);
       url = checkUrl(res.headers.location, url);
       continue;
     }
@@ -355,7 +440,9 @@ async function download(rawUrl, { accept, allowVideo = false }) {
   }
   if (res.statusCode < 200 || res.statusCode >= 300) {
     res.resume();
-    throw httpError(502, `The website answered with error ${res.statusCode}`);
+    const err = withDetail(httpError(502, `The website answered with error ${res.statusCode}`), url);
+    err.remoteStatus = res.statusCode; // the website's own answer (productFromUrlController)
+    throw err;
   }
 
   const type = String(res.headers["content-type"] || "").toLowerCase();
@@ -365,7 +452,7 @@ async function download(rawUrl, { accept, allowVideo = false }) {
   // once the bytes say it is one (a server can send a photo as "application/octet-stream")
   const limit = isPageType ? MAX_PAGE_BYTES : allowVideo ? MAX_VIDEO_BYTES : MAX_IMAGE_BYTES;
   const tooBig = isVideoType && allowVideo ? MESSAGES.videoTooBig : MESSAGES.imageTooBig;
-  const body = await readBody(res, limit, deadline, tooBig, isPageType);
+  const body = await readBody(res, limit, deadline, tooBig, isPageType).catch((err) => { throw withDetail(err, url); });
   return { url, type, body };
 }
 
@@ -406,11 +493,12 @@ function decodeText(body, type = "") {
 
 // A web page, for reading the product it shows (utils/pageProduct.js)
 // -> { url, html }. A photo or another file instead of a page: an error that says so.
-async function fetchPage(rawUrl) {
+async function fetchPage(address) {
+  const rawUrl = typeof address === "string" ? unwrapLink(address, "page") : address;
   const { url, type, body } = await download(rawUrl, { accept: "text/html,application/xhtml+xml;q=0.9,*/*;q=0.5" });
   if (looksLikeHtml(type, body)) return { url: url.href, html: decodeText(body, type) };
   if (detect(body)) throw httpError(422, MESSAGES.isPhoto);
   throw httpError(415, MESSAGES.notPage);
 }
 
-module.exports = { fetchRemoteMedia, fetchPage, fullSizeVariant, isPublicAddress, pageImages, attributesOf, decodeEntities, detect, MESSAGES };
+module.exports = { fetchRemoteMedia, fetchPage, fullSizeVariant, unwrapLink, cookieJar, isPublicAddress, pageImages, attributesOf, decodeEntities, decodeText, detect, MESSAGES };

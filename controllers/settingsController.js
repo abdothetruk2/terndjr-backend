@@ -453,7 +453,7 @@ async function saveSettings(body) {
     }
   }
   checkTogether(update);
-  const doc = await Setting.findOneAndUpdate({ key: KEY }, { $set: update }, { upsert: true, new: true, setDefaultsOnInsert: true }).lean();
+  const doc = await Setting.findOneAndUpdate({ key: KEY }, { $set: update }, { upsert: true, returnDocument: "after", setDefaultsOnInsert: true }).lean();
   const settings = merged(doc);
   events.emit("settings:updated", { settings, sections: Object.keys(update) });
   return { settings, updatedAt: doc.updatedAt };

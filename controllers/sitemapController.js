@@ -1,6 +1,10 @@
 // GET /sitemap.xml: the store's public pages, categories and products for search engines,
 // each with its language versions (?lang=xx, the same addresses the storefront gives in its
-// hreflang links: src/i18n/seo.js). robots.txt (frontend public/) points here.
+// hreflang links: src/i18n/seo.js and controllers/seoPageController.js) and, for products,
+// their photos (Google's image sitemap) and gallery videos (Google's video sitemap: the
+// product page is each video's watch page). robots.txt (frontend public/) points here.
+// This dynamic sitemap is the only one: /sitemap2.xml redirects to it in nginx (an older,
+// hand-made copy in public/ used to go stale and shadow it).
 //
 //   SITE_URL  the storefront's public address, e.g. https://www.trend-gr.de (default: the
 //             address the request came in on)
@@ -10,6 +14,8 @@ const { readSettings } = require("./settingsController");
 const { photoFilter } = require("../utils/storeVisibility");
 
 const LANGUAGES = ["en", "de", "ar", "fr", "es"];
+const MAX_IMAGES = 10; // photos listed per product (its main photo and gallery)
+const MAX_VIDEOS = 5; // gallery videos listed per product
 const STATIC_PAGES = ["/", "/shop", "/offers", "/about", "/contact", "/faq", "/privacy", "/terms", "/imprint", "/withdrawal"];
 const CACHE_MS = 10 * 60 * 1000;
 
@@ -27,6 +33,16 @@ const day = (date) => {
   const d = date ? new Date(date) : null;
   return d && !Number.isNaN(d.getTime()) ? d.toISOString().slice(0, 10) : null;
 };
+const isoDate = (date) => {
+  const d = date ? new Date(date) : null;
+  return d && !Number.isNaN(d.getTime()) ? d.toISOString() : null;
+};
+const oneLineText = (value) => String(value ?? "").replace(/\s+/g, " ").trim();
+const textOf = (value, lang) => {
+  if (typeof value === "string") return value;
+  if (value && typeof value === "object") return value[lang] || value.en || value.de || "";
+  return "";
+};
 
 // The languages the store offers (Admin > Currency & language), in a fixed order
 async function storeLanguages() {
@@ -42,36 +58,87 @@ async function storeLanguages() {
   }
 }
 
+// A product's photos as full addresses: uploads are served at the store's address (videos
+// and photos kept elsewhere are left out)
+function photosOf(product, base) {
+  const paths = [product.image, ...(Array.isArray(product.images) ? product.images : [])];
+  const urls = paths
+    .filter((p) => typeof p === "string" && /^\/?uploads\//.test(p.trim()) && !/\.(mp4|webm|mov)$/i.test(p.trim()))
+    .map((p) => `${base}/${p.trim().replace(/^\//, "")}`);
+  return [...new Set(urls)].slice(0, MAX_IMAGES);
+}
+
+const VIDEO_EXT = /\.(mp4|webm|mov|m4v)([?#]|$)/i;
+
+// A product's gallery videos as full addresses (hosted uploads, or an https address kept in
+// the gallery: the same ones the product page's VideoObject data lists)
+function videosOf(product, base) {
+  const paths = [product.image, ...(Array.isArray(product.images) ? product.images : [])];
+  const urls = paths
+    .filter((p) => typeof p === "string" && VIDEO_EXT.test(p.trim()))
+    .map((p) => {
+      const value = p.trim();
+      if (/^\/?uploads\//.test(value)) return `${base}/${value.replace(/^\//, "")}`;
+      return /^https:\/\//i.test(value) ? value : "";
+    })
+    .filter(Boolean);
+  return [...new Set(urls)].slice(0, MAX_VIDEOS);
+}
+
 async function buildSitemap(base) {
   const [languages, categories, products] = await Promise.all([
     storeLanguages(),
     Category.find({ isActive: { $ne: false }, is_active: { $ne: false } }).select("slug updatedAt").lean(),
     // Products hidden from the store ("Hide products without a photo") stay out of it too
-    photoFilter().then((extra) => Product.find({ is_active: { $ne: false }, ...extra }).select("id slug updated_at").sort({ id: 1 }).lean()),
+    photoFilter().then((extra) => Product.find({ is_active: { $ne: false }, ...extra }).select("id slug updated_at created_at name description image images").sort({ id: 1 }).lean()),
   ]);
 
   const pages = [
     ...STATIC_PAGES.map((path) => ({ path })),
     ...categories.filter((c) => c.slug).map((c) => ({ path: `/category/${encodeURIComponent(c.slug)}`, lastmod: day(c.updatedAt) })),
-    ...products.filter((p) => p.id !== undefined && p.id !== null).map((p) => ({
-      path: p.slug ? `/product/${p.id}/${encodeURIComponent(p.slug)}` : `/product/${p.id}`,
-      lastmod: day(p.updated_at),
-    })),
+    ...products.filter((p) => p.id !== undefined && p.id !== null).map((p) => {
+      const images = photosOf(p, base);
+      return {
+        path: p.slug ? `/product/${p.id}/${encodeURIComponent(p.slug)}` : `/product/${p.id}`,
+        lastmod: day(p.updated_at),
+        images,
+        videos: videosOf(p, base),
+        poster: images[0] || "", // a video entry needs a still picture (thumbnail_loc)
+        name: p.name,
+        description: p.description,
+        published: isoDate(p.created_at || p.updated_at),
+      };
+    }),
   ];
 
   const urlFor = (path, lang) => `${base}${path}${lang ? `?lang=${lang}` : ""}`;
   const entries = [];
-  for (const { path, lastmod } of pages) {
+  for (const { path, lastmod, images = [], videos = [], poster = "", name, description, published } of pages) {
     const alternates = [
       ...languages.map((lang) => `    <xhtml:link rel="alternate" hreflang="${lang}" href="${escapeXml(urlFor(path, lang))}"/>`),
       `    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(urlFor(path, ""))}"/>`,
     ].join("\n");
     for (const lang of ["", ...languages]) {
+      // The video's title and text in this address's language (English on the plain one)
+      const videoTitle = textOf(name, lang) || path;
+      const videoText = oneLineText(textOf(description, lang)).slice(0, 2048);
+      const videoEntries = videos.length && poster ? videos.map((src) => [
+        "    <video:video>",
+        `      <video:thumbnail_loc>${escapeXml(poster)}</video:thumbnail_loc>`,
+        `      <video:title>${escapeXml(videoTitle)}</video:title>`,
+        videoText ? `      <video:description>${escapeXml(videoText)}</video:description>` : null,
+        `      <video:content_loc>${escapeXml(src)}</video:content_loc>`,
+        published ? `      <video:publication_date>${published}</video:publication_date>` : null,
+        "      <video:family_friendly>yes</video:family_friendly>",
+        "    </video:video>",
+      ].filter(Boolean).join("\n")) : [];
       entries.push([
         "  <url>",
         `    <loc>${escapeXml(urlFor(path, lang))}</loc>`,
         lastmod ? `    <lastmod>${lastmod}</lastmod>` : null,
         alternates,
+        ...images.map((src) => `    <image:image><image:loc>${escapeXml(src)}</image:loc></image:image>`),
+        ...videoEntries,
         "  </url>",
       ].filter(Boolean).join("\n"));
     }
@@ -79,7 +146,7 @@ async function buildSitemap(base) {
 
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
-    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">',
     ...entries,
     "</urlset>",
     "",

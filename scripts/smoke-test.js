@@ -434,6 +434,36 @@ async function main() {
   check("an older order without gift fields still loads, as not a gift", r.status === 200 && r.data.items?.[0]?.isGift === false, JSON.stringify(r.data.items));
   r = await req("GET", `/api/orders?search=${encodeURIComponent(`ORD-ZZ-${rand}`)}`, { token: adminToken });
   check("the admin order list loads it too", r.status === 200 && r.data.length === 1, JSON.stringify(r.data).slice(0, 200));
+
+  // ------------------------------------------------------------------
+  section("Best seller flag");
+  const bsSearch = encodeURIComponent(`best ${rand}`); // matches only the two products below
+  r = await makeProduct({ label: `best ${rand} plain`, price: 9, body: { stock: 5 } });
+  check("a new product is not a best seller by default", r.status === 201 && r.data.best_seller === false, JSON.stringify(r.data));
+  const plainBs = r.data;
+  r = await makeProduct({ label: `best ${rand} flagged`, price: 9, body: { stock: 5, best_seller: true } });
+  check("create product with best_seller true", r.status === 201 && r.data.best_seller === true, JSON.stringify(r.data));
+  const flaggedBs = r.data;
+  r = await req("GET", `/api/products?best_seller=true&search=${bsSearch}`);
+  check("?best_seller=true finds only the flagged product", r.status === 200 && r.data.length === 1 && r.data[0].id === flaggedBs.id, JSON.stringify(r.data.map((p) => p.id)));
+  r = await req("GET", `/api/products?sort=best-seller&search=${bsSearch}`);
+  check("sort=best-seller puts the flagged product first", r.status === 200 && r.data.length === 2 && r.data[0].id === flaggedBs.id && r.data[1].id === plainBs.id, JSON.stringify(r.data.map((p) => p.id)));
+  r = await req("GET", "/api/products/best-sellers");
+  check("GET /best-sellers lists best sellers only", r.status === 200 && r.data.some((p) => p.id === flaggedBs.id) && r.data.every((p) => p.best_seller === true), r.status);
+  r = await req("GET", `/api/admin/products?flag=best_seller&search=${bsSearch}`, { token: adminToken });
+  check("admin flag=best_seller finds only the flagged product", r.status === 200 && r.data.length === 1 && r.data[0].id === flaggedBs.id, JSON.stringify(r.data.map((p) => p.id)));
+  r = await req("PATCH", `/api/products/${plainBs.id}`, { token: adminToken, body: { best_seller: true } });
+  check("PATCH can turn the best-seller flag on", r.status === 200 && r.data.best_seller === true);
+  r = await req("PATCH", `/api/products/${flaggedBs.id}`, { token: adminToken, body: { best_seller: false } });
+  check("PATCH can turn the best-seller flag off", r.status === 200 && r.data.best_seller === false);
+  r = await req("PATCH", `/api/products/${plainBs.id}`, { token: adminToken, body: { best_seller: "yes" } });
+  check("best_seller must be true or false (400)", r.status === 400);
+  r = await req("POST", "/api/admin/products/bulk", { token: adminToken, body: { action: "bestSellerOff", ids: [plainBs.id] } });
+  check("bulk bestSellerOff", r.status === 200 && r.data.modified === 1, JSON.stringify(r.data));
+  r = await req("POST", "/api/admin/products/bulk", { token: adminToken, body: { action: "bestSellerOn", ids: [flaggedBs.id] } });
+  check("bulk bestSellerOn", r.status === 200 && r.data.modified === 1, JSON.stringify(r.data));
+  r = await req("GET", `/api/products/${flaggedBs.id}`);
+  check("bulk bestSellerOn is saved", r.status === 200 && r.data.best_seller === true);
 }
 
 async function cleanup() {

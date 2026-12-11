@@ -1,7 +1,7 @@
 // Bulk tools for the dashboard.
 //
 // POST /api/admin/products/bulk     { action, value?, ids?: [1,2], query?: { search, category, status, stock, flag, translation } }
-//   actions: delete | activate | deactivate | feature | unfeature | flashOn | flashOff |
+//   actions: delete | activate | deactivate | feature | unfeature | bestSellerOn | bestSellerOff | flashOn | flashOff |
 //            setStock (value: whole number) | setCategory (value: slug or "") |
 //            priceChange (value: percent, e.g. -10 or 15) | saleStart (value: percent off, 1–90) | saleEnd
 //   Either `ids` (max 5000) or `query` (every product matching the admin list filters) picks the products.
@@ -52,7 +52,7 @@ const discountStage = {
 async function bulkProducts(req, res) {
   const body = req.body || {};
   const action = v.oneOf(body.action, "action", [
-    "delete", "activate", "deactivate", "feature", "unfeature", "flashOn", "flashOff",
+    "delete", "activate", "deactivate", "feature", "unfeature", "bestSellerOn", "bestSellerOff", "flashOn", "flashOff",
     "setStock", "setCategory", "priceChange", "saleStart", "saleEnd",
   ], { required: true });
   const filter = await selection(body);
@@ -64,6 +64,7 @@ async function bulkProducts(req, res) {
   const flags = {
     activate: { is_active: true }, deactivate: { is_active: false },
     feature: { featured: true }, unfeature: { featured: false },
+    bestSellerOn: { best_seller: true }, bestSellerOff: { best_seller: false },
     flashOn: { flash_sale: true }, flashOff: { flash_sale: false },
   };
 
@@ -125,6 +126,7 @@ const COLUMNS = [
   ["Image", (p) => (typeof p.image === "string" ? p.image : "")],
   ["Images", (p) => (Array.isArray(p.images) ? p.images.join("\n") : "")],
   ["Featured", (p) => (p.featured ? "yes" : "no")],
+  ["Best seller", (p) => (p.best_seller ? "yes" : "no")],
   ["Flash sale", (p) => (p.flash_sale ? "yes" : "no")],
   ["Active", (p) => (p.is_active === false ? "no" : "yes")],
   ["Rating", (p) => Number(p.rating) || 0],
