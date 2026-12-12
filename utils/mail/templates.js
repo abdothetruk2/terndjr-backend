@@ -32,7 +32,7 @@ const W = {
     order: "Bestellung", item: "Artikel", subtotal: "Zwischensumme", shipping: "Versand", free: "kostenlos", discount: "Rabatt", total: "Gesamtsumme",
     vatIncluded: "Alle Preise inkl. gesetzlicher MwSt.",
     vatSmallBusiness: "Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.",
-    gift: "Geschenk",
+    gift: "Geschenk", giftIncluded: "liegt dem Paket gratis bei",
     address: "Lieferadresse", payment: "Zahlungsart",
     methods: { cash: "Zahlung bei Lieferung", card: "Karte", bank_transfer: "Überweisung (Vorkasse)", stripe: "Online-Zahlung (Stripe)", paypal: "PayPal", mollie: "Online-Zahlung (Mollie)" },
     paid: "bezahlt",
@@ -72,7 +72,7 @@ const W = {
     order: "Order", item: "Item", subtotal: "Subtotal", shipping: "Shipping", free: "free", discount: "Discount", total: "Total",
     vatIncluded: "All prices include statutory VAT.",
     vatSmallBusiness: "No VAT is charged (small business, § 19 UStG).",
-    gift: "Gift",
+    gift: "Gift", giftIncluded: "free, packed with your order",
     address: "Delivery address", payment: "Payment method",
     methods: { cash: "Cash on delivery", card: "Card", bank_transfer: "Bank transfer (prepayment)", stripe: "Online payment (Stripe)", paypal: "PayPal", mollie: "Online payment (Mollie)" },
     paid: "paid",
@@ -235,7 +235,7 @@ function orderBlocks(order, ctx) {
     {
       type: "items",
       rows: (order.items || []).map((item) => [
-        `${nameOf(item.name, ctx.lang)}${item.isGift ? ` (${w.gift})` : ""}`,
+        nameOf(item.name, ctx.lang),
         item.quantity,
         money.base((Number(item.price) || 0) * (Number(item.quantity) || 0)),
       ]),
@@ -246,6 +246,7 @@ function orderBlocks(order, ctx) {
         [w.subtotal, money.total("subtotal", order.subtotal)],
         [w.shipping, Number(order.shippingFee) > 0 ? money.total("shippingFee", order.shippingFee) : w.free],
         Number(order.discount) > 0 && [w.discount, `− ${money.total("discount", order.discount)}`],
+        order.freeGift === true && [w.gift, w.giftIncluded], // config/offers.js giftFrom
         [w.total, money.total("total", order.totalPrice), true],
       ],
     },

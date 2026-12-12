@@ -1,0 +1,513 @@
+@import "tailwindcss";
+
+/* short: screens with little height (phones held sideways), e.g. short:hidden */
+@custom-variant short (@media (max-height: 520px));
+
+/* ==============================
+   THEME
+============================== */
+
+@theme {
+  /* Primary - trend gr purple (logo / hero). 600-900 follow the hero's purples. */
+  --color-primary: var(--color-primary-500);
+  --color-primary-50: rgb(250 245 253);
+  --color-primary-100: rgb(243 231 250);
+  --color-primary-200: rgb(231 208 244);
+  --color-primary-300: rgb(208 166 230);
+  --color-primary-400: rgb(160 82 201);
+  --color-primary-500: #4e0d6c;
+  --color-primary-600: rgb(107 21 148);
+  --color-primary-700: rgb(91 16 125);
+  --color-primary-800: rgb(74 14 110);
+  --color-primary-900: rgb(56 9 84);
+
+  /* Secondary - Navy */
+  --color-secondary: rgb(17 26 46);
+  --color-secondary-800: rgb(29 41 64);
+  --color-secondary-900: rgb(17 26 46);
+  --color-secondary-950: rgb(11 18 32);
+
+  /* Accent - the logo's green (Admin > Appearance can change it) */
+  --color-accent: #8ac926;
+
+  /* Sale badges (discount %) */
+  --color-sale: #e11d48;
+
+  /* Background */
+  --color-surface: rgb(246 247 251);
+
+  /* Muted text: a little darker than Tailwind's slate-500 (#62748e), so small grey text
+     reaches the 4.5:1 contrast of WCAG AA on white, the page background and tinted panels */
+  --color-slate-500: #58697f;
+
+  /* Shadows */
+  --shadow-card: 0 4px 18px rgb(17 26 46 / 8%);
+  --shadow-soft: 0 8px 30px rgb(15 23 42 / 6%);
+}
+
+
+/* ==============================
+   LAYERS (z-index), lowest to highest
+   30   admin sidebar
+   40   sticky header, phone bottom navigation
+   60   drawer backdrop      61  drawer panel (side menu, categories, admin menu)
+   70   dialogs (Quick View, confirmations, admin forms)
+   80   notifications (toasts, "Added to cart")
+============================== */
+
+/* ==============================
+   BASE
+============================== */
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-surface text-slate-900 antialiased;
+  }
+
+  button {
+    @apply cursor-pointer;
+  }
+
+  /* Long words (German compounds such as "Geschäftsbedingungen", long product or category
+     names) never stick out of a heading on a narrow phone: German headings hyphenate,
+     and a word that still doesn't fit breaks */
+  h1, h2, h3 {
+    overflow-wrap: break-word;
+  }
+
+  :is(h1, h2, h3):lang(de) {
+    hyphens: auto;
+  }
+}
+
+
+/* ==============================
+   LAYOUT
+============================== */
+
+@layer components {
+
+  .container-page {
+    @apply max-w-7xl mx-auto px-4 sm:px-6 2xl:max-w-[90rem];
+  }
+
+  /* A long section further down the page: the browser lays it out and paints it only when
+     it comes near the screen, not with the first page (once shown, it keeps its real size).
+     Its contents are clipped to it, and position: fixed inside it would follow it: dialogs
+     and drawers are rendered in <body> (createPortal). */
+  .render-later {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 900px;
+  }
+
+  .card {
+    @apply bg-white rounded-2xl border border-slate-200 shadow-card;
+  }
+
+  .tile {
+    @apply p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs;
+  }
+
+  .divider {
+    @apply flex-1 h-px bg-slate-200;
+  }
+
+
+  /* ==============================
+     BUTTONS
+  ============================== */
+
+  .btn,
+  .btn-primary,
+  .btn-secondary,
+  .btn-light,
+  .btn-outline,
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2
+           px-5 py-2.5 rounded-xl text-sm font-bold
+           transition-colors disabled:opacity-50
+           disabled:pointer-events-none;
+  }
+
+  .btn-primary {
+    @apply bg-primary-500 hover:bg-primary-600 text-white;
+  }
+
+  .btn-secondary {
+    @apply bg-secondary hover:bg-primary-500 text-white;
+  }
+
+  .btn-light {
+    @apply bg-slate-100 hover:bg-slate-200 text-slate-800;
+  }
+
+  .btn-outline {
+    @apply border border-slate-200 bg-white
+           hover:bg-slate-50 text-slate-700;
+  }
+
+  .btn-ghost {
+    @apply bg-white/10 hover:bg-white/20
+           border border-white/40 text-white backdrop-blur-md;
+  }
+
+  .btn-sm {
+    @apply px-4 py-2 text-xs;
+  }
+
+  .btn-lg {
+    @apply px-6 py-3 text-base;
+  }
+
+  .btn-icon {
+    @apply inline-flex items-center justify-center p-1.5
+           rounded-full text-slate-500 hover:bg-slate-100;
+  }
+
+  .btn-qty {
+    @apply p-1 text-slate-600 hover:text-slate-950;
+  }
+
+  .btn-delete {
+    @apply p-0.5 text-slate-400 hover:text-rose-500;
+  }
+
+  .btn-wish {
+    @apply absolute flex items-center justify-center
+           rounded-full bg-white/90 hover:bg-white
+           shadow-sm transition-transform active:scale-90;
+  }
+
+  .btn-glow {
+    @apply shadow-md shadow-primary-500/20;
+  }
+
+
+  /* ==============================
+     LINKS
+  ============================== */
+
+  .link-primary {
+    @apply inline-flex items-center gap-1
+           font-bold text-primary-600 hover:text-primary-700;
+  }
+
+  .link-muted {
+    @apply hover:text-white transition-colors;
+  }
+
+
+  /* ==============================
+     FORMS
+  ============================== */
+
+  .input,
+  .input-with-icon {
+    @apply w-full px-3 py-2.5 rounded-xl bg-white
+           border border-slate-200 text-sm text-slate-900
+           placeholder:text-slate-400 outline-none
+           focus:border-primary-500 transition-colors;
+  }
+
+  .input-with-icon {
+    @apply ps-10;
+  }
+
+  .input-icon {
+    @apply absolute start-3.5 top-1/2 -translate-y-1/2
+           w-4 h-4 text-slate-400 pointer-events-none;
+  }
+
+
+  /* ==============================
+     BADGES
+  ============================== */
+
+  .badge,
+  .badge-primary,
+  .badge-secondary {
+    @apply inline-flex items-center px-2 py-0.5
+           rounded-md text-[11px] font-extrabold;
+  }
+
+  .badge-primary {
+    @apply bg-primary-500 text-white;
+  }
+
+  .badge-secondary {
+    @apply bg-secondary text-white;
+  }
+
+  .count-badge {
+    @apply absolute min-w-[18px] h-[18px] px-1
+           rounded-full flex items-center justify-center
+           bg-primary-500 text-white text-[10px] font-extrabold;
+  }
+
+
+  /* ==============================
+     CHIPS
+  ============================== */
+
+  .chip,
+  .chip-light,
+  .chip-primary {
+    @apply px-3 py-1 rounded-full text-xs font-medium transition-colors;
+  }
+
+  .chip-light {
+    @apply bg-slate-100 hover:bg-slate-200 text-slate-700;
+  }
+
+  .chip-primary {
+    @apply bg-primary-50 hover:bg-primary-100 text-primary-700;
+  }
+
+
+  /* ==============================
+     TABS
+  ============================== */
+
+  .tab,
+  .tab-active,
+  .tab-idle {
+    @apply px-4 py-2 rounded-xl text-xs sm:text-sm
+           font-bold whitespace-nowrap transition-all;
+  }
+
+  .tab-active {
+    @apply bg-primary-500 text-white shadow-sm;
+  }
+
+  .tab-idle {
+    @apply bg-white border border-slate-200
+           text-slate-700 hover:border-slate-300;
+  }
+
+
+  /* ==============================
+     TYPOGRAPHY
+  ============================== */
+
+  .heading {
+    @apply font-extrabold text-slate-900;
+  }
+
+  .text-muted {
+    @apply text-xs text-slate-500;
+  }
+
+  .eyebrow {
+    @apply text-[11px] font-semibold uppercase
+           tracking-wide text-slate-500;
+  }
+
+  .price {
+    @apply font-extrabold text-primary-600;
+  }
+
+  .price-old {
+    @apply text-slate-500 line-through;
+  }
+
+
+  /* ==============================
+     ICONS
+  ============================== */
+
+  .icon-box,
+  .icon-box-primary,
+  .logo-mark {
+    @apply inline-flex items-center justify-center
+           shrink-0 rounded-xl;
+  }
+
+  .icon-box-primary {
+    @apply bg-primary-50 text-primary-600;
+  }
+
+  .logo-mark {
+    @apply w-9 h-9 bg-primary-500 text-white;
+  }
+
+
+  /* ==============================
+     MODALS & DRAWERS
+  ============================== */
+
+  .overlay {
+    @apply fixed inset-0 z-50 flex items-center
+           justify-center p-4 bg-secondary/60 backdrop-blur-sm;
+  }
+
+  .modal {
+    @apply w-full bg-white rounded-3xl shadow-2xl
+           border border-slate-200;
+  }
+
+  .drawer-overlay {
+    @apply fixed inset-0 z-50 flex justify-end
+           bg-secondary/50 backdrop-blur-[2px];
+  }
+
+  .drawer {
+    @apply w-full max-w-md h-full flex flex-col
+           bg-white shadow-2xl;
+  }
+
+  .drawer-header {
+    @apply px-5 py-4 border-b border-slate-200
+           flex items-center justify-between;
+  }
+
+  .empty-state {
+    @apply flex-1 p-8 flex flex-col
+           items-center justify-center text-center;
+  }
+
+
+  /* ==============================
+     PRODUCTS
+  ============================== */
+
+  .product-img {
+    @apply w-full h-full object-cover cursor-pointer
+           transition-transform duration-300
+           group-hover:scale-105;
+  }
+
+  .thumb {
+    @apply w-20 h-20 rounded-xl object-cover
+           bg-slate-100 shrink-0;
+  }
+
+  .list-item {
+    @apply flex gap-3.5 pb-4 border-b border-slate-100;
+  }
+
+}
+
+
+/* ==============================
+   UTILITIES
+============================== */
+
+@layer utilities {
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+}
+
+
+
+.active{
+
+@apply px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition-all;
+
+}
+
+/* Entrance animations for dialogs and notifications (animate-[name_duration_easing]) */
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes dialog-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* The gift button (welcome gift): pops in, then the gift wiggles (motion-safe: only for
+   visitors who don't ask for less motion) */
+@keyframes gift-pop {
+  0% { opacity: 0; transform: translateY(16px) scale(0.6); }
+  60% { opacity: 1; transform: translateY(-3px) scale(1.06); }
+  100% { opacity: 1; transform: none; }
+}
+
+@keyframes gift-wiggle {
+  0%, 100% { transform: rotate(0); }
+  20% { transform: rotate(-14deg); }
+  40% { transform: rotate(10deg); }
+  60% { transform: rotate(-6deg); }
+  80% { transform: rotate(3deg); }
+}
+
+/* Respect users who prefer less motion */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  [class*="animate-[fade-in"],
+  [class*="animate-[dialog-in"],
+  [class*="animate-[toast-in"] {
+    animation: none !important;
+  }
+}
+/* ==============================
+   LANGUAGES & RIGHT-TO-LEFT
+============================== */
+
+/* Arabic text gets a font that has Arabic letters (loaded only for Arabic) */
+html[lang="ar"] body {
+  font-family: "Noto Kufi Arabic", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Arrows that mean "forward"/"back" point the other way in right-to-left text.
+   :dir() follows the nearest dir attribute, so a part kept LTR stays as it is. */
+.lucide-chevron-right:dir(rtl),
+.lucide-chevron-left:dir(rtl),
+.lucide-arrow-right:dir(rtl),
+.lucide-arrow-left:dir(rtl),
+.lucide-chevrons-right:dir(rtl),
+.lucide-chevrons-left:dir(rtl),
+.lucide-move-right:dir(rtl),
+.lucide-arrow-up-right:dir(rtl) {
+  transform: scaleX(-1);
+}
+
+/* Prices, codes, e-mail addresses and phone numbers stay left-to-right inside Arabic text */
+[dir="rtl"] input[type="email"],
+[dir="rtl"] input[type="tel"],
+[dir="rtl"] input[type="url"] {
+  direction: ltr;
+  text-align: right;
+}
+
+/* ...and such a field with an icon keeps its room for the icon on the right, where the icon
+   is in Arabic (ps-10 alone would now leave the room on the left, under the text) */
+[dir="rtl"] :is(input[type="email"], input[type="tel"], input[type="url"]):is(.ps-10, .input-with-icon) {
+  padding-left: 0.75rem;
+  padding-right: 2.5rem;
+}
+
+/* Google AdSense: no ads on checkout, cart, account and legal pages, or for admins
+   (src/utils/adsense.js sets the class; the ad code stays loaded in the single-page app) */
+html.no-ads ins.adsbygoogle,
+html.no-ads .google-auto-placed {
+  display: none !important;
+}
+
+/* Printing a legal page or a receipt: only the page content */
+@media print {
+  header, footer, [data-print-hide] {
+    display: none !important;
+  }
+}

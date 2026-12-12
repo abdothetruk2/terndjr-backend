@@ -3,7 +3,7 @@
   "title": "Order webhook",
   "version": "1.0.0",
   "description": "Sends every new order as JSON to a URL (Zapier, Make, n8n, Slack, your own server). Signed with HMAC-SHA256 when a secret is set.",
-  "author": "trend gr",
+  "author": "trend-gr",
   "enabledByDefault": false,
   "settings": [
     { "key": "url", "label": "Webhook URL", "type": "url", "help": "https://… that accepts a POST with JSON" },

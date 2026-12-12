@@ -7,7 +7,7 @@ const http = require("node:http");
 const express = require("express");
 const httpError = require("../utils/httpError");
 const { unwrapLink, cookieJar } = require("../utils/remoteMedia");
-const { productFromPage, isCaptchaPage, pageAddress } = require("../utils/pageProduct");
+const { productFromPage, isCaptchaPage, pageAddress, shopifyToProduct } = require("../utils/pageProduct");
 const { productFromHtml, refusal } = require("../controllers/productFromUrlController");
 
 test("httpError: messages are shown, except for a 500 (a fault of this server)", () => {
@@ -149,4 +149,102 @@ test("from-html: clear answers for empty, non-HTML, address-less and bot-check c
   assert.match(check.data.message, /^This is the code of a security check/);
   const nothing = await postHtml({ html: "<html><body><p>Hello</p></body></html>", url: "https://shop.example/p/1" });
   assert.deepEqual(nothing, { status: 422, data: { message: "No product details were found on this page" } });
+});
+
+test("shopifyToProduct: public .js JSON (cents, first available variant) and Admin API shape", () => {
+  const p = shopifyToProduct({
+    title: "Moon Lamp", description: "<p>A <b>soft</b> lamp</p>", vendor: "Lumi", currency: "EUR",
+    images: [{ src: "https://cdn.shopify.com/a.jpg" }, "https://cdn.shopify.com/b.jpg"],
+    variants: [
+      { price: 2499, compare_at_price: 3299, sku: "ML-1", available: false },
+      { price: 1999, compare_at_price: 3299, sku: "ML-2", available: true },
+    ],
+  });
+  assert.equal(p.name, "Moon Lamp");
+  assert.equal(p.description, "A soft lamp");
+  assert.equal(p.brand, "Lumi");
+  assert.deepEqual(p.price, { amount: 19.99, currency: "EUR" });
+  assert.deepEqual(p.oldPrice, { amount: 32.99, currency: "EUR" });
+  assert.equal(p.sku, "ML-2");
+  assert.equal(p.inStock, true);
+  assert.deepEqual(p.images, ["https://cdn.shopify.com/a.jpg", "https://cdn.shopify.com/b.jpg"]);
+  const a = shopifyToProduct({ title: "X", body_html: "<p>Hi</p>", vendor: "V", images: [{ src: "https://x/y.jpg" }], variants: [{ price: "12.50", compare_at_price: null, sku: "S1" }] });
+  assert.deepEqual(a.price, { amount: 12.5, currency: null });
+  assert.equal(a.oldPrice, null);
+  assert.equal(shopifyToProduct({ name: "No title field" }), null);
+});
+
+test("productFromPage: Shopify data-product-json embedded in the page", () => {
+  const json = JSON.stringify({ title: "Moon Lamp", description: "<p>Soft light</p>", vendor: "Lumi", images: [{ src: "https://cdn.shopify.com/moon.jpg" }], variants: [{ price: 2499, compare_at_price: 3299, sku: "ML-1", available: true }] });
+  const html = `<html lang="en"><head><title>Moon Lamp | Shop</title></head><body><script type="application/json" data-product-json>${json}</script></body></html>`;
+  const found = productFromPage(html, "https://shop.example/products/moon-lamp");
+  assert.equal(found.name, "Moon Lamp");
+  assert.equal(found.brand, "Lumi");
+  assert.equal(found.sku, "ML-1");
+  assert.deepEqual(found.price, { amount: 24.99, currency: null });
+  assert.deepEqual(found.oldPrice, { amount: 32.99, currency: null });
+  assert.deepEqual(found.images, ["https://cdn.shopify.com/moon.jpg"]);
+  assert.equal(found.via, "shopify-page");
+  assert.equal(found.productData, true);
+});
+
+test("productFromPage: AliExpress price from page data and CDN gallery", () => {
+  const html = `<meta property="og:title" content="USB Cable - AliExpress" />
+    <script>window._d_c_.DCData = {"priceText":"US $3.46","x":"https:\\/\\/ae01.alicdn.com\\/kf\\/S1.jpg_640x640.jpg"};</script>
+    <img src="https://ae01.alicdn.com/kf/S1.jpg_640x640.jpg" /><img src="https://ae01.alicdn.com/kf/S2.jpg" />`;
+  const found = productFromPage(html, "https://www.aliexpress.com/item/1005000000000001.html");
+  assert.equal(found.name, "USB Cable");
+  assert.deepEqual(found.price, { amount: 3.46, currency: "USD" });
+  assert.deepEqual(found.images, ["https://ae01.alicdn.com/kf/S1.jpg_640x640.jpg", "https://ae01.alicdn.com/kf/S2.jpg"]);
+  assert.equal(found.productData, true);
+});
+
+test("productFromPage: Alibaba gallery and price from page data", () => {
+  const html = `<meta property="og:title" content="Wholesale LED Strip Lights - Buy Product on Alibaba.com" />
+    <meta property="og:image" content="https://s.alicdn.com/@sc04/kf/Hmain.jpg_960x960.jpg" />
+    <script>{"minOfferPrice":1.25,"imgs":["https://s.alicdn.com/@sc04/kf/Ha.jpg_960x960.jpg","https://s.alicdn.com/@sc04/kf/Hb.jpg"]}</script>
+    <img src="https://s.alicdn.com/@sc04/kf/avatar-logo.png" />`;
+  const found = productFromPage(html, "https://www.alibaba.com/product-detail/Wholesale-LED_10000000000001.html");
+  assert.equal(found.name, "Wholesale LED Strip Lights");
+  assert.deepEqual(found.price, { amount: 1.25, currency: null });
+  assert.deepEqual(found.images, [
+    "https://s.alicdn.com/@sc04/kf/Hmain.jpg_960x960.jpg",
+    "https://s.alicdn.com/@sc04/kf/Ha.jpg_960x960.jpg",
+    "https://s.alicdn.com/@sc04/kf/Hb.jpg",
+  ]);
+});
+
+test("productFromPage: Instagram post photos from the page CDNs", () => {
+  const html = `<meta property="og:title" content="shop.handmade on Instagram: &quot;Handmade leather bag €45&quot;" />
+    <meta property="og:description" content="Handmade leather bag, full grain. €45 plus shipping" />
+    <meta property="og:image" content="https://scontent.cdninstagram.com/v/t51.2885-15/main.jpg?_nc_cat=1" />
+    <script>{"photo":"https:\\/\\/scontent.cdninstagram.com\\/v\\/t51.2885-15\\/second.jpg?_nc_cat=2","avatar":"https://scontent.cdninstagram.com/v/t51.2885-19/profile.jpg"}</script>`;
+  const found = productFromPage(html, "https://www.instagram.com/p/ABC123/");
+  assert.equal(found.name, "Handmade leather bag");
+  assert.deepEqual(found.price, { amount: 45, currency: "EUR" });
+  assert.equal(found.images[0], "https://scontent.cdninstagram.com/v/t51.2885-15/main.jpg?_nc_cat=1");
+  assert.ok(found.images.includes("https://scontent.cdninstagram.com/v/t51.2885-15/second.jpg?_nc_cat=2"));
+  assert.ok(!found.images.some((u) => u.includes("t51.2885-19")));
+});
+
+test("shopifyGraphqlToProduct: GraphQL Admin API shape (newer apps without REST)", () => {
+  const { shopifyGraphqlToProduct } = require("../utils/shopify");
+  const p = shopifyGraphqlToProduct({ data: { productByHandle: {
+    title: "Moon Lamp", descriptionHtml: "<p>Soft <b>light</b></p>", vendor: "Lumi",
+    variants: { edges: [
+      { node: { price: "24.90", compareAtPrice: { amount: "32.90" }, sku: "ML-1", availableForSale: false } },
+      { node: { price: "19.90", compareAtPrice: { amount: "32.90" }, sku: "ML-2", availableForSale: true } },
+    ] },
+    images: { edges: [{ node: { src: "https://cdn.shopify.com/a.jpg" } }] },
+  } } });
+  assert.equal(p.name, "Moon Lamp");
+  assert.equal(p.description, "Soft light");
+  assert.equal(p.brand, "Lumi");
+  assert.deepEqual(p.price, { amount: 19.9, currency: null });
+  assert.deepEqual(p.oldPrice, { amount: 32.9, currency: null });
+  assert.equal(p.sku, "ML-2");
+  assert.equal(p.inStock, true);
+  assert.deepEqual(p.images, ["https://cdn.shopify.com/a.jpg"]);
+  assert.equal(shopifyGraphqlToProduct({ data: { productByHandle: null } }), null);
+  assert.equal(shopifyGraphqlToProduct({ errors: [{ message: "no" }] }), null);
 });

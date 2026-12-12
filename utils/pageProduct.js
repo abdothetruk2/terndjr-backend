@@ -5,10 +5,13 @@
 // Sources, best first, field by field:
 //   1. structured data: JSON-LD schema.org Product / ProductGroup (Shopify, WooCommerce,
 //      Magento, Shopware and most shops publish it for Google)
-//   2. microdata (itemtype schema.org/Product, itemprop="name", "price"…)
-//   3. AliExpress: the product's photo list in the page's own data (DCData.imagePathList);
-//      its price and description load later in the browser, so they are not in the page
-//   4. Open Graph and product meta tags (og:title, product:price:amount…), then <title>
+//   2. Shopify's product JSON in the page (data-product-json; the live .js endpoint and
+//      Admin API are tried first for a pasted link, utils/shopify.js)
+//   3. microdata (itemtype schema.org/Product, itemprop="name", "price"…)
+//   4. AliExpress / Alibaba: prices and galleries in the page's own data blobs and CDN
+//      photo links (DCData.imagePathList, priceText, *.alicdn.com gallery paths)
+//   5. Open Graph and product meta tags (og:title, product:price:amount…), then <title>
+// Facebook / Instagram posts: title, description and photos as above (socialTitle)
 //
 // Ratings and reviews are never read: another shop's reviews must not appear as the store's own.
 const { attributesOf, decodeEntities } = require("./remoteMedia");
@@ -217,7 +220,10 @@ function aliExpressImages(html) {
 
 // "Wireless Earbuds - AliExpress 202192403", "Linen Shirt | Shop Name" -> the product's name
 function cleanTitle(title, siteName, host) {
-  let name = oneLine(title).replace(/\s*[-|–—]\s*AliExpress(\s+\d+)?\s*$/i, "");
+  let name = oneLine(title).replace(/\s*[-|–—]\s*AliExpress(\s+\d+)?\s*$/i, "")
+    // "Wholesale LED Strip Lights - Buy Product on Alibaba.com", "Lamp | Alibaba.com"
+    .replace(/\s*[-|–—·]\s*[^|]*\bon\s+(aliexpress|alibaba)(?:\.(?:com|us|ru|[a-z.]+))?\s*(?:\d+)?\s*$/i, "")
+    .replace(/\s*\|\s*(aliexpress|alibaba)(?:\.(?:com|[a-z.]+))?\s*$/i, "");
   const site = oneLine(siteName || "").replace(/\.$/, "");
   const hostName = host.replace(/^www\./, "").split(".")[0];
   for (const candidate of [site, hostName].filter((s) => s && s.length > 1)) {
@@ -422,6 +428,100 @@ function breadcrumbCategory(html, productName) {
   return null;
 }
 
+// ---------------------------------------------------------------- Shopify
+
+// A Shopify product as JSON: the public endpoint (GET /products/<handle>.js, prices in
+// cents) and Admin API products (prices as decimal strings) share this shape: title,
+// description / body_html, vendor, images[{src}], variants[{price, compare_at_price, sku}].
+// -> the same partial shape as fromJsonLd (currency stays null unless the page gives one)
+function shopifyToProduct(json, currency = null) {
+  if (!isObject(json) || typeof json.title !== "string" || !json.title.trim()) return null;
+  const cur = currencyOf(currency) || currencyOf(json.currency);
+  const money = (v) => {
+    if (typeof v === "number") return Number.isFinite(v) && v >= 0 ? Math.round(v) / 100 : null; // .js: cents
+    return parsePrice(v); // Admin API: "12.99"
+  };
+  const variants = list(json.variants).filter(isObject);
+  const available = (v) => v.available !== false && !(typeof v.inventory_quantity === "number" && v.inventory_quantity <= 0 && v.available === undefined);
+  const picked = variants.find(available) || variants[0] || null;
+  const amount = picked ? money(picked.price) : null;
+  const compare = picked ? money(picked.compare_at_price) : null;
+  const images = list(json.images).flatMap((im) => (typeof im === "string" ? [im] : isObject(im) && typeof im.src === "string" ? [im.src] : []));
+  return {
+    name: oneLine(json.title),
+    description: typeof json.description === "string" && json.description.trim() ? htmlToText(json.description)
+      : typeof json.body_html === "string" && json.body_html.trim() ? htmlToText(json.body_html) : null,
+    brand: typeof json.vendor === "string" && json.vendor.trim() ? oneLine(json.vendor) : null,
+    sku: picked && (typeof picked.sku === "string" || typeof picked.sku === "number") && String(picked.sku).trim() ? String(picked.sku).trim() : null,
+    price: amount ? { amount, currency: cur } : null,
+    oldPrice: amount && compare && compare > amount ? { amount: compare, currency: cur } : null,
+    inStock: variants.length ? variants.some(available) : null,
+    category: null,
+    images,
+    language: null,
+  };
+}
+
+// The product JSON a Shopify theme writes into the page (<script data-product-json> and
+// friends), for pages pasted by the admin and bulk reads (the single read prefers the
+// live .js endpoint / Admin API, controllers/productFromUrlController.js)
+function shopifyEmbedded(html) {
+  const patterns = [
+    /<script\b[^>]*\bdata-product-json\b[^>]*>([\s\S]*?)<\/script>/i,
+    /<script\b[^>]*\bid\s*=\s*["']?ProductJson[^"'>]*["']?[^>]*>([\s\S]*?)<\/script>/i,
+    /<script\b[^>]*\btype\s*=\s*["']application\/json["'][^>]*\bid\s*=\s*["']?product[-_]?json[^"'>]*["']?[^>]*>([\s\S]*?)<\/script>/i,
+  ];
+  for (const re of patterns) {
+    const m = String(html || "").match(re);
+    if (!m) continue;
+    try {
+      const product = shopifyToProduct(JSON.parse(decodeEntities(m[1].trim())));
+      if (product) return product;
+    } catch { /* not readable JSON: next pattern */ }
+  }
+  return null;
+}
+
+// Does this page come from a Shopify shop? (its CDN, its theme marker, or the shop domain)
+function isShopifyPage(html, host) {
+  return /\.myshopify\.com$/i.test(host || "") || /cdn\.shopify\.com|Shopify\.theme|shopify-section/i.test(String(html || "").slice(0, 800000));
+}
+
+// ---------------------------------------------------------------- marketplace page data
+
+// A price written inside the page's own data blobs (AliExpress "priceText": "US $3.46",
+// Alibaba "minOfferPrice": 1.2): the displayed price, where the meta tags hold none
+function blobPrice(html) {
+  const head = String(html || "").slice(0, 800000).replace(/\\\//g, "/");
+  for (const re of [/"(?:priceText|formattedPrice)"\s*:\s*"([^"]{1,60})"/, /"(?:salePrice|offerPrice)"\s*:\s*"(US\s*\$[^"]{1,40})"/]) {
+    const m = head.match(re);
+    if (m) { const p = priceFromText(m[1]); if (p) return p; }
+  }
+  const numeric = head.match(/"(?:minPrice|offerPriceMin|minOfferPrice|lowPrice)"\s*:\s*"?([\d]+(?:[.,]\d{1,2})?)"?/);
+  if (numeric) { const amount = parsePrice(numeric[1]); if (amount) return { amount, currency: null }; }
+  return null;
+}
+
+// Gallery photos written in the page (AliExpress / Alibaba CDN links, a Facebook or
+// Instagram post's photos): every photo link in the page data that matches `test`,
+// de-duplicated by path (the same photo appears in several sizes)
+function galleryImages(html, test) {
+  const head = String(html || "").slice(0, 800000).replace(/\\\//g, "/");
+  const out = [];
+  const seen = new Set();
+  for (const m of head.matchAll(/https?:\/\/[^\s"'\\<>]+/gi)) {
+    let u;
+    try { u = new URL(m[0].replace(/[),;]+$/, "")); } catch { continue; }
+    if (!/\.(jpe?g|png|webp)$/i.test(u.pathname) || !test(u)) continue;
+    const key = `${u.host}${u.pathname}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(u.href);
+    if (out.length >= MAX_IMAGES) break;
+  }
+  return out;
+}
+
 // ---------------------------------------------------------------- the product
 
 const languageOf = (code) => {
@@ -474,15 +574,18 @@ function productFromPage(html, pageUrl) {
   const url = new URL(pageUrl);
   const host = url.hostname.toLowerCase();
   const isAliExpress = /(^|\.)aliexpress\.(com|us|ru)$|(^|\.)aliexpress\.[a-z.]+$/.test(host);
+  const isAlibaba = /(^|\.)alibaba\.(com|[a-z.]+)$/.test(host);
   const ld = fromJsonLd(html);
   const md = fromMicrodata(html);
+  // Shopify themes write the product JSON into the page (exact prices, SKUs, photos)
+  const shop = /shopify/i.test(html) ? shopifyEmbedded(html) : null;
   const meta = metaTags(html);
   const first = (...keys) => keys.map((k) => meta[k]?.find((v) => v && v.trim())).find(Boolean) || null;
 
   const siteName = first("og:site_name");
   const titleTag = (html.match(/<title\b[^>]*>([\s\S]{0,500}?)<\/title>/i) || [])[1];
   const metaTitle = first("og:title", "twitter:title");
-  let name = ld.name || md.name || (metaTitle ? cleanTitle(metaTitle, siteName, host) : null) || (titleTag ? cleanTitle(titleTag, siteName, host) : null);
+  let name = ld.name || shop?.name || md.name || (metaTitle ? cleanTitle(metaTitle, siteName, host) : null) || (titleTag ? cleanTitle(titleTag, siteName, host) : null);
 
   // Facebook (post, photo, Marketplace) and Instagram: no shop data, only the share tags.
   // The crawler still gets them for public posts: the title often carries the product and
@@ -498,7 +601,7 @@ function productFromPage(html, pageUrl) {
 
   // AliExpress's page description is the site's slogan, not the product's
   const metaDescription = isAliExpress ? null : first("og:description", "twitter:description", "description");
-  let description = ld.description || md.description || (metaDescription ? htmlToText(metaDescription) : null);
+  let description = ld.description || shop?.description || md.description || (metaDescription ? htmlToText(metaDescription) : null);
   if (isSocial && description) {
     // Drop a leading "€25 · Like new ·" / "€25. " the seller's text starts with
     description = description.replace(/^\s*(from\s+)?[$€£¥]?\s*\d[\d\s.,]*\s*(USD|EUR|GBP|CHF|SEK|NOK|DKK|PLN|CZK|HUF|RON|BGN|AUD|CAD|kr)?\s*([·.\-–—]\s*){1,2}/i, "").trim() || description;
@@ -507,17 +610,31 @@ function productFromPage(html, pageUrl) {
 
   const metaAmount = parsePrice(first("product:price:amount", "og:price:amount", "product:sale_price:amount"));
   const metaPrice = metaAmount ? { amount: metaAmount, currency: currencyOf(first("product:price:currency", "og:price:currency", "product:sale_price:currency")) } : null;
-  const price = ld.price || md.price || metaPrice || socialPrice;
+  // AliExpress / Alibaba write the displayed price in their page data, not in meta tags
+  const marketPrice = (!ld.price && !shop?.price && !md.price && !metaPrice && (isAliExpress || isAlibaba)) ? blobPrice(html) : null;
+  const price = ld.price || shop?.price || md.price || metaPrice || marketPrice || socialPrice;
   const metaOld = parsePrice(first("product:original_price:amount"));
-  const oldPrice = ld.oldPrice || (metaOld && price && metaOld > price.amount
+  const oldPrice = ld.oldPrice || shop?.oldPrice || (metaOld && price && metaOld > price.amount
     ? { amount: metaOld, currency: currencyOf(first("product:original_price:currency")) || price.currency }
     : null);
 
-  // Photos: the product's own list where there is one; the page's share picture otherwise
+  // Photos: the product's own list where there is one; the page's share picture otherwise.
+  // Marketplace and social pages also write their gallery into the page data: AliExpress
+  // photos under /kf/ and Alibaba's under /imgextra/ on the Alicdn CDN, a post's photos on
+  // Facebook's / Instagram's CDNs (profile pictures and thumbnails left out)
   const shopImages = isAliExpress ? aliExpressImages(html) : [];
-  let images = ld.images?.length ? ld.images : md.images?.length ? md.images : [];
+  const extras = isAliExpress && !shopImages.length
+    ? galleryImages(html, (u) => /(^|\.)alicdn\.com$/i.test(u.host) && u.pathname.includes("/kf/"))
+    : isAlibaba
+      ? galleryImages(html, (u) => /(^|\.)alicdn\.com$/i.test(u.host) && (u.pathname.includes("/imgextra/") || u.pathname.includes("/kf/")) && !/(avatar|logo|icon|sprite)/i.test(u.pathname))
+      : isSocial
+        ? galleryImages(html, (u) => /(fbcdn\.net|cdninstagram\.com)$/i.test(u.host) && !/\/t51\.2885-19\//.test(u.pathname) && !/\/(s150x150|s320x320|p60x60)(\/|_)/.test(u.pathname))
+        : [];
+  let images = ld.images?.length ? ld.images : md.images?.length ? md.images : shop?.images?.length ? shop.images : [];
   images = [...shopImages, ...images];
   if (!images.length) images = [...(meta["og:image:secure_url"] || []), ...(meta["og:image"] || []), ...(meta["twitter:image"] || [])];
+  // A social post's share picture stays first; its other photos follow
+  if (extras.length) images = isSocial && images.length ? [images[0], ...extras, ...images.slice(1)] : [...images, ...extras];
   const seen = new Set();
   const photos = [];
   for (const raw of images) {
@@ -536,24 +653,27 @@ function productFromPage(html, pageUrl) {
 
   const htmlLang = (html.match(/<html\b[^>]*\blang\s*=\s*["']?([\w-]+)/i) || [])[1];
   const pageLanguage = languageOf(ld.language) || languageOf(htmlLang) || languageOf(first("og:locale"));
-  const brand = ld.brand || md.brand || (first("product:brand", "og:brand") ? oneLine(first("product:brand", "og:brand")) : null);
-  const sku = ld.sku || md.sku || (first("product:retailer_item_id") ? oneLine(first("product:retailer_item_id")) : null);
+  const brand = ld.brand || shop?.brand || md.brand || (first("product:brand", "og:brand") ? oneLine(first("product:brand", "og:brand")) : null);
+  const sku = ld.sku || shop?.sku || md.sku || (first("product:retailer_item_id") ? oneLine(first("product:retailer_item_id")) : null);
 
   return {
     site: host.replace(/^www\./, ""),
     language: STORE_LANGUAGES.includes(pageLanguage) ? pageLanguage : null,
     pageLanguage,
-    productData: Boolean(ld.name || ld.price || ld.images?.length || md.name || md.price || shopImages.length || metaPrice || (isSocial && (price || (name && photos.length && description)))),
+    productData: Boolean(ld.name || ld.price || ld.images?.length || md.name || md.price || shop?.name || shop?.price || shopImages.length || extras.length || marketPrice || metaPrice || (isSocial && (price || (name && photos.length && description)))),
     name: name ? name.slice(0, MAX_NAME).trim() || null : null,
     description: description ? description.slice(0, MAX_DESCRIPTION).trim() || null : null,
     brand: brand ? brand.slice(0, 100) : null,
     sku: sku ? sku.slice(0, 64) : null,
     category: ld.category || breadcrumbCategory(html, name),
-    inStock: ld.inStock ?? null,
+    inStock: ld.inStock ?? shop?.inStock ?? null,
+    // How a Shopify product was read (embedded JSON here; the live endpoints in
+    // productFromUrlController.js answer "shopify-json" / "shopify-api")
+    via: shop ? "shopify-page" : null,
     price: price || null,
     oldPrice: oldPrice && price && oldPrice.amount > price.amount ? oldPrice : null,
     images: photos,
   };
 }
 
-module.exports = { productFromPage, isCaptchaPage, pageAddress, parsePrice, htmlToText, cleanTitle, extractProductLinks, normalizeUrl, priceFromText, socialTitle };
+module.exports = { productFromPage, isCaptchaPage, pageAddress, parsePrice, htmlToText, cleanTitle, extractProductLinks, normalizeUrl, priceFromText, socialTitle, shopifyToProduct, shopifyEmbedded, isShopifyPage, blobPrice, galleryImages };
