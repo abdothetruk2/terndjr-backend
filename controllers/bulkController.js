@@ -3,7 +3,9 @@
 // POST /api/admin/products/bulk     { action, value?, ids?: [1,2], query?: { search, category, status, stock, flag, translation } }
 //   actions: delete | activate | deactivate | feature | unfeature | bestSellerOn | bestSellerOff | flashOn | flashOff |
 //            setStock (value: whole number) | setCategory (value: slug or "") |
-//            priceChange (value: percent, e.g. -10 or 15) | saleStart (value: percent off, 1–90) | saleEnd
+//            priceChange (value: percent, e.g. -10 or 15) | saleStart (value: percent off, 1–90) | saleEnd |
+//            translateMissing | seoFill (both fill empty texts only, at most 500 products per run;
+//            seoFill first writes missing SEO texts from the product data, utils/productSeo.js)
 //   Either `ids` (max 5000) or `query` (every product matching the admin list filters) picks the products.
 //   -> { action, matched, modified }
 // GET  /api/admin/products/export?format=xlsx|csv&<same filters as the list>
@@ -17,6 +19,9 @@ const baseHttpError = require("../utils/httpError");
 const v = require("../utils/validate");
 const events = require("../utils/events");
 const { adminFilter, toAdminJSON, isCategoryTag } = require("./productController");
+const { translateFields } = require("./translateController");
+const { planLocalize } = require("../utils/productSeo");
+const { readSettings } = require("./settingsController");
 
 const httpError = (status, message) => Object.assign(baseHttpError(status, message), { expose: true });
 const MAX_IDS = 5000;
@@ -49,15 +54,79 @@ const discountStage = {
   },
 };
 
+// translateMissing / seoFill: fill empty name, description and SEO texts in the store's
+// languages (utils/productSeo.js plans each product; identical source texts are translated
+// once, in batches of at most 10 fields). Existing texts are never overwritten. At most
+// 500 products per run, so a whole-catalogue fill runs in batches the admin can watch.
+const LOCALIZE_MAX = 500;
+async function localizeProducts(filter, seoOnly) {
+  const settings = await readSettings().catch(() => ({}));
+  const offered = (settings.localization?.languages || []).filter((l) => LANGS.includes(l));
+  const langs = offered.length ? offered : LANGS;
+  const docs = await Product.find(filter, { id: 1, name: 1, description: 1, seo: 1, brand: 1, price: 1 }).sort({ id: 1 }).lean();
+  const plans = docs.map((doc) => ({ doc, ...planLocalize(doc, langs, { seo: seoOnly }) }));
+
+  const groups = new Map(); // `${from}\0${text}` -> { from, text, targets }
+  for (const plan of plans) for (const job of plan.jobs) {
+    const key = `${job.from}\0${job.text}`;
+    if (!groups.has(key)) groups.set(key, { from: job.from, text: job.text, targets: new Set() });
+    groups.get(key).targets.add(job.lang);
+  }
+  const results = new Map(); // key -> { lang: text }
+  let firstError = null;
+  const byFrom = new Map();
+  for (const group of groups.values()) {
+    if (!byFrom.has(group.from)) byFrom.set(group.from, []);
+    byFrom.get(group.from).push(group);
+  }
+  for (const [from, list] of byFrom) {
+    for (let at = 0; at < list.length; at += 10) {
+      const chunk = list.slice(at, at + 10);
+      const to = [...new Set(chunk.flatMap((g) => [...g.targets]))];
+      try {
+        const { translations } = await translateFields(Object.fromEntries(chunk.map((g, i) => [`f${i}`, g.text])), from, to);
+        chunk.forEach((g, i) => {
+          const per = {};
+          for (const lang of to) { const v = translations?.[lang]?.[`f${i}`]; if (v) per[lang] = v; }
+          results.set(`${from}\0${g.text}`, per);
+        });
+      } catch (err) {
+        if (!firstError) firstError = err;
+        console.warn(`Bulk translation failed (from ${from}): ${err.message}`);
+      }
+    }
+  }
+
+  let modified = 0;
+  let filled = 0;
+  for (const plan of plans) {
+    const set = { ...plan.generated };
+    for (const job of plan.jobs) {
+      const v = results.get(`${job.from}\0${job.text}`)?.[job.lang];
+      if (v) set[job.path] = v;
+    }
+    if (!Object.keys(set).length) continue;
+    await Product.updateOne({ id: plan.doc.id }, { $set: set });
+    modified += 1;
+    filled += Object.keys(set).length;
+  }
+  const jobCount = plans.reduce((n, p) => n + p.jobs.length, 0);
+  if (!filled && jobCount && firstError) throw firstError;
+  return { modified, filled };
+}
+
 async function bulkProducts(req, res) {
   const body = req.body || {};
   const action = v.oneOf(body.action, "action", [
     "delete", "activate", "deactivate", "feature", "unfeature", "bestSellerOn", "bestSellerOff", "flashOn", "flashOff",
-    "setStock", "setCategory", "priceChange", "saleStart", "saleEnd",
+    "bogoOn", "bogoOff", "setStock", "setCategory", "priceChange", "saleStart", "saleEnd", "translateMissing", "seoFill",
   ], { required: true });
   const filter = await selection(body);
   const matched = await Product.countDocuments(filter);
   if (!matched) return res.json({ action, matched: 0, modified: 0 });
+  if ((action === "translateMissing" || action === "seoFill") && matched > LOCALIZE_MAX) {
+    throw httpError(400, "At most 500 products can be translated at once. Narrow the selection and run it again");
+  }
   const ids = (await Product.find(filter, { id: 1 }).lean()).map((p) => p.id);
 
   let modified = 0;
@@ -66,9 +135,13 @@ async function bulkProducts(req, res) {
     feature: { featured: true }, unfeature: { featured: false },
     bestSellerOn: { best_seller: true }, bestSellerOff: { best_seller: false },
     flashOn: { flash_sale: true }, flashOff: { flash_sale: false },
+    bogoOn: { bogo: true }, bogoOff: { bogo: false },
   };
 
-  if (action === "delete") {
+  let filled = 0;
+  if (action === "translateMissing" || action === "seoFill") {
+    ({ modified, filled } = await localizeProducts(filter, action === "seoFill"));
+  } else if (action === "delete") {
     modified = (await Product.deleteMany(filter)).deletedCount;
   } else if (flags[action]) {
     modified = (await Product.updateMany(filter, { $set: flags[action] })).modifiedCount;
@@ -104,7 +177,7 @@ async function bulkProducts(req, res) {
   }
 
   events.emit("products:bulk", { action, ids, value: body.value });
-  res.json({ action, matched, modified });
+  res.json({ action, matched, modified, ...((action === "translateMissing" || action === "seoFill") ? { filled } : {}) });
 }
 
 // ---------- export ----------

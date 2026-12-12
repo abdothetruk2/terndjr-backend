@@ -176,11 +176,11 @@ function cookieJar() {
 }
 
 // One GET, without following redirects -> the response (body not read yet)
-function get(url, accept, deadline, cookie = "") {
+function get(url, accept, deadline, cookie = "", extraHeaders = {}, { method = "GET", body = null } = {}) {
   return new Promise((resolve, reject) => {
     const lib = url.protocol === "https:" ? https : http;
     const req = lib.request(url, {
-      method: "GET",
+      method,
       lookup: safeLookup,
       agent: false, // a fresh connection: never reuse one to an address checked for another name
       timeout: Math.max(1000, deadline - Date.now()),
@@ -190,10 +190,14 @@ function get(url, accept, deadline, cookie = "") {
         "Accept-Encoding": "gzip, deflate, br",
         "Accept-Language": "en,de;q=0.8",
         ...(cookie ? { Cookie: cookie } : {}),
+        ...(body ? { "Content-Type": "application/json", "Content-Length": Buffer.byteLength(body) } : {}),
+        // Caller headers (a shop API token, utils/shopify.js): names and values checked
+        ...Object.fromEntries(Object.entries(extraHeaders || {}).filter(([k, v]) => /^[A-Za-z-]+$/.test(k) && typeof v === "string" && !/[\r\n]/.test(v))),
       },
     }, resolve);
     req.on("timeout", () => req.destroy(httpError(504, MESSAGES.timeout)));
     req.on("error", (err) => reject(networkError(err, url)));
+    if (body) req.write(body);
     req.end();
   });
 }
@@ -421,18 +425,23 @@ async function fetchRemoteMedia(address, options = {}) {
 
 // One safe download: redirects followed and checked, size and time limited.
 // -> { url, type, body } (body: Buffer; of a web page only the first MAX_PAGE_BYTES)
-async function download(rawUrl, { accept, allowVideo = false }) {
+async function download(rawUrl, { accept, allowVideo = false, headers = {}, method = "GET", payload = null }) {
   if (typeof rawUrl !== "string" || !rawUrl.trim()) throw httpError(400, MESSAGES.badUrl);
   const deadline = Date.now() + TIMEOUT_MS;
   const jar = cookieJar();
   let url = checkUrl(rawUrl);
   let res;
+  let currentMethod = method;
+  let currentBody = payload;
   for (let hop = 0; ; hop += 1) {
-    res = await get(url, accept, deadline, jar.header(url));
+    // Caller headers (an API token) go to the first address only, never across a redirect
+    res = await get(url, accept, deadline, jar.header(url), hop === 0 ? headers : {}, { method: currentMethod, body: currentBody });
     jar.store(url, res.headers);
     if ([301, 302, 303, 307, 308].includes(res.statusCode) && res.headers.location) {
       res.resume();
       if (hop >= MAX_REDIRECTS) throw withDetail(httpError(502, MESSAGES.redirects), url);
+      // A 307/308 keeps method and body; the others turn the request into a plain GET
+      if (![307, 308].includes(res.statusCode)) { currentMethod = "GET"; currentBody = null; }
       url = checkUrl(res.headers.location, url);
       continue;
     }
@@ -501,4 +510,12 @@ async function fetchPage(address) {
   throw httpError(415, MESSAGES.notPage);
 }
 
-module.exports = { fetchRemoteMedia, fetchPage, fullSizeVariant, unwrapLink, cookieJar, isPublicAddress, pageImages, attributesOf, decodeEntities, decodeText, detect, MESSAGES };
+// A JSON answer (a shop's product endpoint, utils/shopify.js), with the same safeguards
+// -> { url, text }: the caller parses. `headers` (an API token) go to the first address only.
+async function fetchJson(address, { headers = {}, method = "GET", body = null } = {}) {
+  const rawUrl = typeof address === "string" ? unwrapLink(address, "page") : address;
+  const { url, type, body: bytes } = await download(rawUrl, { accept: "application/json,text/plain;q=0.8,*/*;q=0.5", headers, method, payload: body });
+  return { url: url.href, text: decodeText(bytes, type) };
+}
+
+module.exports = { fetchRemoteMedia, fetchPage, fetchJson, fullSizeVariant, unwrapLink, cookieJar, isPublicAddress, pageImages, attributesOf, decodeEntities, decodeText, detect, MESSAGES };

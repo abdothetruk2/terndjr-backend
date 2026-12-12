@@ -206,7 +206,7 @@ async function cleanProductInput(body, { partial }) {
     out.image = image;
   }
   if (body.images !== undefined) out.images = cleanImages(body.images);
-  for (const flag of ["featured", "best_seller", "flash_sale", "is_active", "track_inventory"]) {
+  for (const flag of ["featured", "best_seller", "flash_sale", "bogo", "is_active", "track_inventory"]) {
     const value = v.boolean(body[flag], flag);
     if (value !== undefined) out[flag] = value;
   }
@@ -230,10 +230,10 @@ async function uniqueSlug(base, id) {
   return `${slug}-${id}`;
 }
 
-// GET /api/products?brand=&featured=true&best_seller=true&search=
+// GET /api/products?brand=&featured=true&best_seller=true&bogo=true&search=
 //   &category=&discounted=true&maxPrice=&ids=&sort=&page=&limit=
 async function getAllProducts(req, res) {
-  const { brand, featured, best_seller, search, category, discounted, maxPrice, ids, sort, page, limit } = req.query;
+  const { brand, featured, best_seller, bogo, search, category, discounted, maxPrice, ids, sort, page, limit } = req.query;
   const filter = { is_active: { $ne: false } };
 
   // ?ids=12,15,40 -> only these products (the cart refreshes its prices with it)
@@ -250,6 +250,8 @@ async function getAllProducts(req, res) {
   if (brand) filter.brand = String(brand);
   if (featured !== undefined) filter.featured = featured === "true";
   if (best_seller !== undefined) filter.best_seller = best_seller === "true";
+  // ?bogo=true -> only the products in the 1+1 offer (the home page's 1+1 row)
+  if (bogo === "true") filter.bogo = true;
   // Case-insensitive part of a word or phrase. Every store language is searched, so a
   // German or Arabic word finds the product too.
   const searchRx = search ? new RegExp(v.escapeRegex(String(search).trim()), "i") : null;
@@ -339,7 +341,7 @@ async function adminFilter(query = {}) {
   // "none" is the old name of "out"
   const stockParam = query.stock === "none" ? "out" : query.stock;
   const stock = v.oneOf(stockParam, "stock", Object.keys(STOCK_FILTERS));
-  const flag = v.oneOf(query.flag, "flag", ["featured", "best_seller", "flash", "discounted"]);
+  const flag = v.oneOf(query.flag, "flag", ["featured", "best_seller", "flash", "bogo", "discounted"]);
   const translation = v.oneOf(query.translation, "translation", Object.keys(TRANSLATION_FILTERS));
 
   const and = [];
@@ -358,6 +360,7 @@ async function adminFilter(query = {}) {
   if (flag === "featured") and.push({ featured: true });
   if (flag === "best_seller") and.push({ best_seller: true });
   if (flag === "flash") and.push({ flash_sale: true });
+  if (flag === "bogo") and.push({ bogo: true });
   if (flag === "discounted") and.push({ discount: { $gt: 0 } });
   if (translation) and.push(TRANSLATION_FILTERS[translation]);
   return and.length ? { $and: and } : {};

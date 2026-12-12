@@ -119,8 +119,10 @@ async function buildSitemap(base) {
       `    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(urlFor(path, ""))}"/>`,
     ].join("\n");
     for (const lang of ["", ...languages]) {
-      // The video's title and text in this address's language (English on the plain one)
+      // The video's title and text in this address's language (English on the plain one);
+      // the same name captions the product's photos (image sitemap)
       const videoTitle = textOf(name, lang) || path;
+      const caption = textOf(name, lang);
       const videoText = oneLineText(textOf(description, lang)).slice(0, 2048);
       const videoEntries = videos.length && poster ? videos.map((src) => [
         "    <video:video>",
@@ -137,7 +139,7 @@ async function buildSitemap(base) {
         `    <loc>${escapeXml(urlFor(path, lang))}</loc>`,
         lastmod ? `    <lastmod>${lastmod}</lastmod>` : null,
         alternates,
-        ...images.map((src) => `    <image:image><image:loc>${escapeXml(src)}</image:loc></image:image>`),
+        ...images.map((src) => `    <image:image><image:loc>${escapeXml(src)}</image:loc>${caption ? `<image:caption>${escapeXml(caption)}</image:caption>` : ""}</image:image>`),
         ...videoEntries,
         "  </url>",
       ].filter(Boolean).join("\n"));

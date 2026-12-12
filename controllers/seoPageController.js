@@ -7,7 +7,8 @@
 //   - <title>, meta description, robots, <html lang dir>;
 //   - canonical link and hreflang alternates (?lang=xx; the address without ?lang= is the
 //     x-default one), the same addresses as the sitemap and src/i18n/seo.js;
-//   - Open Graph tags (WhatsApp, Facebook and other previews don't run the app);
+//   - Open Graph tags with locale alternates, and Twitter card tags (WhatsApp, Facebook
+//     and other previews don't run the app);
 //   - structured data: Product (with its gallery videos as VideoObject) + BreadcrumbList on
 //     product pages, BreadcrumbList on category pages, Organization + WebSite on the homepage;
 //   - the store's own links as plain HTML in #root (buildFallback below): without them the
@@ -48,7 +49,7 @@ const LANGUAGES = {
   es: { dir: "ltr", ogLocale: "es_ES" },
 };
 const CODES = Object.keys(LANGUAGES);
-const SITE_NAME = "trend gr"; // src/config/site.js
+const SITE_NAME = "trend-gr"; // src/config/site.js
 const DESCRIPTION_MAX = 160; // src/i18n/seo.js toMetaDescription
 
 // Pages with fixed texts (the keys the pages give usePageMeta)
@@ -434,7 +435,13 @@ function headFor(page, { settings, lang, languages, explicit, base }) {
   meta("property", "og:description", description);
   meta("property", "og:site_name", siteName);
   meta("property", "og:locale", LANGUAGES[lang].ogLocale);
+  for (const code of languages) if (code !== lang) meta("property", "og:locale:alternate", LANGUAGES[code].ogLocale);
   meta("property", "og:image", image);
+  if (image) meta("property", "og:image:alt", title);
+  meta("name", "twitter:card", image ? "summary_large_image" : "summary");
+  meta("name", "twitter:title", title);
+  meta("name", "twitter:description", description);
+  meta("name", "twitter:image", image);
   if (page.jsonLd && !noindex) {
     const data = JSON.stringify({ "@context": "https://schema.org", "@graph": page.jsonLd }).replace(/</g, "\\u003c");
     tags.push(`<script type="application/ld+json" id="seo-jsonld">${data}</script>`);

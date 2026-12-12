@@ -36,7 +36,7 @@ function getClient() {
   return client;
 }
 
-const SYSTEM_PROMPT = `You translate product and category texts for trend gr, an online store (gadgets, beauty tools, jewelry, accessories, home essentials).
+const SYSTEM_PROMPT = `You translate product and category texts for trend-gr, an online store (gadgets, beauty tools, jewelry, accessories, home essentials).
 
 Translate each field faithfully and naturally for shoppers in the target language. Keep the meaning, facts, numbers, units, measurements, brand names, model numbers and SKUs exactly as they are; do not add claims or marketing that is not in the source. Keep line breaks. Lines shaped like "Label: value" are product specifications: translate both label and value and keep the "Label: value" shape. For Arabic, use Modern Standard Arabic and keep Latin digits. Keep product names concise, like a store listing title.
 
@@ -70,12 +70,42 @@ async function testDeepl(req, res) {
   res.json({ ok: true, sample, translations: { ar: translations.ar.sample, de: translations.de.sample }, usage });
 }
 
-async function translate(req, res) {
+// One translation run (at most 10 fields per service call; callers chunk bigger sets):
+// DeepL when a key is set, else Claude, else the free service, with the same fallbacks
+// as the route below. -> { translations: { [lang]: { [field]: text } }, provider, model }
+async function translateFields(fields, from, to) {
   const deepl = await useDeepl();
   if (!deepl && !useClaude() && !useFree()) {
     throw httpError(503, "Translation is turned off on the server (TRANSLATION_PROVIDER=off)");
   }
+  const keys = Object.keys(fields);
 
+  if (deepl) {
+    try {
+      const raw = await deeplTranslate(fields, from, to, deepl);
+      return { translations: keepRequested(raw, keys, to), provider: "deepl", model: null };
+    } catch (err) {
+      if (!useClaude() && !useFree()) throw err;
+      console.error("DeepL translation failed, using the next service:", err.message);
+    }
+  }
+
+  if (useClaude()) {
+    try {
+      const result = await claudeTranslate(fields, keys, from, to);
+      return { translations: result.translations, provider: "claude", model: result.model };
+    } catch (err) {
+      // A refusal or a too-long text would fail the same way elsewhere
+      if (!useFree() || err.status === 422) throw err;
+      console.error("Claude translation failed, using the free service:", err.message);
+    }
+  }
+
+  const raw = await freeTranslate(fields, from, to);
+  return { translations: keepRequested(raw, keys, to), provider: freeProviderName(), model: null };
+}
+
+async function translate(req, res) {
   const body = req.body;
   if (!v.isPlainObject(body)) throw httpError(400, "Request body must be a JSON object");
   const from = v.oneOf(body.from ?? "en", "from", Object.keys(LANGUAGE_NAMES), { required: true });
@@ -95,29 +125,8 @@ async function translate(req, res) {
   if (!keys.length) throw httpError(400, "Nothing to translate");
   if (keys.length > MAX_FIELDS) throw httpError(400, `At most ${MAX_FIELDS} fields at once`);
 
-  if (deepl) {
-    try {
-      const raw = await deeplTranslate(fields, from, to, deepl);
-      return res.json({ from, translations: keepRequested(raw, keys, to), provider: "deepl", model: null });
-    } catch (err) {
-      if (!useClaude() && !useFree()) throw err;
-      console.error("DeepL translation failed, using the next service:", err.message);
-    }
-  }
-
-  if (useClaude()) {
-    try {
-      const result = await claudeTranslate(fields, keys, from, to);
-      return res.json({ from, translations: result.translations, provider: "claude", model: result.model });
-    } catch (err) {
-      // A refusal or a too-long text would fail the same way elsewhere
-      if (!useFree() || err.status === 422) throw err;
-      console.error("Claude translation failed, using the free service:", err.message);
-    }
-  }
-
-  const raw = await freeTranslate(fields, from, to);
-  res.json({ from, translations: keepRequested(raw, keys, to), provider: freeProviderName(), model: null });
+  const { translations, provider, model } = await translateFields(fields, from, to);
+  res.json({ from, translations, provider, model });
 }
 
 // Keep only the requested languages and fields, as trimmed strings
@@ -190,4 +199,4 @@ async function claudeTranslate(fields, keys, from, to) {
   return { translations: keepRequested(parsed, keys, to), model: response.model };
 }
 
-module.exports = { translate, translationStatus, testDeepl };
+module.exports = { translate, translateFields, translationStatus, testDeepl };

@@ -57,9 +57,12 @@ Files and folders starting with `_` or `.` are skipped (`_template` is an exampl
 
 Setting types: `text`, `textarea`, `url`, `email`, `date`, `color`, `number`, `boolean`,
 `select` (with `options`), `image` (upload / media picker, saved as a path), `localized`
-(one text per store language, `{ en, ar, … }`; `multiline: true` for a text box; read it with
+(one text per store language, `{ en, ar, … }`, with a "Translate into all languages" button
+in the form; `multiline: true` for a text box; read it with
 `text(config.key)` from `useLanguage()`), `list` (one item per line, saved as a list of texts).
 `group: "Texts"` puts a heading above the fields of that group.
+`/admin/plugins?edit=<name>` opens a plugin's settings form directly (the announcement bar's
+admin-only pencil in the store links there).
 `"secret": true` keeps a value out of the public `/api/settings` answer and masks it in
 the dashboard (API keys, webhook secrets).
 

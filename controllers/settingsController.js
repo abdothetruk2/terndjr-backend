@@ -23,8 +23,17 @@ const DEFAULTS = Object.freeze({
   ...SCHEMA_DEFAULTS,
   banner: {
     mode: "default", // default | custom | hidden
-    heightDesktop: 520,
-    heightMobile: 420,
+    // Size per device: phone (<640px), tablet (640-1023), laptop (1024-1279), desktop (1280+).
+    // Heights in px, widths in % of the page content (100 = full width).
+    // Built-in banner: heightMobile is the phone total (text block + picture).
+    heightDesktop: 300,
+    heightLaptop: 275,
+    heightTablet: 215,
+    heightMobile: 260,
+    widthDesktop: 100,
+    widthLaptop: 100,
+    widthTablet: 100,
+    widthMobile: 100,
     autoplay: true,
     interval: 6,
     slides: [],
@@ -165,7 +174,13 @@ function cleanBanner(body) {
   return {
     mode: v.oneOf(body.mode ?? d.mode, "banner.mode", ["default", "custom", "hidden"]),
     heightDesktop: int(body.heightDesktop, "banner.heightDesktop", 160, 900, d.heightDesktop),
+    heightLaptop: int(body.heightLaptop, "banner.heightLaptop", 160, 900, d.heightLaptop),
+    heightTablet: int(body.heightTablet, "banner.heightTablet", 160, 900, d.heightTablet),
     heightMobile: int(body.heightMobile, "banner.heightMobile", 120, 900, d.heightMobile),
+    widthDesktop: int(body.widthDesktop, "banner.widthDesktop", 50, 100, d.widthDesktop),
+    widthLaptop: int(body.widthLaptop, "banner.widthLaptop", 50, 100, d.widthLaptop),
+    widthTablet: int(body.widthTablet, "banner.widthTablet", 50, 100, d.widthTablet),
+    widthMobile: int(body.widthMobile, "banner.widthMobile", 50, 100, d.widthMobile),
     autoplay: body.autoplay === undefined ? d.autoplay : v.boolean(body.autoplay, "banner.autoplay"),
     interval: int(body.interval, "banner.interval", 2, 30, d.interval),
     slides: slides.map((slide, i) => {
@@ -175,6 +190,8 @@ function cleanBanner(body) {
       return {
         image: image(slide.image, `slides[${i}].image`),
         mobileImage: image(slide.mobileImage, `slides[${i}].mobileImage`),
+        // Image alt text per language (SEO + screen readers); falls back to the slide title
+        alt: localizedShort(slide.alt, `slides[${i}].alt`, 150),
         title: localizedShort(slide.title, `slides[${i}].title`, 120),
         subtitle: localizedShort(slide.subtitle, `slides[${i}].subtitle`, 240),
         buttonText: localizedShort(slide.buttonText, `slides[${i}].buttonText`, 40),
@@ -368,12 +385,60 @@ async function addFacebookPage(doc) {
   if (result.modifiedCount && set["social.facebook"]) console.log("Facebook page added to the social links (Admin > Appearance > Footer)");
 }
 
+// Once: banner sizes per device (Admin > Appearance > Banner). Custom slides keep their
+// old meaning (mobile height below 1024px, desktop from 1024px): tablet gets the mobile
+// height, laptop the desktop one. The built-in banner ignored the heights before (fixed
+// 215/275/300px there, about 300px total on phones), so it gets those sizes; heights that
+// are still exactly the old defaults (520/420) were never really chosen and become the
+// new defaults. Widths need no write: merged() fills them with 100.
+async function addBannerSizes(doc) {
+  if (doc.migrations?.bannerResponsive) return;
+  const set = { "migrations.bannerResponsive": true };
+  const b = doc.banner || {};
+  const has = (k) => b[k] !== undefined && b[k] !== null && b[k] !== "";
+  if (b.mode === "custom") {
+    if (!has("heightTablet") && has("heightMobile")) set["banner.heightTablet"] = b.heightMobile;
+    if (!has("heightLaptop") && has("heightDesktop")) set["banner.heightLaptop"] = b.heightDesktop;
+  } else if (b.mode === "default" || b.mode === undefined) {
+    if (Number(b.heightDesktop) === 520 && Number(b.heightMobile) === 420) {
+      set["banner.heightDesktop"] = DEFAULTS.banner.heightDesktop;
+      set["banner.heightMobile"] = DEFAULTS.banner.heightMobile;
+    }
+    if (!has("heightTablet")) set["banner.heightTablet"] = DEFAULTS.banner.heightTablet;
+    if (!has("heightLaptop")) set["banner.heightLaptop"] = DEFAULTS.banner.heightLaptop;
+  }
+  const result = await Setting.collection.updateOne({ _id: doc._id, "migrations.bannerResponsive": { $exists: false } }, { $set: set });
+  if (result.modifiedCount && set["banner.heightTablet"] !== undefined) console.log("Banner sizes for phones, tablets, laptops and computers added (Admin > Appearance > Banner)");
+}
+
+// One-time: the phone band shrank (176px -> 132px), so the old 340px phone default
+// would render taller than before. Shops still on exactly that old default move to the
+// new compact 260px default; a hand-picked height is left alone.
+async function addCompactMobileHero(doc) {
+  if (doc.migrations?.compactMobileHero) return;
+  const b = doc.banner || {};
+  if ((b.mode === "default" || b.mode === undefined) && Number(b.heightMobile) === 340) {
+    const result = await Setting.collection.updateOne(
+      { _id: doc._id, "migrations.compactMobileHero": { $exists: false } },
+      { $set: { "banner.heightMobile": 260, "migrations.compactMobileHero": true } },
+    );
+    if (result.modifiedCount) console.log("Mobile banner height compacted to 260px (Admin > Appearance > Banner)");
+    return;
+  }
+  await Setting.collection.updateOne(
+    { _id: doc._id, "migrations.compactMobileHero": { $exists: false } },
+    { $set: { "migrations.compactMobileHero": true } },
+  );
+}
+
 // Start-up: one-time updates of saved settings. Moves the store languages saved in
 // `advanced` to `localization`, once.
 async function migrateSettings() {
   const doc = await Setting.findOne({ key: KEY }).lean();
   if (!doc) return;
   await addFacebookPage(doc);
+  await addBannerSizes(doc);
+  await addCompactMobileHero(doc);
   const legacy = legacyLanguages(doc);
   if (!Object.keys(legacy).length) return;
   const localization = cleanLocalization({ ...DEFAULTS.localization, ...legacy });

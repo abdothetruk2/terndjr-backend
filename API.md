@@ -1106,6 +1106,18 @@ imagesCopied, imagesFailed, message? }] }`, the same shape as `import/commit`. L
 **200** — `{ "storage": "local", "optimize": true, "maxImageBytes": 10485760, "maxVideoBytes": 52428800, "maxImageSize": 2000 }`
 (`optimize` is `false` when the image library could not load on the server: files are then stored unchanged.)
 
+### GET `/admin/apify/status` · POST `/admin/apify/test`
+
+`GET` **200** — `{ "enabled": true, "from": "settings" | "env" | null }`: is an Apify token in use (Admin > Sign-in &
+services, else `.env` `APIFY_TOKEN`).
+
+`POST { "token"?: "apify_api_…" }` checks a typed token before it is saved (without it, or with the mask `"••••••"`,
+the token in use). **200** — `{ "ok": true, "username": "…", "plan": "FREE", "usage": { "usedUsd": 0.42,
+"includedUsd": 5, "limitUsd": 5, "cycleEnd": "2026-12-31T23:59:59.999Z" } | null }` (`usage` is `null` when the token
+may not read it). Only these fields come back: never the account's email or proxy password. It reads Apify's
+`/users/me` and `/users/me/limits`, which cost no Apify credit. **400** when Apify refuses the token, **429** when
+Apify asks to slow down, **502/504** when Apify fails or doesn't answer.
+
 ### GET `/admin/translate/status`
 
 **200** — `{ "enabled": true, "provider": "claude" | "deepl" | "libretranslate" | "mymemory", "model": "claude-opus-5-5" | null }`.
@@ -1141,8 +1153,9 @@ Store appearance, edited in Admin > Appearance:
   "theme": { "primary": "#4e0d6c", "secondary": "#111a2e", "accent": "#8ac926", "background": "#f6f7fb",
              "font": "Plus Jakarta Sans", "headingFont": "", "fontScale": 100, "roundness": "default" },
   "branding": { "siteName": "", "logo": "", "logoHeight": 40, "showName": true, "favicon": "" },
-  "banner": { "mode": "default", "heightDesktop": 520, "heightMobile": 420, "autoplay": true, "interval": 6,
-              "slides": [{ "image": "uploads/x.jpg", "mobileImage": "", "title": { "en": "Sale" }, "subtitle": {},
+  "banner": { "mode": "default", "heightDesktop": 300, "heightLaptop": 275, "heightTablet": 215, "heightMobile": 260,
+              "widthDesktop": 100, "widthLaptop": 100, "widthTablet": 100, "widthMobile": 100, "autoplay": true, "interval": 6,
+              "slides": [{ "image": "uploads/x.jpg", "mobileImage": "", "alt": {}, "title": { "en": "Sale" }, "subtitle": {},
                            "buttonText": { "en": "Shop now" }, "buttonLink": "/shop", "align": "start",
                            "textColor": "light", "overlay": 35 }] },
   "customCode": { "enabled": true, "css": "", "head": "", "body": "" },
@@ -1153,8 +1166,9 @@ Store appearance, edited in Admin > Appearance:
 `GET /settings` (cached) also holds `plugins` (secret plugin settings removed). `PUT /admin/settings` takes any
 of `theme`, `branding`, `banner`, `customCode` (each replaces that whole section; max 1 MB body):
 colors are `#rrggbb`, fonts letters/digits/spaces (any Google Fonts name), `fontScale` 80–130, `roundness`
-`sharp|default|round`, `logoHeight` 20–120, banner `mode` `default|custom|hidden`, heights 160–900 (desktop) and
-120–900 (phone), up to 8 slides, slide links start with `/` or `http(s)://`. `customCode.css` max 50 000
+`sharp|default|round`, `logoHeight` 20–120, banner `mode` `default|custom|hidden`, heights per device (phone
+120–900, tablet/laptop/desktop 160–900), widths 50–100 (% of the page content), up to 8 slides, slide links
+start with `/` or `http(s)://`. `customCode.css` max 50 000
 characters, `head` / `body` max 20 000 (HTML; scripts run on the storefront for every visitor). The admin answer
 also has `defaults`.
 
@@ -1184,7 +1198,14 @@ More sections for the legal pages, payments and ads:
   provider can only be turned on with its keys (here or in `.env`), and at least one method must stay on.
   **This section is not in `GET /settings`**: checkout uses `GET /payments/options`.
 - `integrations` — also `adsense` (on/off) and `adsenseClient` (the AdSense publisher ID, `ca-pub-` + digits; needed
-  to turn ads on). The storefront loads the AdSense code on store pages only.
+  to turn ads on). The storefront loads the AdSense code on store pages only. Plus `shopifyStore` (a shop domain like
+  `your-shop.myshopify.com`) and `shopifyApiKey` (secret, a Shopify Admin API access token): with both, "Fill from a
+  product page" reads Shopify products through the Admin API (REST first, then GraphQL for newer apps whose tokens
+  REST refuses; `POST /admin/shopify/test` checks them); without them it uses each shop's public product JSON. The
+  product form's "Shopify advanced" fields can override domain and token for one import only (sent as `shopifyStore` /
+  `shopifyKey` with `POST /admin/products/from-url` and `/from-html`, never saved). Empty fields fall back to `.env` (`SHOPIFY_STORE`, `SHOPIFY_API_KEY`).
+  And `apifyToken` (secret, an Apify personal API token): the store owner's Apify account, for pages this server can't
+  read itself (`GET /admin/apify/status`, `POST /admin/apify/test`); empty falls back to `.env` `APIFY_TOKEN`.
 - `mail` — Admin > Sign-in & services > Email: `provider` (`""` = `MAIL_PROVIDER` from `.env`, else off; `off`,
   `smtp`, `brevo`, `resend`, `postmark`, `mailgun`, `sendgrid`), `from` (sender address), `fromName` (default: the
   store name), `replyTo` and `notify` (default: the store email), `smtpHost`, `smtpPort` (465 = SSL/TLS, 587 =
@@ -1204,7 +1225,10 @@ More sections for the legal pages, payments and ads:
 Actions: `activate`, `deactivate`, `feature`, `unfeature`, `bestSellerOn`, `bestSellerOff`, `flashOn`, `flashOff`, `delete`,
 `setStock` (value: whole number), `setCategory` (value: slug, or `""` for none; drops imported category tags),
 `priceChange` (value: percent, −90…500), `saleStart` (value: percent off 1…90; the regular price becomes
-`old_price`), `saleEnd` (price back to `old_price`). Discounts are recalculated. **200** — `{ action, matched, modified }`.
+`old_price`), `saleEnd` (price back to `old_price`). Discounts are recalculated. Two more actions fill empty texts
+only (existing texts stay), at most 500 products per run: `translateMissing` translates empty name/description/SEO
+languages from English (first text found), and `seoFill` first writes missing SEO titles/descriptions from the
+product data per language (then translates the rest); their answer also has `filled` (texts filled). **200** — `{ action, matched, modified }`.
 
 ### Export — GET `/admin/products/export?format=xlsx|csv&<list filters>`
 

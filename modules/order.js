@@ -56,12 +56,7 @@ const orderSchema = new mongoose.Schema({
       subtotal: {
         type: Number,
         required: true
-      },
-
-      // The customer marked this line as a gift (only a flag: no wrapping, no message, no
-      // fee). The same product as a gift and not as a gift is two lines. Older orders have
-      // no such field; they read as "not a gift".
-      isGift: { type: Boolean, default: false }
+      }
     }
   ],
 
@@ -98,6 +93,10 @@ const orderSchema = new mongoose.Schema({
     value: Number,
     welcome: Boolean // it was the welcome coupon (one per customer, whichever it is)
   },
+
+  // The products cost at least config/offers.js giftFrom (after the coupon): the packing
+  // team adds a free gift to the parcel. Set when the order is placed; older orders: false.
+  freeGift: { type: Boolean, default: false },
 
   totalPrice: {
     type: Number,

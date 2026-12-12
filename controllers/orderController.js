@@ -8,6 +8,7 @@ const events = require("../utils/events");
 const httpError = require("../utils/httpError");
 const v = require("../utils/validate");
 const { isTracked } = require("../utils/inventory");
+const OFFERS = require("../config/offers");
 
 const ORDER_STATUSES = Order.schema.path("status").enumValues;
 const PAYMENT_STATUSES = Order.schema.path("paymentStatus").enumValues;
@@ -70,21 +71,12 @@ function assertOwnerOrAdmin(order, user) {
 }
 
 // ---------------------------------------------------------------------------
-// The gift flag of an order line
-// ---------------------------------------------------------------------------
-
-// isGift of one requested item: true / false ("true" / "false" too); missing means false.
-// Only the flag is kept: giftWrap / giftMessage sent by an older storefront are ignored.
-const giftFlag = (item) => (item?.isGift === undefined || item?.isGift === null ? false : v.boolean(item.isGift, "isGift"));
-
-// ---------------------------------------------------------------------------
 // Pricing (shared by POST /orders/quote and POST /orders)
 // ---------------------------------------------------------------------------
 
 // Validates the requested items and loads their products in one query.
-// One line per product and gift flag: requests for the same product with the same flag
-// are merged, the same product as a gift and not as a gift stay two lines. Stock and the
-// quantity limit count every line of a product together.
+// One line per product: requests for the same product are merged. isGift / giftWrap /
+// giftMessage sent by an older storefront (the removed "This is a gift" switch) are ignored.
 // Every line comes back priced from the database; a line that can't be bought
 // has `problem` set ("no longer available", "only 2 left", "out of stock").
 async function loadLines(items) {
@@ -102,10 +94,9 @@ async function loadLines(items) {
     if (quantity > MAX_QUANTITY) throw httpError(400, `Quantity can be at most ${MAX_QUANTITY} per item`);
 
     const ref = item?.product;
-    const isGift = giftFlag(item);
-    if (typeof ref === "string" && /^[a-f\d]{24}$/i.test(ref)) wanted.push({ _id: ref, quantity, isGift });
+    if (typeof ref === "string" && /^[a-f\d]{24}$/i.test(ref)) wanted.push({ _id: ref, quantity });
     else if ((typeof ref === "number" || typeof ref === "string") && /^\d{1,12}$/.test(String(ref))) {
-      wanted.push({ id: Number(ref), quantity, isGift });
+      wanted.push({ id: Number(ref), quantity });
     } else throw httpError(400, `Invalid product reference: ${ref}`);
   }
 
@@ -123,23 +114,20 @@ async function loadLines(items) {
   const byObjectId = new Map(products.map((p) => [String(p._id), p]));
 
   const merged = new Map();
-  const totals = new Map(); // units of each product over all its lines
   for (const w of wanted) {
     const product = w.id !== undefined ? byId.get(w.id) : byObjectId.get(String(w._id));
     const ref = w.id ?? w._id;
-    const productKey = product ? String(product._id) : `missing:${ref}`;
-    const key = `${productKey}|${w.isGift ? "gift" : ""}`;
+    const key = product ? String(product._id) : `missing:${ref}`;
     const entry = merged.get(key);
     if (entry) entry.quantity += w.quantity;
-    else merged.set(key, { product, ref, productKey, quantity: w.quantity, isGift: w.isGift });
-    totals.set(productKey, (totals.get(productKey) || 0) + w.quantity);
+    else merged.set(key, { product, ref, quantity: w.quantity });
   }
 
-  return [...merged.values()].map(({ product, ref, productKey, quantity, isGift }) => {
-    const total = totals.get(productKey);
+  return [...merged.values()].map(({ product, ref, quantity }) => {
+    const total = quantity;
     if (total > MAX_QUANTITY) throw httpError(400, `Quantity can be at most ${MAX_QUANTITY} per item`);
     if (!product || product.is_active === false) {
-      return { ref, quantity, isGift, price: 0, subtotal: 0, available: false, code: "unavailable", problem: "This product is no longer available" };
+      return { ref, quantity, price: 0, subtotal: 0, available: false, code: "unavailable", problem: "This product is no longer available" };
     }
     const price = Number(product.price);
     if (!Number.isFinite(price)) throw httpError(500, `Product ${product.id} has an invalid price`);
@@ -156,7 +144,6 @@ async function loadLines(items) {
       ref,
       title,
       quantity,
-      isGift,
       price,
       subtotal: round2(price * quantity),
       tracked,
@@ -191,7 +178,7 @@ async function buildQuote(items, couponCode, { user = null } = {}) {
     }
   }
 
-  // One per product (its gift and plain lines share the same stock)
+  // One per product
   const problems = [];
   for (const line of lines) {
     const product = line.product?.id ?? line.ref;
@@ -208,6 +195,8 @@ async function buildQuote(items, couponCode, { user = null } = {}) {
     coupon,
     couponError,
     total: Math.max(0, round2(subtotal + SHIPPING_FEE - discount)),
+    // Products worth at least OFFERS.giftFrom after the coupon: a free gift in the parcel
+    freeGift: round2(subtotal - discount) >= OFFERS.giftFrom,
   };
 }
 
@@ -335,7 +324,6 @@ function quoteLineJSON(line) {
     price: line.price,
     quantity: line.quantity,
     subtotal: line.subtotal,
-    isGift: line.isGift,
     tracked: Boolean(line.tracked),
     stock: line.tracked ? line.stock : null,
     available: line.available,
@@ -348,7 +336,7 @@ function quoteLineJSON(line) {
 // ---------------------------------------------------------------------------
 
 // POST /api/orders/quote
-// Body: { items: [{ product, quantity, isGift? }], couponCode? }
+// Body: { items: [{ product, quantity }], couponCode? }
 // -> server prices, stock and totals.
 // Nothing is reserved; the checkout page shows this before the order is placed.
 async function quoteOrder(req, res) {
@@ -373,7 +361,7 @@ async function quoteOrder(req, res) {
 }
 
 // POST /api/orders
-// Body: { items: [{ product: <numeric id or _id>, quantity, isGift? }],
+// Body: { items: [{ product: <numeric id or _id>, quantity }],
 //         shippingAddress, paymentMethod?, notes?, couponCode?, currency? }
 // paymentMethod: cash (default) | bank_transfer | stripe | paypal | mollie — one that is
 // turned on in Admin > Payments. For the online ones the browser then asks
@@ -400,7 +388,6 @@ async function createOrder(req, res) {
     user: { id: String(req.user._id), email: req.user.email, username: req.user.username },
     items: quote.lines.map((line) => ({
       productId: line.product.id, name: line.product.name, sku: line.product.sku, price: line.price, quantity: line.quantity, subtotal: line.subtotal,
-      isGift: line.isGift,
     })),
     subtotal: quote.subtotal,
     shippingFee: quote.shippingFee,
@@ -434,7 +421,6 @@ async function createOrder(req, res) {
         price: line.price,
         quantity: line.quantity,
         subtotal: line.subtotal,
-        isGift: line.isGift,
       })),
       shippingAddress: address,
       paymentMethod,
@@ -445,6 +431,7 @@ async function createOrder(req, res) {
       discount: quote.discount,
       coupon: coupon ? { code: coupon.code, type: coupon.type, value: coupon.value, ...(welcomeUse && { welcome: true }) } : undefined,
       totalPrice: quote.total,
+      freeGift: quote.freeGift, // the packing team adds the free gift (see config/offers.js)
       currency: display
         ? {
           code: display.code,

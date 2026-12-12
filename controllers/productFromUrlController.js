@@ -13,6 +13,7 @@
 const httpError = require("../utils/httpError");
 const { fetchPage, unwrapLink, MESSAGES } = require("../utils/remoteMedia");
 const { productFromPage, isCaptchaPage, pageAddress } = require("../utils/pageProduct");
+const { fetchShopifyProduct, shopifyConfig, shopInfo, shopHost } = require("../utils/shopify");
 const { rateFor } = require("../utils/exchangeRates");
 const { BASE_CURRENCY, currencyDecimals } = require("../config/currency");
 
@@ -31,6 +32,8 @@ const PAGE_MESSAGES = {
   htmlTooBig: "The pasted code is larger than 32 MB. Paste the code of one product page",
   needUrl: "Enter the product page's web address too",
   captchaPasted: "This is the code of a security check, not of the product. Open the product page in your browser first, then copy its code",
+  shopifyNoStore: "Enter your Shopify shop domain first (like your-shop.myshopify.com)",
+  shopifyNoKey: "Enter the Shopify Admin API access token first",
 };
 
 // The website's own answer -> the message the dashboard shows (translated there:
@@ -53,11 +56,45 @@ async function withBase(price) {
 }
 
 // The answer of both routes: what the page shows, prices also in the base currency
-async function answer(res, html, pageUrl, extra = {}) {
-  const product = productFromPage(html, pageUrl);
+async function answerProduct(res, product, pageUrl, extra = {}) {
   if (!product.name && !product.price && !product.images.length) throw httpError(422, PAGE_MESSAGES.nothing);
   const [price, oldPrice] = await Promise.all([withBase(product.price), withBase(product.oldPrice)]);
   res.json({ source: pageUrl, baseCurrency: BASE_CURRENCY, ...product, price, oldPrice, ...extra });
+}
+
+async function answer(res, html, pageUrl, extra = {}) {
+  await answerProduct(res, productFromPage(html, pageUrl), pageUrl, extra);
+}
+
+// The product form's advanced Shopify fields (this import only, never saved): a shop
+// domain and/or an Admin API token typed for one advanced scrape. Invalid values are
+// ignored (the saved settings / .env then apply, utils/shopify.js)
+function shopifyOverrides(body) {
+  const rawKey = typeof body?.shopifyKey === "string" ? body.shopifyKey.trim() : "";
+  return {
+    store: shopHost(body?.shopifyStore),
+    token: /^[\w-]{10,200}$/.test(rawKey) ? rawKey : "",
+  };
+}
+
+// A Shopify product read through its JSON (Admin API or public endpoint), merged over
+// what the page itself shows (site, language, a currency the JSON did not name)
+async function answerShopify(res, shop, html, pageUrl, extra = {}) {
+  const fromPage = productFromPage(html, pageUrl);
+  const priceCurrency = (p) => (p?.currency ? p : p && fromPage.price?.currency ? { ...p, currency: fromPage.price.currency } : p);
+  await answerProduct(res, {
+    ...fromPage,
+    name: shop.product.name || fromPage.name,
+    description: shop.product.description || fromPage.description,
+    brand: shop.product.brand || fromPage.brand,
+    sku: shop.product.sku || fromPage.sku,
+    price: priceCurrency(shop.product.price || fromPage.price),
+    oldPrice: priceCurrency(shop.product.oldPrice || fromPage.oldPrice),
+    inStock: shop.product.inStock ?? fromPage.inStock,
+    images: shop.product.images?.length ? shop.product.images : fromPage.images,
+    productData: true,
+    via: shop.via,
+  }, pageUrl, extra);
 }
 
 const webAddress = (value) => {
@@ -79,6 +116,13 @@ async function productFromUrl(req, res) {
     throw err;
   }
   if (isCaptchaPage(page.html)) throw Object.assign(httpError(422, PAGE_MESSAGES.captcha), { detail: new URL(page.url).hostname });
+  // A Shopify product reads most exactly from its own JSON (Admin API with the configured
+  // or per-import token, else the public /products/<handle>.js); the page fills the rest
+  const shop = await fetchShopifyProduct(page.url, page.html, shopifyOverrides(req.body)).catch(() => null);
+  if (shop) {
+    await answerShopify(res, shop, page.html, page.url);
+    return;
+  }
   await answer(res, page.html, page.url);
 }
 
@@ -94,7 +138,37 @@ async function productFromHtml(req, res) {
   const pageUrl = webAddress(typed) || pageAddress(html);
   if (!pageUrl) throw httpError(400, typed ? PAGE_MESSAGES.badUrl : PAGE_MESSAGES.needUrl);
   if (isCaptchaPage(html)) throw httpError(422, PAGE_MESSAGES.captchaPasted);
+  // Pasted code from a Shopify shop that blocked the page read: with a token (saved or
+  // typed in the advanced fields) the shop's own JSON answers instead of the pasted code
+  const shop = await fetchShopifyProduct(pageUrl, html, shopifyOverrides(req.body)).catch(() => null);
+  if (shop) {
+    await answerShopify(res, shop, html, pageUrl, { pasted: true });
+    return;
+  }
   await answer(res, html, pageUrl, { pasted: true });
 }
 
-module.exports = { productFromUrl, productFromHtml, refusal, PAGE_MESSAGES, MAX_PASTED_CHARS, withBase };
+// POST /api/admin/shopify/test  { store?, key? }  (Admin > Sign-in & services, Shopify panel)
+// Asks the shop who it is with Admin API: a typed (unsaved) domain/key wins, a masked key
+// ("••••••") means the saved one. Replies { ok, name, domain, currency }.
+async function testShopify(req, res) {
+  const typedKey = typeof req.body?.key === "string" ? req.body.key.trim() : "";
+  const saved = await shopifyConfig();
+  const store = shopHost(req.body?.store) || saved.store;
+  const token = typedKey && !/^•+$/.test(typedKey) ? typedKey : saved.token;
+  if (!store) throw httpError(400, PAGE_MESSAGES.shopifyNoStore);
+  if (!token) throw httpError(400, PAGE_MESSAGES.shopifyNoKey);
+  let info;
+  try {
+    info = await shopInfo(store, token);
+  } catch (err) {
+    if (err.remoteStatus === 401 || err.remoteStatus === 403) {
+      throw httpError(400, "Shopify did not accept the access token for this shop. Check the token and that it may read products");
+    }
+    if (err.remoteStatus) throw Object.assign(refusal(err.remoteStatus), { detail: err.detail });
+    throw err;
+  }
+  res.json({ ok: true, ...info });
+}
+
+module.exports = { productFromUrl, productFromHtml, testShopify, refusal, PAGE_MESSAGES, MAX_PASTED_CHARS, withBase };

@@ -6,9 +6,10 @@ const { getAdminCategories } = require("../controllers/categoryController");
 const { listCustomers, getCustomer, updateCustomer } = require("../controllers/customerController");
 const { listSubscribers, deleteSubscriber } = require("../controllers/newsletterController");
 const { uploadMedia, uploadFromUrl, uploadStatus, MEDIA_TYPES, MAX_BYTES } = require("../controllers/uploadController");
-const { productFromUrl, productFromHtml } = require("../controllers/productFromUrlController");
+const { productFromUrl, productFromHtml, testShopify } = require("../controllers/productFromUrlController");
 const bulkUrlImport = require("../controllers/bulkUrlImportController");
 const googleSearch = require("../controllers/googleSearchController");
+const apify = require("../controllers/apifyController");
 const { translate, translationStatus, testDeepl } = require("../controllers/translateController");
 const { refreshRates } = require("../controllers/currencyController");
 const settings = require("../controllers/settingsController");
@@ -47,6 +48,13 @@ router.patch("/customers/:id", updateCustomer);
 router.get("/translate/status", translationStatus);
 router.post("/translate", translate);
 router.post("/translate/test", testDeepl);
+
+// Shopify Admin API key check (Admin > Sign-in & services, Shopify panel)
+router.post("/shopify/test", testShopify);
+
+// Apify token: in use? and a check that costs no Apify credit (Admin > Sign-in & services, Apify panel)
+router.get("/apify/status", apify.status);
+router.post("/apify/test", apify.test);
 
 // Fetch fresh exchange rates now (they also refresh by themselves)
 router.post("/currency/refresh", refreshRates);

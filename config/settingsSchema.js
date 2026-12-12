@@ -87,8 +87,7 @@ const SCHEMA = {
     showTagline: f.bool(true),
   },
   home: {
-    sections: f.sections(["categories", "banner", "flashDeals", "products", "trust"]),
-    productsEyebrow: f.loc(60),
+    sections: f.sections(["categories", "banner", "bestSellers", "newArrivals", "products", "trust", "promoGift", "bogo", "teaser", "flashDeals"]),
     productsTitle: f.loc(80),
   },
   product: {
@@ -164,6 +163,15 @@ const SCHEMA = {
     // The site code loads on store pages only, never in the dashboard.
     adsense: f.bool(false),
     adsenseClient: f.text("", 30, /^(ca-pub-\d{10,20})?$/, "must look like ca-pub-1234567890123456"),
+    // Shopify product import ("Fill from a product page", utils/shopify.js): the shop's
+    // Admin API access token (a custom app with read_products) and its domain — the token
+    // alone cannot name the shop. Without them the public /products/<handle>.js endpoint
+    // is used instead. Empty fields: .env (SHOPIFY_STORE, SHOPIFY_API_KEY).
+    shopifyStore: f.text("", 100, HOST, "must be a shop domain like your-shop.myshopify.com"),
+    shopifyApiKey: f.secret(/^([\w-]{10,120})?$/, "must be a Shopify Admin API access token (like shpat_…)"),
+    // Apify (utils/apify.js): the owner's Apify account runs ready-made scrapers for pages this
+    // server can't read itself (planned: supplier Facebook posts). Empty: .env APIFY_TOKEN.
+    apifyToken: f.secret(/^([\w-]{20,120})?$/, "must be an Apify API token (like apify_api_…)"),
   },
   // Checkout payment methods (Admin > Payments). Provider keys are secrets: they stay on the
   // server. An empty key field falls back to .env (STRIPE_SECRET_KEY, PAYPAL_LIVE_CLIENT_ID, …).
