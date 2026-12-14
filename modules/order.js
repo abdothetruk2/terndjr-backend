@@ -94,9 +94,21 @@ const orderSchema = new mongoose.Schema({
     welcome: Boolean // it was the welcome coupon (one per customer, whichever it is)
   },
 
-  // The products cost at least config/offers.js giftFrom (after the coupon): the packing
+  // The order reached the free gift amount (after the coupon, utils/gifts.js): the packing
   // team adds a free gift to the parcel. Set when the order is placed; older orders: false.
   freeGift: { type: Boolean, default: false },
+
+  // The free gift product the customer chose at checkout (Admin > Free gifts, utils/gifts.js):
+  // a snapshot. Missing when no gift product was set up (the packing team picks the gift) and
+  // on older orders. tracked: one unit of its stock was taken (given back when cancelled).
+  gift: {
+    productId: Number,
+    slug: String,
+    name: mongoose.Schema.Types.Mixed,
+    image: String,
+    minOrder: Number,
+    tracked: Boolean
+  },
 
   totalPrice: {
     type: Number,

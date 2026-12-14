@@ -23,7 +23,7 @@ const plugins = require("./utils/plugins");
 const { getPublicSettings, initPluginState, migrateSettings } = require("./controllers/settingsController");
 const cors = require("cors");
 const PORT = process.env.PORT || 3000;
-const MONGO_URI = process.env.MONGO_URI || "mongodb://127.0.0.1:27017/trendjr";
+const MONGO_URI = process.env.MONGO_URI || "mongodb://127.0.0.1:27017/trendgr";
 
 // Frontend origins allowed to call the API: comma-separated CORS_ORIGIN in .env (utils/urls.js)
 

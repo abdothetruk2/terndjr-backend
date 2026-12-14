@@ -76,7 +76,7 @@ const login = (username) => req("POST", "/api/auth/login", { body: { username, p
 const address = { fullName: "ZZ Tester", phone: "+49 151 0000000", address: "1 Test Street", city: "Testcity", postalCode: "12345", country: "Germany" };
 
 async function main() {
-  await mongoose.connect(process.env.MONGO_URI || "mongodb://127.0.0.1:27017/trendjr");
+  await mongoose.connect(process.env.MONGO_URI || "mongodb://127.0.0.1:27017/trendgr");
   // No order emails for the test orders (Admin > Sign-in & services > Email, or MAIL_PROVIDER)
   const site = await Setting.collection.findOne({ key: "site" }, { projection: { mail: 1 } });
   if (site?.mail?.provider !== "off" && (site?.mail?.provider || process.env.MAIL_PROVIDER)) {

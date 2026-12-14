@@ -22,6 +22,7 @@ const cache = require("../utils/cache");
 const rateLimit = require("../utils/rateLimit");
 const plugins = require("../utils/plugins");
 const pluginStore = require("../controllers/pluginStoreController");
+const { giftStats } = require("../controllers/orderController");
 
 const router = express.Router();
 
@@ -66,6 +67,9 @@ router.post("/payments/test", payments.adminTest);
 // Email: which service sends the order emails, and a test email (at most 30 in 10 minutes)
 router.get("/mail", mail.status);
 router.post("/mail/test", rateLimit({ windowMs: 10 * 60 * 1000, max: 30, message: "Too many test emails. Please wait a few minutes." }), mail.test);
+
+// Free gifts (Admin > Free gifts; the gifts themselves are the settings section "gifts")
+router.get("/gifts/stats", giftStats);
 
 // Appearance: colors, fonts, logo, banner, custom code
 router.get("/settings", settings.getAdminSettings);

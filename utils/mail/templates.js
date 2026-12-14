@@ -246,7 +246,8 @@ function orderBlocks(order, ctx) {
         [w.subtotal, money.total("subtotal", order.subtotal)],
         [w.shipping, Number(order.shippingFee) > 0 ? money.total("shippingFee", order.shippingFee) : w.free],
         Number(order.discount) > 0 && [w.discount, `− ${money.total("discount", order.discount)}`],
-        order.freeGift === true && [w.gift, w.giftIncluded], // config/offers.js giftFrom
+        // utils/gifts.js: the gift the customer chose, or one the packing team picks
+        order.freeGift === true && [w.gift, order.gift?.name ? `${nameOf(order.gift.name, ctx.lang)} (${w.giftIncluded})` : w.giftIncluded],
         [w.total, money.total("total", order.totalPrice), true],
       ],
     },

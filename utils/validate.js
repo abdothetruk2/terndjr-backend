@@ -94,11 +94,18 @@ function slug(value, field = "slug", { required = false } = {}) {
 // Returns only the languages that were sent: { en: "...", de: "" } etc.
 // requireEn: English must be present and non-empty (create).
 // nonEmptyEn: English may be omitted, but if it is sent it can't be empty (update).
+// requireAny: at least one of these languages must be present and non-empty
+// (products pass ["en", "ar"]: an Arabic name alone is enough on create).
+// nonEmptyAny: like nonEmptyEn — whenever the field is sent, at least one of these
+// languages must be non-empty (products pass ["en", "ar"] on update too, so an
+// update cannot wipe the last remaining name).
 const STORE_LANGUAGES = ["en", "de", "ar", "fr", "es"];
+const anyLabel = (langs) => langs.join(" or ").toUpperCase();
 
-function localized(value, field, { languages = STORE_LANGUAGES, requireEn = false, nonEmptyEn = false, max = 200 } = {}) {
+function localized(value, field, { languages = STORE_LANGUAGES, requireEn = false, nonEmptyEn = false, requireAny = null, nonEmptyAny = null, max = 200 } = {}) {
   if (value === undefined) {
     if (requireEn) throw httpError(400, `${field} (English) is required`);
+    if (requireAny) throw httpError(400, `${field} (${anyLabel(requireAny)}) is required`);
     return undefined;
   }
   if (typeof value === "string") value = { en: value };
@@ -111,6 +118,12 @@ function localized(value, field, { languages = STORE_LANGUAGES, requireEn = fals
   }
   if (requireEn && !out.en) throw httpError(400, `${field} (English) is required`);
   if (nonEmptyEn && out.en === "") throw httpError(400, `${field} (English) cannot be empty`);
+  if (requireAny && !requireAny.some((lang) => out[lang] && out[lang].trim())) {
+    throw httpError(400, `${field} (${anyLabel(requireAny)}) is required`);
+  }
+  if (nonEmptyAny && !nonEmptyAny.some((lang) => out[lang] && out[lang].trim())) {
+    throw httpError(400, `${field} (${anyLabel(nonEmptyAny)}) cannot be empty`);
+  }
   return out;
 }
 

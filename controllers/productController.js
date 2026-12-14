@@ -155,7 +155,12 @@ async function cleanProductInput(body, { partial }) {
   if (!v.isPlainObject(body)) throw httpError(400, "Request body must be a JSON object");
   const out = {};
 
-  const name = v.localized(body.name, "name", { requireEn: !partial, nonEmptyEn: true, max: 200 });
+  // The name may be written in Arabic first: English is no longer mandatory, but at
+  // least one of the two must be present (create) and an update cannot wipe the last one.
+  const name = v.localized(body.name, "name", {
+    requireAny: !partial ? ["en", "ar"] : null,
+    max: 200,
+  });
   if (name) out.name = name;
   const description = v.localized(body.description, "description", { max: 5000 });
   if (description) out.description = description;
@@ -409,7 +414,8 @@ async function createProduct(req, res) {
     data.id = (last?.id ?? 0) + 1;
   }
 
-  if (!data.slug) data.slug = await uniqueSlug(v.slugify(data.name.en), data.id);
+  // Arabic names slugify to nothing, so Arabic-only products fall back to product-<id>
+  if (!data.slug) data.slug = await uniqueSlug(v.slugify(data.name.en || ""), data.id);
   if (!data.sku) delete data.sku; // sku is unique when present, so never store an empty one
   if (data.category === null) delete data.category;
   if (data.discount === undefined && data.old_price && Number(data.old_price) > Number(data.price)) {
@@ -430,6 +436,18 @@ async function updateProduct(req, res) {
     const existing = await Product.findOne({ id }).lean();
     if (!existing) throw httpError(404, "Product not found");
     await events.runHooks("product:beforeSave", { data, existing, source: "admin" });
+  }
+
+  // An update that touches the name cannot wipe the last remaining one: Arabic may
+  // be the product's only name, and single-language patches must keep working.
+  if (data.name && ("en" in data.name || "ar" in data.name)) {
+    const current = await Product.findOne({ id }).select("name").lean();
+    if (!current) throw httpError(404, "Product not found");
+    const en = "en" in data.name ? data.name.en : current.name?.en;
+    const ar = "ar" in data.name ? data.name.ar : current.name?.ar;
+    if (!String(en ?? "").trim() && !String(ar ?? "").trim()) {
+      throw httpError(400, "name (EN or AR) cannot be empty");
+    }
   }
 
   const $set = {};

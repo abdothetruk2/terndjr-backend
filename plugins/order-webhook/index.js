@@ -13,8 +13,8 @@ module.exports = {
         delete payload.order.user;
       }
       const body = JSON.stringify(payload);
-      const headers = { "Content-Type": "application/json", "User-Agent": "TrendJr-Webhook/1.0" };
-      if (secret) headers["X-TrendJr-Signature"] = `sha256=${crypto.createHmac("sha256", secret).update(body).digest("hex")}`;
+      const headers = { "Content-Type": "application/json", "User-Agent": "trendgr-Webhook/1.0" };
+      if (secret) headers["X-trendgr-Signature"] = `sha256=${crypto.createHmac("sha256", secret).update(body).digest("hex")}`;
 
       const res = await fetch(url, { method: "POST", headers, body, signal: AbortSignal.timeout(10000) });
       api.log(`order ${order.id || order._id} -> ${res.status}`);

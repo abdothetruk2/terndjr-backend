@@ -16,7 +16,7 @@ async function main() {
     process.exit(1);
   }
 
-  await mongoose.connect(process.env.MONGO_URI || "mongodb://127.0.0.1:27017/trendjr");
+  await mongoose.connect(process.env.MONGO_URI || "mongodb://127.0.0.1:27017/trendgr");
   try {
     const user = await User.findOne({ $or: [{ username: login }, { email: login.toLowerCase() }] });
     if (!user) {

@@ -154,7 +154,7 @@ async function parseWord(buffer) {
       convertImage: mammoth.images.imgElement(async (image) => {
         const data = await image.readAsBuffer();
         pictures.push({ buffer: data, ext: (image.contentType || "image/png").split("/")[1] });
-        return { src: `trendjr-picture:${pictures.length - 1}` };
+        return { src: `trendgr-picture:${pictures.length - 1}` };
       }),
     }));
   } catch {
@@ -169,7 +169,7 @@ async function parseWord(buffer) {
       const cells = [];
       const pics = [];
       for (const td of tr.match(/<t[dh][\s\S]*?<\/t[dh]>/gi) || []) {
-        for (const m of td.matchAll(/trendjr-picture:(\d+)/g)) pics.push(Number(m[1]));
+        for (const m of td.matchAll(/trendgr-picture:(\d+)/g)) pics.push(Number(m[1]));
         const text = decodeEntities(td.replace(/<br\s*\/?>|<\/p>/gi, "\n").replace(/<[^>]+>/g, ""));
         cells.push(text.split("\n").map(cleanText).filter(Boolean).join("\n"));
       }

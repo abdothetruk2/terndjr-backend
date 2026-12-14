@@ -7,7 +7,7 @@
   "enabledByDefault": false,
   "settings": [
     { "key": "url", "label": "Webhook URL", "type": "url", "help": "https://… that accepts a POST with JSON" },
-    { "key": "secret", "label": "Signing secret", "type": "text", "secret": true, "help": "Optional. Sent as X-TrendJr-Signature: sha256=<hmac of the body>" },
+    { "key": "secret", "label": "Signing secret", "type": "text", "secret": true, "help": "Optional. Sent as X-trendgr-Signature: sha256=<hmac of the body>" },
     { "key": "includeCustomer", "label": "Include customer details", "type": "boolean", "default": true }
   ]
 }

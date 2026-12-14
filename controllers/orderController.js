@@ -8,14 +8,14 @@ const events = require("../utils/events");
 const httpError = require("../utils/httpError");
 const v = require("../utils/validate");
 const { isTracked } = require("../utils/inventory");
-const OFFERS = require("../config/offers");
+const { giftOffer, pickGift, reserveGift, releaseGift } = require("../utils/gifts");
 
 const ORDER_STATUSES = Order.schema.path("status").enumValues;
 const PAYMENT_STATUSES = Order.schema.path("paymentStatus").enumValues;
 const CANCELLABLE = ["pending", "confirmed"];
 const MAX_ITEMS = 100;
 const MAX_QUANTITY = 1000;
-const SHIPPING_FEE = 0; // the store promises free shipping on every order
+const SHIPPING_FEE = 0; // the store promises Free shipping on orders over 49 € on every order
 const PHONE_PATTERN = /^[+\d][\d\s()./-]{3,29}$/;
 
 const round2 = (n) => Math.round(n * 100) / 100;
@@ -178,6 +178,8 @@ async function buildQuote(items, couponCode, { user = null } = {}) {
     }
   }
 
+  const gifts = await giftOffer(round2(subtotal - discount));
+
   // One per product
   const problems = [];
   for (const line of lines) {
@@ -195,8 +197,9 @@ async function buildQuote(items, couponCode, { user = null } = {}) {
     coupon,
     couponError,
     total: Math.max(0, round2(subtotal + SHIPPING_FEE - discount)),
-    // Products worth at least OFFERS.giftFrom after the coupon: a free gift in the parcel
-    freeGift: round2(subtotal - discount) >= OFFERS.giftFrom,
+    // Free gifts (utils/gifts.js): reached by what the products cost after the coupon
+    gifts,
+    freeGift: gifts.eligible,
   };
 }
 
@@ -296,6 +299,7 @@ async function cancelAndRestock(order, fromStatuses) {
     quantity: item.quantity,
     tracked: item.tracked === true,
   })));
+  if (updated.gift?.tracked) await releaseGift(updated.gift);
   if (updated.coupon?.code) await releaseCouponUse(updated.coupon.code);
   return updated;
 }
@@ -356,19 +360,45 @@ async function quoteOrder(req, res) {
       : null,
     couponError: quote.couponError,
     problems: quote.problems,
+    gifts: giftsJSON(quote.gifts, display),
     ok: quote.problems.length === 0 && !quote.couponError,
   });
 }
 
+// The gift offer as the checkout shows it. Amounts in the base currency; `shown` has them in
+// the customer's currency when the quote was converted.
+function giftsJSON(offer, display) {
+  if (!offer?.enabled) return null;
+  const shown = (amount) => (display ? convertAmount(amount, display.rate, display.code) : undefined);
+  return {
+    from: offer.from,
+    eligible: offer.eligible,
+    missing: offer.missing,
+    shown: display ? { from: shown(offer.from), missing: shown(offer.missing) } : null,
+    options: offer.options.map((o) => ({
+      id: o.id,
+      slug: o.slug,
+      name: o.name,
+      image: o.image,
+      minOrder: o.minOrder,
+      eligible: o.eligible,
+      missing: o.missing,
+      shown: display ? { minOrder: shown(o.minOrder), missing: shown(o.missing) } : null,
+    })),
+  };
+}
+
 // POST /api/orders
 // Body: { items: [{ product: <numeric id or _id>, quantity }],
-//         shippingAddress, paymentMethod?, notes?, couponCode?, currency? }
+//         shippingAddress, paymentMethod?, notes?, couponCode?, currency?, giftProduct? }
+// giftProduct: the free gift the customer chose (utils/gifts.js); without it, or when it isn't
+// reached, the reached gift with the highest amount.
 // paymentMethod: cash (default) | bank_transfer | stripe | paypal | mollie — one that is
 // turned on in Admin > Payments. For the online ones the browser then asks
 // POST /api/payments/orders/:id/checkout for the payment page.
 // Prices, stock and the coupon discount are always checked here, never taken from the client.
 async function createOrder(req, res) {
-  const { items, shippingAddress, paymentMethod = "cash", notes, couponCode, currency } = req.body ?? {};
+  const { items, shippingAddress, paymentMethod = "cash", notes, couponCode, currency, giftProduct } = req.body ?? {};
 
   const address = cleanShippingAddress(shippingAddress);
   if (typeof paymentMethod !== "string") throw httpError(400, "paymentMethod must be text");
@@ -404,9 +434,16 @@ async function createOrder(req, res) {
   // Orders with a welcome coupon are marked (one welcome coupon per customer)
   const welcomeUse = await isWelcomeCoupon(quote.coupon);
 
+  const gift = pickGift(quote.gifts, giftProduct);
+
   await reserveStock(quote.lines);
   let coupon = null;
+  let giftReserved = false;
   try {
+    if (gift) {
+      await reserveGift(gift);
+      giftReserved = true;
+    }
     if (quote.coupon) coupon = await reserveCouponUse(quote.coupon);
     const order = await Order.create({
       user: req.user._id,
@@ -431,7 +468,10 @@ async function createOrder(req, res) {
       discount: quote.discount,
       coupon: coupon ? { code: coupon.code, type: coupon.type, value: coupon.value, ...(welcomeUse && { welcome: true }) } : undefined,
       totalPrice: quote.total,
-      freeGift: quote.freeGift, // the packing team adds the free gift (see config/offers.js)
+      freeGift: quote.freeGift, // the packing team adds the free gift (utils/gifts.js)
+      gift: gift
+        ? { productId: gift.id, slug: gift.slug, name: gift.name, image: gift.image, minOrder: gift.minOrder, tracked: gift.tracked }
+        : undefined,
       currency: display
         ? {
           code: display.code,
@@ -447,8 +487,9 @@ async function createOrder(req, res) {
     events.emit("order:created", { order: order.toJSON ? order.toJSON() : order });
     res.status(201).json(order);
   } catch (err) {
-    // The order wasn't saved: give the stock and the coupon use back
+    // The order wasn't saved: give the stock, the gift and the coupon use back
     await rollback("Stock release", () => releaseStock(quote.lines));
+    if (giftReserved) await rollback("Gift release", () => releaseGift(gift));
     if (coupon) await rollback("Coupon release", () => releaseCouponUse(coupon.code));
     throw err;
   }
@@ -626,7 +667,19 @@ async function updatePaymentStatus(req, res) {
   res.json(order);
 }
 
+// GET /api/admin/gifts/stats   (admin)
+// How often each free gift was chosen: [{ productId, count, last }] (cancelled orders left out)
+async function giftStats(req, res) {
+  const rows = await Order.aggregate([
+    { $match: { "gift.productId": { $exists: true }, status: { $ne: "cancelled" } } },
+    { $group: { _id: "$gift.productId", count: { $sum: 1 }, last: { $max: "$createdAt" } } },
+    { $sort: { count: -1 } },
+  ]);
+  res.json(rows.map((r) => ({ productId: r._id, count: r.count, last: r.last })));
+}
+
 module.exports = {
+  giftStats,
   buildQuote, // also the cart's welcome coupon check (welcomeCouponController)
   displayAmounts,
   quoteOrder,

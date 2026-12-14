@@ -183,7 +183,7 @@ import { definePlugin, usePluginApi, usePluginData, useCart, formatPrice } from 
 
 function FreeShippingHint({ config, subtotal }) {           // a slot component
   const missing = Number(config.threshold) - subtotal;
-  return missing > 0 ? <p>Add {formatPrice(missing)} for free shipping</p> : null;
+  return missing > 0 ? <p>Add {formatPrice(missing)} for Free shipping on orders over 49 €</p> : null;
 }
 
 function LookbookPage() {                                    // a whole store page
@@ -199,7 +199,7 @@ function AdminPage({ config }) {                             // its own dashboar
 export default definePlugin({
   name: "my-plugin",
   title: "My plugin",
-  settings: [{ key: "threshold", label: "Free shipping from", type: "number", default: 49 }],
+  settings: [{ key: "threshold", label: "Free shipping on orders over 49 € from", type: "number", default: 49 }],
   slots: { "cart.summary": FreeShippingHint },
   routes: [{ path: "/lookbook", element: LookbookPage }],
   adminPage: AdminPage,
@@ -307,5 +307,5 @@ read by the popup and the dashboard page alike. Views, collected codes and click
 day (`POST /api/plugins/welcome-gift/event`, limited per visitor); the page shows them with the
 orders that used the gift's codes (`GET /api/admin/plugins/welcome-gift/api/stats`) and previews
 unsaved settings (`POST …/api/preview`). The per-visitor countdown and the collected codes are kept
-in the visitor's browser (`trendjr_gift_*`); the checkout offers the collected codes ("Use your
+in the visitor's browser (`trendgr_gift_*`); the checkout offers the collected codes ("Use your
 gift code …").

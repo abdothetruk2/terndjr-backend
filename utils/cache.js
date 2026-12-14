@@ -13,8 +13,8 @@
 const crypto = require("crypto");
 
 const TTL = Math.max(5, Number(process.env.CACHE_TTL) || 300);
-const PREFIX = "trendjr:cache:e:"; // entries (kept apart from the generation counter)
-const GEN_KEY = "trendjr:cache:generation";
+const PREFIX = "trendgr:cache:e:"; // entries (kept apart from the generation counter)
+const GEN_KEY = "trendgr:cache:generation";
 const MEMORY_MAX = 500;
 
 let redis = null; // connected client, or null

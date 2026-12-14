@@ -221,7 +221,7 @@ async function exportProducts(req, res) {
   if (format === "csv") {
     const lines = [COLUMNS.map(([h]) => h), ...rows].map((r) => r.map(csvCell).join(","));
     res.set("Content-Type", "text/csv; charset=utf-8");
-    res.set("Content-Disposition", `attachment; filename="trendjr-products-${stamp}.csv"`);
+    res.set("Content-Disposition", `attachment; filename="trendgr-products-${stamp}.csv"`);
     return res.send(`﻿${lines.join("\r\n")}`); // BOM: Excel opens UTF-8 (Arabic, €) correctly
   }
   const ExcelJS = require("exceljs");
@@ -233,7 +233,7 @@ async function exportProducts(req, res) {
   ws.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: COLUMNS.length } };
   const buffer = await wb.xlsx.writeBuffer();
   res.set("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
-  res.set("Content-Disposition", `attachment; filename="trendjr-products-${stamp}.xlsx"`);
+  res.set("Content-Disposition", `attachment; filename="trendgr-products-${stamp}.xlsx"`);
   res.send(Buffer.from(buffer));
 }
 

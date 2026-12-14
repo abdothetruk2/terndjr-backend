@@ -373,7 +373,7 @@ async function template(req, res) {
   ws.getColumn("Images").width = 40;
   const buffer = await wb.xlsx.writeBuffer();
   res.set("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
-  res.set("Content-Disposition", 'attachment; filename="trendjr-products-template.xlsx"');
+  res.set("Content-Disposition", 'attachment; filename="trendgr-products-template.xlsx"');
   res.send(Buffer.from(buffer));
 }
 

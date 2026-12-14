@@ -154,6 +154,22 @@ function cleanValue(spec, value, field) {
       if (!out.length) throw httpError(400, `${field}: choose at least one`);
       return out;
     }
+    case "giftList": {
+      if (value === null || value === "") return [];
+      if (!Array.isArray(value)) throw httpError(400, `${field} must be a list`);
+      if (value.length > spec.max) throw httpError(400, `At most ${spec.max} gifts`);
+      const seen = new Set();
+      const out = [];
+      for (const item of value) {
+        if (!v.isPlainObject(item)) throw httpError(400, `${field}: each gift needs a product and an amount`);
+        const product = v.number(item.product, "Gift product", { required: true, min: 1, integer: true });
+        const minOrder = v.number(item.minOrder, "Gift amount", { required: true, min: 0, max: 100000 });
+        if (seen.has(product)) continue; // the same product twice: the first one counts
+        seen.add(product);
+        out.push({ product, minOrder: Math.round(minOrder * 100) / 100 });
+      }
+      return out.sort((a, b) => a.minOrder - b.minOrder);
+    }
     default: throw new Error(`Unknown setting type ${spec.type}`);
   }
 }

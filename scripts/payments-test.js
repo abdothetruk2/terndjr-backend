@@ -27,7 +27,7 @@ const { spawn, execFileSync } = require("child_process");
 const mongoose = require("mongoose");
 
 const ROOT = path.join(__dirname, "..");
-const MONGO_URI = process.env.MONGO_URI || "mongodb://127.0.0.1:27017/trendjr";
+const MONGO_URI = process.env.MONGO_URI || "mongodb://127.0.0.1:27017/trendgr";
 if (!/^mongodb:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//.test(MONGO_URI) && process.env.ALLOW_REMOTE !== "1") {
   console.error("Refusing to run: MONGO_URI is not a local database, and this test writes data. Set ALLOW_REMOTE=1 to override.");
   process.exit(1);

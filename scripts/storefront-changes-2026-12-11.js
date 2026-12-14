@@ -17,7 +17,8 @@ const mongoose = require("mongoose");
 const APPLY = process.argv.includes("--apply");
 const MOVE_TO = (process.argv.find((a) => a.startsWith("--move-womens-to=")) || "").split("=")[1] || "";
 const BRAND = "trend-gr";
-const HOME_SECTIONS = ["categories", "banner", "trust", "bestSellers", "newArrivals", "products", "promoGift", "bogo", "teaser", "flashDeals"];
+// (the order of 2026-12-12: under the banner best sellers, newly arrived, latest products, then 1+1)
+const HOME_SECTIONS = ["categories", "banner", "bestSellers", "newArrivals", "products", "bogo", "flashDeals", "promoGift", "trust", "teaser"];
 
 // Only the names change; slugs stay, because products and links use them
 const RENAMES = {

@@ -271,7 +271,7 @@ async function main() {
   if (!(LIMIT > 0)) throw new Error("--limit must be a positive number");
 
   fs.mkdirSync(LOG_DIR, { recursive: true });
-  await mongoose.connect(process.env.MONGO_URI || "mongodb://127.0.0.1:27017/trendjr");
+  await mongoose.connect(process.env.MONGO_URI || "mongodb://127.0.0.1:27017/trendgr");
   const products = await Product.find(IDS ? { id: { $in: IDS } } : {}).sort({ id: 1 }).lean();
   console.log(`${PROVIDER} / ${MODEL} · languages ${LANGUAGES.join(", ")} · ${products.length} products${DRY ? " · dry run" : ""}\n`);
 

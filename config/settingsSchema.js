@@ -35,6 +35,8 @@ const f = {
   links: (max) => ({ type: "links", max, default: [] }), // [{ label: { en, … }, url: "/x" | "https://…" }]
   sections: (ids) => ({ type: "sections", ids, default: ids.map((id) => ({ id, enabled: true })) }),
   multi: (options, d) => ({ type: "multi", options, default: d }),
+  // [{ product: <public product id>, minOrder: <euros> }], sorted by minOrder
+  giftList: (max) => ({ type: "giftList", max, default: [] }),
 };
 
 const SCHEMA = {
@@ -87,7 +89,7 @@ const SCHEMA = {
     showTagline: f.bool(true),
   },
   home: {
-    sections: f.sections(["categories", "banner", "bestSellers", "newArrivals", "products", "trust", "promoGift", "bogo", "teaser", "flashDeals"]),
+    sections: f.sections(["categories", "banner", "bestSellers", "newArrivals", "products", "bogo", "flashDeals", "promoGift", "trust", "teaser"]),
     productsTitle: f.loc(80),
   },
   product: {
@@ -250,6 +252,14 @@ const SCHEMA = {
     detectLanguage: f.bool(true),
     defaultCurrency: f.oneOf(SUPPORTED_CURRENCIES, DEFAULT_CURRENCY),
     currencies: f.multi(SUPPORTED_CURRENCIES, SUPPORTED_CURRENCIES),
+  },
+  // Free gifts at checkout (Admin > Free gifts): store products the customer gets for free once
+  // the products in the order cost at least the gift's amount (after a coupon). When several
+  // are reached the customer chooses one. With no gift products (or none in stock) the old rule
+  // applies: config/offers.js giftFrom, and the packing team picks the gift. utils/gifts.js.
+  gifts: {
+    enabled: f.bool(true),
+    items: f.giftList(12),
   },
 };
 
