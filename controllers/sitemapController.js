@@ -16,7 +16,7 @@ const { photoFilter } = require("../utils/storeVisibility");
 const LANGUAGES = ["en", "de", "ar", "fr", "es"];
 const MAX_IMAGES = 10; // photos listed per product (its main photo and gallery)
 const MAX_VIDEOS = 5; // gallery videos listed per product
-const STATIC_PAGES = ["/", "/shop", "/offers", "/about", "/contact", "/faq", "/privacy", "/terms", "/imprint", "/withdrawal"];
+const STATIC_PAGES = ["/", "/shop", "/offers", "/about", "/contact", "/faq", "/privacy", "/terms", "/imprint", "/withdrawal", "/shipping"];
 const CACHE_MS = 10 * 60 * 1000;
 
 const XML_ESCAPES = { "<": "&lt;", ">": "&gt;", "&": "&amp;", "'": "&apos;", '"': "&quot;" };

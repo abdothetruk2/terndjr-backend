@@ -20,7 +20,7 @@ const v = require("../utils/validate");
 const events = require("../utils/events");
 const { adminFilter, toAdminJSON, isCategoryTag } = require("./productController");
 const { translateFields } = require("./translateController");
-const { planLocalize } = require("../utils/productSeo");
+const { planLocalize, clip, SEO_DESCRIPTION_HARD_MAX } = require("../utils/productSeo");
 const { readSettings } = require("./settingsController");
 
 const httpError = (status, message) => Object.assign(baseHttpError(status, message), { expose: true });
@@ -102,8 +102,15 @@ async function localizeProducts(filter, seoOnly) {
   for (const plan of plans) {
     const set = { ...plan.generated };
     for (const job of plan.jobs) {
-      const v = results.get(`${job.from}\0${job.text}`)?.[job.lang];
-      if (v) set[job.path] = v;
+      const val = results.get(`${job.from}\0${job.text}`)?.[job.lang];
+      if (!val) continue;
+      if (job.path.startsWith("seo.description.")) {
+        set[job.path] = clip(val, SEO_DESCRIPTION_HARD_MAX);
+      } else if (job.path.startsWith("seo.title.")) {
+        set[job.path] = clip(val, 120);
+      } else {
+        set[job.path] = val;
+      }
     }
     if (!Object.keys(set).length) continue;
     await Product.updateOne({ id: plan.doc.id }, { $set: set });

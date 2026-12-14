@@ -34,6 +34,7 @@ const { readSettings } = require("./settingsController");
 const cache = require("../utils/cache");
 const { photoFilter } = require("../utils/storeVisibility");
 const { BASE_CURRENCY } = require("../config/currency");
+const { shippingFeeFor } = require("../config/offers");
 
 const ROOT = path.join(__dirname, "..", "..");
 const DIST_DIR = path.resolve(process.env.DIST_DIR || path.join(ROOT, "dist"));
@@ -50,7 +51,8 @@ const LANGUAGES = {
 };
 const CODES = Object.keys(LANGUAGES);
 const SITE_NAME = "trend-gr"; // src/config/site.js
-const DESCRIPTION_MAX = 160; // src/i18n/seo.js toMetaDescription
+const DESCRIPTION_MAX = 220; // ideal 155–250 chars for auto-derived descriptions
+const SEO_DESCRIPTION_MAX = 300; // hard cap <= 300 chars across DE, EN, AR, FR, ES
 
 // Pages with fixed texts (the keys the pages give usePageMeta)
 const STATIC_PAGES = {
@@ -67,6 +69,7 @@ const LEGAL_PAGES = {
   "/terms": { doc: "terms", title: "footer.terms" },
   "/imprint": { doc: "imprint", title: "footer.imprint" },
   "/withdrawal": { doc: "withdrawal", title: "footer.withdrawalPolicy" },
+  "/shipping": { doc: "shipping", title: "footer.shippingPayment" },
 };
 // Other names of pages (LEGAL_ALIASES and /products in src/App.jsx): one address per page
 const ALIASES = {
@@ -75,6 +78,8 @@ const ALIASES = {
   "/impressum": "/imprint", "/legal-notice": "/imprint",
   "/widerruf": "/withdrawal", "/widerrufsbelehrung": "/withdrawal", "/vertrag-widerrufen": "/withdrawal#withdraw",
   "/data-deletion": "/privacy#data-deletion",
+  "/versand": "/shipping", "/versand-und-zahlung": "/shipping", "/zahlung": "/shipping", "/zahlungsarten": "/shipping",
+  "/shipping-payment": "/shipping", "/payment": "/shipping",
   "/products": "/shop",
 };
 // Files are never pages (nginx serves them; one that is missing stays a 404)
@@ -273,7 +278,19 @@ async function describePage(req, settings, lang, base, generation) {
         ...(store.phone ? { telephone: store.phone } : {}),
         ...(address ? { address: { "@type": "PostalAddress", streetAddress: address[1], postalCode: address[2], addressLocality: address[3] } } : {}),
       },
-      { "@type": "WebSite", "@id": `${base}/#website`, name: siteName, url: `${base}/`, inLanguage: lang, publisher: { "@id": `${base}/#organization` } },
+      {
+        "@type": "WebSite",
+        "@id": `${base}/#website`,
+        name: siteName,
+        url: `${base}/`,
+        inLanguage: lang,
+        publisher: { "@id": `${base}/#organization` },
+        potentialAction: {
+          "@type": "SearchAction",
+          target: { "@type": "EntryPoint", urlTemplate: `${base}/search?q={search_term_string}` },
+          "query-input": "required name=search_term_string",
+        },
+      },
     ];
     return page;
   }
@@ -297,6 +314,8 @@ async function describePage(req, settings, lang, base, generation) {
     const uploaded = product.updated_at || product.created_at;
     const uploadDate = uploaded && !Number.isNaN(new Date(uploaded).getTime()) ? new Date(uploaded).toISOString() : "";
     const price = Number(product.price);
+    const ratingValue = Number(product.rating);
+    const reviewCount = Math.floor(Number(product.reviews_count) || 0);
     const stock = Math.max(0, Math.floor(Number(product.stock) || 0));
     const tracked = typeof product.track_inventory === "boolean" ? product.track_inventory : stock > 0;
     const url = `${base}${productPath(product)}`;
@@ -310,7 +329,9 @@ async function describePage(req, settings, lang, base, generation) {
       ...(decoded(pathname) !== decoded(productPath(product)) ? { redirectTo: productPath(product) } : {}),
       type: "product",
       title: own(product.seo?.title) || name,
-      description: clip(own(product.seo?.description) || text),
+      description: own(product.seo?.description)
+        ? clip(own(product.seo?.description), SEO_DESCRIPTION_MAX)
+        : clip(text, DESCRIPTION_MAX),
       image: images[0] || "",
     });
     page.jsonLd = [
@@ -335,6 +356,15 @@ async function describePage(req, settings, lang, base, generation) {
         ...(product.sku ? { sku: product.sku } : {}),
         ...(product.brand ? { brand: { "@type": "Brand", name: product.brand } } : {}),
         ...(category ? { category: textOf(category.name, lang) || category.slug } : {}),
+        ...(Number.isFinite(ratingValue) && ratingValue > 0 && ratingValue <= 5 && reviewCount > 0 ? {
+          aggregateRating: {
+            "@type": "AggregateRating",
+            ratingValue: ratingValue.toFixed(1),
+            reviewCount,
+            bestRating: "5",
+            worstRating: "1",
+          },
+        } : {}),
         ...(Number.isFinite(price) && price > 0 ? {
           offers: {
             "@type": "Offer",
@@ -344,6 +374,32 @@ async function describePage(req, settings, lang, base, generation) {
             availability: !tracked || stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
             itemCondition: "https://schema.org/NewCondition",
             seller: { "@type": "Organization", name: siteName },
+            // Merchant listing details Google asks for: delivery time (Admin > Appearance >
+            // Products, business days), the shipping the checkout charges (orderController
+            // SHIPPING_FEE: none today) and the 14-day right of withdrawal
+            shippingDetails: {
+              "@type": "OfferShippingDetails",
+              shippingRate: { "@type": "MonetaryAmount", value: String(shippingFeeFor(price)), currency: BASE_CURRENCY },
+              shippingDestination: { "@type": "DefinedRegion", addressCountry: "DE" },
+              deliveryTime: {
+                "@type": "ShippingDeliveryTime",
+                handlingTime: { "@type": "QuantitativeValue", minValue: 0, maxValue: 1, unitCode: "DAY" },
+                transitTime: {
+                  "@type": "QuantitativeValue",
+                  minValue: Math.max(0, Number(settings?.product?.deliveryMin ?? 2) || 0),
+                  maxValue: Math.max(0, Number(settings?.product?.deliveryMax ?? 4) || 0),
+                  unitCode: "DAY",
+                },
+              },
+            },
+            hasMerchantReturnPolicy: {
+              "@type": "MerchantReturnPolicy",
+              applicableCountry: "DE",
+              returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+              merchantReturnDays: 14,
+              returnMethod: "https://schema.org/ReturnByMail",
+              merchantReturnLink: `${base}/withdrawal`,
+            },
           },
         } : {}),
       },
@@ -416,7 +472,7 @@ async function describePage(req, settings, lang, base, generation) {
 function headFor(page, { settings, lang, languages, explicit, base }) {
   const siteName = siteNameOf(settings);
   const title = page.title ? `${page.title} | ${siteName}` : defaultTitle(settings, lang);
-  const description = page.description || clip(defaultDescription(settings, lang));
+  const description = page.description || clip(defaultDescription(settings, lang), SEO_DESCRIPTION_MAX);
   const image = page.image || absoluteImage(base, settings.seo?.ogImage);
   const noindex = page.noindex || settings.seo?.noindex === true;
   const tags = [];
@@ -504,6 +560,7 @@ function buildFallback({ settings, lang, explicit, page, categories = [], produc
     item("/terms", t(settings, lang, "footer.terms") || "Terms & conditions"),
     item("/imprint", t(settings, lang, "footer.imprint") || "Legal notice"),
     item("/withdrawal", t(settings, lang, "footer.withdrawalPolicy") || "Withdrawal policy"),
+    item("/shipping", t(settings, lang, "footer.shippingPayment") || "Shipping & payment"),
     "      </ul>",
     "    </nav>",
     socials.length || email

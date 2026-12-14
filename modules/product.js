@@ -10,6 +10,11 @@ const localizedText = {
   es: String,
 };
 
+const localizedWithMax = (maxlength) =>
+  Object.fromEntries(
+    Object.keys(localizedText).map((lang) => [lang, { type: String, maxlength, trim: true }])
+  );
+
 // Keywords per store language for what the main photo shows ("magnet", "wood", "led"),
 // lowercase, written by scripts/generate-image-tags.js. The store search matches them
 // with the name and description. Unset on products that have not been tagged.
@@ -33,9 +38,10 @@ const productSchema = new mongoose.Schema(
     description: localizedText,
 
     // Optional search-engine texts per language (the name / description are used when empty)
+    // Enforces seo.description <= 300 characters across DE, EN, AR, FR, ES
     seo: {
-      title: localizedText,
-      description: localizedText,
+      title: localizedWithMax(120),
+      description: localizedWithMax(300),
     },
 
     // Stored as strings to match the imported data (e.g. "4.99")

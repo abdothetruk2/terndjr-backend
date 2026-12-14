@@ -163,11 +163,18 @@ test("product page: its language, canonical address with the slug, alternates, p
   assert.equal(product.name, "LED-Spiegel");
   // Photos as full addresses, once each, without videos
   assert.deepEqual(product.image, [`${SITE}/uploads/mirror.webp`, `${SITE}/uploads/side.jpg`, "https://cdn.example.com/x.jpg"]);
-  assert.deepEqual(product.offers, {
+  const { shippingDetails, hasMerchantReturnPolicy, ...offer } = product.offers;
+  assert.deepEqual(offer, {
     "@type": "Offer", url: `${SITE}/product/91/led-mirror`, price: "24.90", priceCurrency: "EUR",
     availability: "https://schema.org/InStock", itemCondition: "https://schema.org/NewCondition",
     seller: { "@type": "Organization", name: "trendgr" },
   });
+  // Merchant listing details: delivery time in days and the 14-day withdrawal
+  assert.equal(shippingDetails["@type"], "OfferShippingDetails");
+  assert.equal(shippingDetails.deliveryTime.transitTime.unitCode, "DAY");
+  assert.ok(shippingDetails.deliveryTime.transitTime.maxValue >= shippingDetails.deliveryTime.transitTime.minValue);
+  assert.equal(hasMerchantReturnPolicy.merchantReturnDays, 14);
+  assert.equal(hasMerchantReturnPolicy.merchantReturnLink, `${SITE}/withdrawal`);
   // The gallery video as structured data, with the photos as its still pictures
   assert.deepEqual(product.video, [{
     "@type": "VideoObject", name: "LED-Spiegel",

@@ -384,6 +384,21 @@ function cleanLocalization(value) {
 function merged(doc) {
   const out = {};
   for (const section of Object.keys(DEFAULTS)) out[section] = { ...DEFAULTS[section], ...(doc[section] || {}) };
+  if (!out.branding.siteName || /^\s*t?rend\s?-?gr\s*$/i.test(out.branding.siteName)) {
+    out.branding = { ...out.branding, siteName: "trend-gr" };
+  }
+  if (Number(out.product?.deliveryMin) === 7 && Number(out.product?.deliveryMax) === 21) {
+    out.product = { ...out.product, deliveryMin: 2, deliveryMax: 4 };
+  }
+  if (out.seo?.description && typeof out.seo.description === "object") {
+    const desc = { ...out.seo.description };
+    for (const lang of LANGS) {
+      if (typeof desc[lang] === "string" && desc[lang].length > 300) {
+        desc[lang] = desc[lang].slice(0, 250).trimEnd();
+      }
+    }
+    out.seo = { ...out.seo, description: desc };
+  }
   out.banner.slides = Array.isArray(doc.banner?.slides) ? doc.banner.slides : [];
   out.localization = cleanLocalization({ ...DEFAULTS.localization, ...legacyLanguages(doc), ...(doc.localization || {}) });
   // Also where store pages built before Dec 2026 look for them
@@ -447,6 +462,141 @@ async function addCompactMobileHero(doc) {
   );
 }
 
+// One-time Phase 1 + Phase 3 upgrade (branding "trend-gr", homepage section order,
+// delivery days 2–4, SEO description <= 300 chars across DE/EN/AR/FR/ES, removed UI text
+// overrides, and Categories Overhaul in MongoDB).
+async function applyPhase3Upgrade(doc) {
+  if (doc.migrations?.phase3Upgrade20261214) return;
+  try {
+    const Category = require("../modules/category");
+    const Product = require("../modules/product");
+    const { clip } = require("../utils/productSeo");
+    const {
+      RENAMES_BY_SLUG,
+      AI_WATCHES_CATEGORY,
+      DELETED_SLUGS,
+      DELETED_AR_NAMES,
+    } = require("../config/categoryOverhaul");
+
+    const set = { "migrations.phase3Upgrade20261214": true };
+    const fixBrand = (s) =>
+      String(s || "")
+        .replace(/^(\s*)t?rendgr\b/i, "$1trend-gr")
+        .replace(/\btrend ?gr\b/gi, "trend-gr")
+        .replace(/ {2,}/g, " ");
+
+    if (doc.branding?.siteName !== "trend-gr") set["branding.siteName"] = "trend-gr";
+    for (const field of ["store.tagline", "seo.title", "seo.description", "footer.about"]) {
+      const [sec, key] = field.split(".");
+      for (const [lang, raw] of Object.entries(doc[sec]?.[key] || {})) {
+        if (typeof raw !== "string") continue;
+        let next = fixBrand(raw);
+        if (field === "seo.description" && next.length > 300) next = clip(next, 250);
+        if (next !== raw) set[`${field}.${lang}`] = next;
+      }
+    }
+
+    if (Number(doc.product?.deliveryMin) === 7 && Number(doc.product?.deliveryMax) === 21) {
+      set["product.deliveryMin"] = 2;
+      set["product.deliveryMax"] = 4;
+    }
+
+    const desiredOrder = ["categories", "banner", "bestSellers", "newArrivals", "products", "trust", "bogo", "flashDeals"];
+    const savedSections = Array.isArray(doc.home?.sections) ? doc.home.sections : [];
+    const idOf = (s) => (s && typeof s === "object" ? s.id : s);
+    const enabledOf = (id) => {
+      const found = savedSections.find((x) => idOf(x) === id);
+      return !(found && typeof found === "object" && found.enabled === false);
+    };
+    set["home.sections"] = [
+      ...desiredOrder.map((id) => ({ id, enabled: enabledOf(id) })),
+      ...savedSections.filter((s) => !desiredOrder.includes(idOf(s)) && idOf(s) !== "promoGift" && idOf(s) !== "teaser"),
+    ];
+
+    if (doc.plugins?.["announcement-bar"]?.config?.text?.ar) {
+      set["plugins.announcement-bar.config.text.ar"] = "للطلبات أعلى من 49 يورو الشحن مجاناً";
+    }
+
+    const bannedPhrases = ["أي سعر", "الترتيب", "اكتشف المنتجات", "هذه هدية", "توصيل مجاني"];
+    for (const [lang, texts] of Object.entries(doc.texts || {})) {
+      if (!texts || typeof texts !== "object") continue;
+      const kept = Object.fromEntries(
+        Object.entries(texts).filter(([k, val]) => {
+          if (k === "gift" || k.startsWith("gift.") || k === "grid.anyPrice" || k.startsWith("grid.sort")) return false;
+          if (typeof val === "string" && bannedPhrases.some((p) => val.includes(p))) return false;
+          if (typeof val === "string" && val.trim() === "شحن مجاني") return false;
+          return true;
+        })
+      );
+      if (Object.keys(kept).length !== Object.keys(texts).length) set[`texts.${lang}`] = kept;
+    }
+
+    await Setting.collection.updateOne(
+      { _id: doc._id, "migrations.phase3Upgrade20261214": { $exists: false } },
+      { $set: set }
+    );
+
+    // Clamp any product seo.description > 300 chars across DE, EN, AR, FR, ES
+    const overlongProducts = await Product.collection
+      .find({
+        $or: LANGS.map((l) => ({
+          [`seo.description.${l}`]: { $exists: true, $type: "string" },
+          $expr: { $gt: [{ $strLenCP: { $ifNull: [`$seo.description.${l}`, ""] } }, 300] },
+        })),
+      })
+      .project({ _id: 1, seo: 1 })
+      .toArray();
+    for (const p of overlongProducts) {
+      const pSet = {};
+      for (const l of LANGS) {
+        const txt = p.seo?.description?.[l];
+        if (typeof txt === "string" && txt.length > 300) pSet[`seo.description.${l}`] = clip(txt, 250);
+      }
+      if (Object.keys(pSet).length) await Product.collection.updateOne({ _id: p._id }, { $set: pSet });
+    }
+
+    // Categories overhaul in MongoDB: delete "ملابس حريمي", rename 3 categories, ensure "ساعات ونظارات AI"
+    const deletedCats = await Category.collection
+      .find({ $or: [{ slug: { $in: [...DELETED_SLUGS] } }, { "name.ar": { $in: [...DELETED_AR_NAMES] } }] })
+      .toArray();
+    for (const oldCat of deletedCats) {
+      await Product.collection.updateMany({ category: oldCat.slug }, { $unset: { category: "" } });
+      await Product.collection.updateMany(
+        { tags: `category-request:${oldCat.slug}` },
+        { $pull: { tags: `category-request:${oldCat.slug}` } }
+      );
+      await Category.collection.deleteOne({ _id: oldCat._id });
+    }
+
+    for (const [slug, change] of Object.entries(RENAMES_BY_SLUG)) {
+      const cat = await Category.collection.findOne({ slug });
+      if (!cat) continue;
+      const nextName = { ...(typeof cat.name === "object" ? cat.name : {}), ...change.name };
+      const cSet = { name: nextName, updatedAt: new Date() };
+      if (change.subtitleAr && cat.subtitle && typeof cat.subtitle === "object") {
+        cSet.subtitle = { ...cat.subtitle, ar: change.subtitleAr };
+      }
+      await Category.collection.updateOne({ _id: cat._id }, { $set: cSet });
+    }
+
+    const aiExisting = await Category.collection.findOne({
+      $or: [{ slug: "ai-watches-glasses" }, { slug: "watches-glasses" }, { "name.ar": "ساعات ونظارات AI" }],
+    });
+    if (!aiExisting) {
+      const topId = (await Category.collection.find({}, { projection: { id: 1 } }).sort({ id: -1 }).limit(1).toArray())[0]?.id || 0;
+      await Category.collection.insertOne({
+        ...AI_WATCHES_CATEGORY,
+        id: topId + 1,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        __v: 0,
+      });
+    }
+  } catch (err) {
+    console.warn("Phase 3 startup migration skipped:", err.message);
+  }
+}
+
 // Start-up: one-time updates of saved settings. Moves the store languages saved in
 // `advanced` to `localization`, once.
 async function migrateSettings() {
@@ -455,6 +605,7 @@ async function migrateSettings() {
   await addFacebookPage(doc);
   await addBannerSizes(doc);
   await addCompactMobileHero(doc);
+  await applyPhase3Upgrade(doc);
   const legacy = legacyLanguages(doc);
   if (!Object.keys(legacy).length) return;
   const localization = cleanLocalization({ ...DEFAULTS.localization, ...legacy });

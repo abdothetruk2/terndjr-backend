@@ -4,6 +4,7 @@ const Product = require("../modules/product");
 const httpError = require("../utils/httpError");
 const v = require("../utils/validate");
 const { photoFilter } = require("../utils/storeVisibility");
+const { normalizePublicCategories, normalizeCategoryRecord, isDeletedCategory } = require("../config/categoryOverhaul");
 
 const CATEGORY_TAG = "category-request:";
 const IMAGE_PATTERN = /^(https?:\/\/\S+|\/?(media|uploads)\/[\w\-./]+)$/i;
@@ -99,17 +100,19 @@ async function getCategories(req, res) {
 
   if (req.query.counts === "true") {
     const [categories, counts] = await Promise.all([query, productCounts({ visibleOnly: true })]);
-    return res.json(categories.map((c) => ({ ...c.toJSON(), productCount: counts.get(c.slug) || 0 })));
+    const list = categories.map((c) => ({ ...c.toJSON(), productCount: counts.get(c.slug) || 0 }));
+    return res.json(normalizePublicCategories(list, { includeCounts: true }));
   }
-  res.json(await query);
+  const categories = await query;
+  res.json(normalizePublicCategories(categories.map((c) => c.toJSON()), { includeCounts: false }));
 }
 
 // GET /api/categories/:id
 async function getCategory(req, res) {
   checkId(req.params.id);
   const category = await Category.findById(req.params.id);
-  if (!category) throw httpError(404, "Category not found");
-  res.json(category);
+  if (!category || isDeletedCategory(category)) throw httpError(404, "Category not found");
+  res.json(normalizeCategoryRecord(category));
 }
 
 // Products per category slug, through the `category` field or the imported

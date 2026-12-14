@@ -7,6 +7,14 @@ const { STOCK_FILTERS } = require("../utils/inventory");
 const events = require("../utils/events");
 const { photoFilter } = require("../utils/storeVisibility");
 
+// Cut text to max characters at a word boundary, without a trailing separator
+function clipWords(text, max) {
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max);
+  const at = cut.lastIndexOf(" ");
+  return (at > max * 0.6 ? cut.slice(0, at) : cut).replace(/[\s,–—:·-]+$/, "");
+}
+
 const DEFAULT_LIMIT = 20;
 const MAX_LIMIT = 100;
 const CATEGORY_TAG = "category-request:";
@@ -167,6 +175,14 @@ async function cleanProductInput(body, { partial }) {
   if (body.seo !== undefined && body.seo !== null) {
     if (!v.isPlainObject(body.seo)) throw httpError(400, "seo must be an object like { title, description }");
     const seo = {};
+    // Search engines show ~60 / ~160 characters anyway: longer texts (AI drafts, imports)
+    // are cut at a word instead of failing the whole save
+    const clipSeo = (value, max) => {
+      if (typeof value === "string") value = { en: value };
+      if (!v.isPlainObject(value)) return value;
+      return Object.fromEntries(Object.entries(value).map(([lang, text]) => [lang, typeof text === "string" ? clipWords(text.trim(), max) : text]));
+    };
+    body.seo = { ...body.seo, title: clipSeo(body.seo.title, 120), description: clipSeo(body.seo.description, 300) };
     const title = v.localized(body.seo.title, "seo.title", { max: 120 });
     if (title) seo.title = title;
     const metaDescription = v.localized(body.seo.description, "seo.description", { max: 300 });

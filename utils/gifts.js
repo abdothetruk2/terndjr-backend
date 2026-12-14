@@ -44,6 +44,7 @@ async function giftOffer(amount) {
         const tracked = isTracked(product);
         if (tracked && !(Number(product.stock) >= 1)) return null; // sold out
         const minOrder = Number(item.minOrder) || 0;
+        const eligible = amount > minOrder;
         return {
           id: Number(product.id),
           slug: product.slug || "",
@@ -51,8 +52,8 @@ async function giftOffer(amount) {
           image: product.image || product.images?.[0] || "",
           minOrder,
           tracked,
-          eligible: amount >= minOrder,
-          missing: Math.max(0, round2(minOrder - amount)),
+          eligible,
+          missing: eligible ? 0 : Math.max(0.01, round2(minOrder - amount + 0.01)),
         };
       })
       .filter(Boolean)
@@ -60,11 +61,12 @@ async function giftOffer(amount) {
   }
 
   const from = options.length ? options[0].minOrder : OFFERS.giftFrom;
+  const eligible = amount > from;
   return {
     enabled: true,
     from,
-    eligible: amount >= from,
-    missing: Math.max(0, round2(from - amount)),
+    eligible,
+    missing: eligible ? 0 : Math.max(0.01, round2(from - amount + 0.01)),
     options,
   };
 }

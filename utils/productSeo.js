@@ -10,7 +10,8 @@
 const { BASE_CURRENCY } = require("../config/currency");
 
 const TITLE_MAX = 60;
-const DESCRIPTION_MAX = 155;
+const DESCRIPTION_MAX = 220; // ideal 155–250 chars, strictly <= 300
+const SEO_DESCRIPTION_HARD_MAX = 300;
 const LANGS = ["en", "de", "ar", "fr", "es"];
 
 const oneLine = (value) => String(value ?? "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
@@ -128,4 +129,4 @@ function planLocalize(product, langs = LANGS, { seo = false } = {}) {
   return { generated, jobs };
 }
 
-module.exports = { seoTitleFor, seoDescriptionFor, generateMissingSeo, planLocalize, TITLE_MAX, DESCRIPTION_MAX, LANGS };
+module.exports = { seoTitleFor, seoDescriptionFor, generateMissingSeo, planLocalize, clip, TITLE_MAX, DESCRIPTION_MAX, SEO_DESCRIPTION_HARD_MAX, LANGS };

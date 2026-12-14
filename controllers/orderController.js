@@ -9,13 +9,13 @@ const httpError = require("../utils/httpError");
 const v = require("../utils/validate");
 const { isTracked } = require("../utils/inventory");
 const { giftOffer, pickGift, reserveGift, releaseGift } = require("../utils/gifts");
+const { shippingFeeFor } = require("../config/offers");
 
 const ORDER_STATUSES = Order.schema.path("status").enumValues;
 const PAYMENT_STATUSES = Order.schema.path("paymentStatus").enumValues;
 const CANCELLABLE = ["pending", "confirmed"];
 const MAX_ITEMS = 100;
 const MAX_QUANTITY = 1000;
-const SHIPPING_FEE = 0; // the store promises Free shipping on orders over 49 € on every order
 const PHONE_PATTERN = /^[+\d][\d\s()./-]{3,29}$/;
 
 const round2 = (n) => Math.round(n * 100) / 100;
@@ -188,16 +188,18 @@ async function buildQuote(items, couponCode, { user = null } = {}) {
       problems.push({ product, code: line.code, message: line.problem });
     }
   }
+  // Free shipping applies ONLY when cart subtotal > 49 EUR
+  const shippingFee = shippingFeeFor(subtotal);
   return {
     lines,
     problems,
     subtotal,
-    shippingFee: SHIPPING_FEE,
+    shippingFee,
     discount,
     coupon,
     couponError,
-    total: Math.max(0, round2(subtotal + SHIPPING_FEE - discount)),
-    // Free gifts (utils/gifts.js): reached by what the products cost after the coupon
+    total: Math.max(0, round2(subtotal + shippingFee - discount)),
+    // Free gifts (utils/gifts.js): reached strictly above threshold (> 19.99 EUR)
     gifts,
     freeGift: gifts.eligible,
   };
