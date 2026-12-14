@@ -34,3 +34,6 @@ uploads/w320/
 uploads/w480/
 uploads/w640/
 uploads/w960/
+
+# Production database backups (contain customer data; never commit)
+backups/
