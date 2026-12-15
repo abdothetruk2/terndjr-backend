@@ -14,10 +14,24 @@ const CORS_ORIGINS = (process.env.CORS_ORIGIN || "https://trend-gr.de,https://ww
   .map(trimSlash)
   .filter(Boolean);
 
+const LOCAL_OR_PREVIEW_ORIGIN = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$|^https:\/\/[a-z0-9-]+\.[a-z0-9.-]*run\.app$/i;
+
+function isAllowedOrigin(origin) {
+  if (!origin) return true;
+  const clean = trimSlash(origin);
+  if (CORS_ORIGINS.includes("*") || CORS_ORIGINS.includes(clean)) return true;
+  return LOCAL_OR_PREVIEW_ORIGIN.test(clean);
+}
+
+function corsOriginHandler(origin, callback) {
+  if (isAllowedOrigin(origin)) return callback(null, true);
+  return callback(null, false);
+}
+
 // The storefront that sent this request (only an allowed origin), else STORE_URL
 function storeUrl(req) {
   const origin = trimSlash(req?.get?.("origin"));
-  if (origin && CORS_ORIGINS.includes(origin)) return origin;
+  if (origin && isAllowedOrigin(origin)) return origin;
   return trimSlash(process.env.STORE_URL) || trimSlash(process.env.SITE_URL) || CORS_ORIGINS[0] || "";
 }
 
@@ -39,4 +53,4 @@ function isPublicUrl(url) {
   }
 }
 
-module.exports = { CORS_ORIGINS, storeUrl, apiUrl, isPublicUrl, trimSlash };
+module.exports = { CORS_ORIGINS, isAllowedOrigin, corsOriginHandler, storeUrl, apiUrl, isPublicUrl, trimSlash };

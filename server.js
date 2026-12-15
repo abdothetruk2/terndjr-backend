@@ -15,7 +15,7 @@ const currencyRoutes = require("./router/currency");
 const paymentRoutes = require("./router/payment");
 const payments = require("./utils/payments");
 const mail = require("./utils/mail");
-const { CORS_ORIGINS } = require("./utils/urls");
+const { corsOriginHandler } = require("./utils/urls");
 const { UPLOAD_DIR, COPY_FOLDERS, ensureCopy } = require("./utils/mediaStorage");
 const { languageMiddleware } = require("./utils/lang");
 const cache = require("./utils/cache");
@@ -41,8 +41,8 @@ const trustProxy = process.env.TRUST_PROXY ?? (process.env.RENDER ? "1" : "false
 if (trustProxy !== "false") app.set("trust proxy", /^\d+$/.test(trustProxy) ? Number(trustProxy) : trustProxy);
 
 app.use(cors({
-  origin: CORS_ORIGINS,
-  methods: ["GET", "POST", "PUT", "DELETE", "PATCH"],
+  origin: corsOriginHandler,
+  methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
   credentials: true,
   exposedHeaders: ["X-Total-Count"], // lets the frontend read the total of a paginated list
 }));
