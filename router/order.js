@@ -5,6 +5,7 @@ const {
   getMyOrders,
   getOrderById,
   cancelOrder,
+  claimOrderGift,
   getAllOrders,
   updateOrderStatus,
   updatePaymentStatus,
@@ -30,6 +31,7 @@ router.get("/my-orders", getMyOrders); // must stay before "/:id"
 router.get("/", admin, getAllOrders);
 router.get("/:id", getOrderById);
 router.patch("/:id/cancel", cancelOrder);
+router.patch("/:id/gift", claimOrderGift);
 router.patch("/:id/status", admin, updateOrderStatus);
 router.patch("/:id/payment", admin, updatePaymentStatus);
 

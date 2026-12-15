@@ -373,6 +373,7 @@ function giftsJSON(offer, display) {
   if (!offer?.enabled) return null;
   const shown = (amount) => (display ? convertAmount(amount, display.rate, display.code) : undefined);
   return {
+    placement: offer.placement === "after_checkout" ? "after_checkout" : "checkout",
     from: offer.from,
     eligible: offer.eligible,
     missing: offer.missing,
@@ -436,7 +437,10 @@ async function createOrder(req, res) {
   // Orders with a welcome coupon are marked (one welcome coupon per customer)
   const welcomeUse = await isWelcomeCoupon(quote.coupon);
 
-  const gift = pickGift(quote.gifts, giftProduct);
+  // When Admin > Free gifts places selection after checkout and no gift was sent yet,
+  // defer reservation until the customer claims it on the order confirmation page.
+  const deferGift = quote.gifts?.placement === "after_checkout" && (giftProduct === undefined || giftProduct === null || giftProduct === "");
+  const gift = deferGift ? null : pickGift(quote.gifts, giftProduct);
 
   await reserveStock(quote.lines);
   let coupon = null;
@@ -535,6 +539,51 @@ async function cancelOrder(req, res) {
   if (!cancelled) throw httpError(409, "This order changed meanwhile. Please reload it.");
   events.emit("order:statusChanged", { order: cancelled.toJSON ? cancelled.toJSON() : cancelled, from, to: "cancelled", by: req.user.role });
   res.json(cancelled);
+}
+
+// PATCH /api/orders/:id/gift   (owner or admin, post-checkout gift claim)
+async function claimOrderGift(req, res) {
+  const order = await findOrderOr404(req.params.id);
+  assertOwnerOrAdmin(order, req.user);
+
+  if (order.status === "cancelled") {
+    throw httpError(400, "A cancelled order cannot claim a free gift");
+  }
+  if (order.gift?.productId !== undefined && order.gift?.productId !== null) {
+    return res.json(order);
+  }
+
+  const eligibleAmount = round2(Math.max(0, Number(order.subtotal || 0) - Number(order.discount || 0)));
+  const offer = await giftOffer(eligibleAmount);
+  if (!offer.enabled || !offer.eligible) {
+    throw httpError(400, "This order does not qualify for a free gift");
+  }
+
+  const requested = req.body?.giftProduct;
+  const gift = pickGift(offer, requested);
+  if (!gift) {
+    order.freeGift = true;
+    await order.save();
+    return res.json(order);
+  }
+
+  await reserveGift(gift);
+  try {
+    order.freeGift = true;
+    order.gift = {
+      productId: gift.id,
+      slug: gift.slug,
+      name: gift.name,
+      image: gift.image,
+      minOrder: gift.minOrder,
+      tracked: gift.tracked,
+    };
+    await order.save();
+    res.json(order);
+  } catch (err) {
+    await rollback("Gift release", () => releaseGift(gift));
+    throw err;
+  }
 }
 
 // GET /api/orders   (admin)
@@ -689,6 +738,7 @@ module.exports = {
   getMyOrders,
   getOrderById,
   cancelOrder,
+  claimOrderGift,
   getAllOrders,
   updateOrderStatus,
   updatePaymentStatus,

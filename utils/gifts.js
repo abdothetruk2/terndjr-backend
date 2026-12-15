@@ -19,7 +19,8 @@ const round2 = (n) => Math.round(n * 100) / 100;
 async function giftSettings() {
   const doc = await Setting.findOne({ key: "site" }, { gifts: 1 }).lean();
   const gifts = doc?.gifts || {};
-  return { enabled: gifts.enabled !== false, items: Array.isArray(gifts.items) ? gifts.items : [] };
+  const placement = gifts.placement === "after_checkout" ? "after_checkout" : "checkout";
+  return { enabled: gifts.enabled !== false, placement, items: Array.isArray(gifts.items) ? gifts.items : [] };
 }
 
 // What the gift offer looks like for an order whose products cost `amount` (base currency,
@@ -28,7 +29,7 @@ async function giftSettings() {
 //      eligible, missing }] }  (options empty: the old rule, see above)
 async function giftOffer(amount) {
   const settings = await giftSettings();
-  if (!settings.enabled) return { enabled: false, from: null, eligible: false, missing: 0, options: [] };
+  if (!settings.enabled) return { enabled: false, placement: settings.placement, from: null, eligible: false, missing: 0, options: [] };
 
   let options = [];
   if (settings.items.length) {
@@ -64,6 +65,7 @@ async function giftOffer(amount) {
   const eligible = amount > from;
   return {
     enabled: true,
+    placement: settings.placement,
     from,
     eligible,
     missing: eligible ? 0 : Math.max(0.01, round2(from - amount + 0.01)),

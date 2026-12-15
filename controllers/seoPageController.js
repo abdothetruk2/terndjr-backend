@@ -58,6 +58,7 @@ const SEO_DESCRIPTION_MAX = 300; // hard cap <= 300 chars across DE, EN, AR, FR,
 const STATIC_PAGES = {
   "/shop": { title: "shop.title", description: "shop.metaDescription" },
   "/offers": { title: "offers.metaTitle", description: "offers.text" },
+  "/sitemap": { title: "sitemap.metaTitle", description: "sitemap.metaDescription", fallbackTitle: "Site Directory & All Categories", fallbackDesc: "Browse all trend-gr departments, subcategories, deals, and help pages." },
   "/about": { title: "about.metaTitle", description: "about.text" },
   "/contact": { title: "contact.title", description: "contact.text" },
   "/faq": { title: "faq.title", description: "faq.text" },
@@ -145,8 +146,16 @@ function t(settings, lang, key, vars = {}) {
   return text.replace(/\{\{\s*(\w+)\s*\}\}/g, (m, name) => (vars[name] !== undefined ? String(vars[name]) : m));
 }
 
+const DEFAULT_SHARE_IMAGE_PATH = "/assets/aistudio/WhatsApp_Image_2026-12-14_at_8.43.34_PM_4817c900.jpeg";
+const INDEX_ROBOTS = "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1";
+
 const siteNameOf = (settings) => settings.branding?.siteName?.trim() || SITE_NAME;
-const defaultTitle = (settings, lang) => textOf(settings.seo?.title, lang) || t(settings, lang, "seo.defaultTitle");
+const defaultTitle = (settings, lang) => {
+  const custom = textOf(settings.seo?.title, lang).trim();
+  const brand = siteNameOf(settings);
+  if (custom && custom.toLowerCase() !== brand.toLowerCase() && custom.length >= 16) return custom;
+  return t(settings, lang, "seo.defaultTitle") || `${brand} – Electronics, Skincare, Toys & Home Essentials`;
+};
 const defaultDescription = (settings, lang) => textOf(settings.seo?.description, lang) || t(settings, lang, "seo.defaultDescription");
 
 // ---------------------------------------------------------------- addresses
@@ -444,8 +453,8 @@ async function describePage(req, settings, lang, base, generation) {
 
   const known = STATIC_PAGES[pathname];
   if (known) {
-    page.title = t(settings, lang, known.title);
-    page.description = clip(t(settings, lang, known.description));
+    page.title = t(settings, lang, known.title) || known.fallbackTitle || "";
+    page.description = clip(t(settings, lang, known.description) || known.fallbackDesc || "");
     page.fallbackHeading = page.title;
     return page;
   }
@@ -473,12 +482,14 @@ function headFor(page, { settings, lang, languages, explicit, base }) {
   const siteName = siteNameOf(settings);
   const title = page.title ? `${page.title} | ${siteName}` : defaultTitle(settings, lang);
   const description = page.description || clip(defaultDescription(settings, lang), SEO_DESCRIPTION_MAX);
-  const image = page.image || absoluteImage(base, settings.seo?.ogImage);
+  const image = page.image || absoluteImage(base, settings.seo?.ogImage) || absoluteImage(base, DEFAULT_SHARE_IMAGE_PATH);
   const noindex = page.noindex || settings.seo?.noindex === true;
   const tags = [];
   const meta = (attr, key, content) => { if (content) tags.push(`<meta ${attr}="${key}" content="${escapeHtml(content)}" />`); };
 
-  if (noindex) meta("name", "robots", "noindex, nofollow");
+  meta("name", "robots", noindex ? "noindex, nofollow" : INDEX_ROBOTS);
+  const gsc = typeof settings.seo?.googleSiteVerification === "string" ? settings.seo.googleSiteVerification.trim() : "";
+  if (/^[A-Za-z0-9_-]{10,120}$/.test(gsc)) meta("name", "google-site-verification", gsc);
   if (page.path && !noindex) {
     const url = `${base}${page.path}`;
     tags.push(`<link rel="canonical" href="${escapeHtml(withLang(url, explicit ? lang : ""))}" />`);
@@ -561,6 +572,7 @@ function buildFallback({ settings, lang, explicit, page, categories = [], produc
     item("/imprint", t(settings, lang, "footer.imprint") || "Legal notice"),
     item("/withdrawal", t(settings, lang, "footer.withdrawalPolicy") || "Withdrawal policy"),
     item("/shipping", t(settings, lang, "footer.shippingPayment") || "Shipping & payment"),
+    item("/sitemap", t(settings, lang, "footer.sitemapShort") || "Sitemap"),
     "      </ul>",
     "    </nav>",
     socials.length || email
@@ -618,6 +630,11 @@ async function fallbackFor(page, settings, lang, explicit, generation) {
 
 function render(html, head, lang, fallback = "") {
   let out = html
+    // Remove static SPA head SEO tags before injecting page-specific SSR tags (avoid duplicates)
+    .replace(/\s*<meta\s+name="(?:robots|twitter:[^"]+)"[^>]*>/gi, "")
+    .replace(/\s*<meta\s+property="og:[^"]+"[^>]*>/gi, "")
+    .replace(/\s*<link\s+rel="(?:canonical|alternate)"[^>]*>/gi, "")
+    .replace(/\s*<script\s+type="application\/ld\+json"[^>]*id="seo-jsonld"[^>]*>[\s\S]*?<\/script>/gi, "")
     .replace(/<html\b[^>]*>/i, `<html lang="${lang}" dir="${LANGUAGES[lang].dir}">`)
     .replace(/<title>[\s\S]*?<\/title>/i, () => `<title>${escapeHtml(head.title)}</title>`);
   const description = `<meta name="description" content="${escapeHtml(head.description)}" />`;

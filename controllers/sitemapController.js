@@ -12,11 +12,12 @@ const Product = require("../modules/product");
 const Category = require("../modules/category");
 const { readSettings } = require("./settingsController");
 const { photoFilter } = require("../utils/storeVisibility");
+const events = require("../utils/events");
 
 const LANGUAGES = ["en", "de", "ar", "fr", "es"];
 const MAX_IMAGES = 10; // photos listed per product (its main photo and gallery)
 const MAX_VIDEOS = 5; // gallery videos listed per product
-const STATIC_PAGES = ["/", "/shop", "/offers", "/about", "/contact", "/faq", "/privacy", "/terms", "/imprint", "/withdrawal", "/shipping"];
+const STATIC_PAGES = ["/", "/shop", "/offers", "/sitemap", "/about", "/contact", "/faq", "/privacy", "/terms", "/imprint", "/withdrawal", "/shipping"];
 const CACHE_MS = 10 * 60 * 1000;
 
 const XML_ESCAPES = { "<": "&lt;", ">": "&gt;", "&": "&amp;", "'": "&apos;", '"': "&quot;" };
@@ -44,17 +45,41 @@ const textOf = (value, lang) => {
   return "";
 };
 
-// The languages the store offers (Admin > Currency & language), in a fixed order
-async function storeLanguages() {
+async function loadSitemapConfig() {
   try {
-    const { localization = {}, advanced = {} } = await readSettings();
+    const settings = await readSettings();
+    const { localization = {}, advanced = {}, sitemap = {} } = settings || {};
     const offered = Array.isArray(localization.languages) && localization.languages.length
       ? localization.languages
       : advanced.languages;
-    const list = LANGUAGES.filter((code) => (Array.isArray(offered) ? offered.includes(code) : true));
-    return list.length ? list : LANGUAGES;
+    const languages = LANGUAGES.filter((code) => (Array.isArray(offered) ? offered.includes(code) : true));
+    return {
+      languages: languages.length ? languages : LANGUAGES,
+      includeImages: sitemap.includeImages !== false,
+      includeVideos: sitemap.includeVideos !== false,
+      includeHreflang: sitemap.includeHreflang !== false,
+      includeOutOfStock: sitemap.includeOutOfStock !== false,
+      includeCategories: sitemap.includeCategories !== false,
+      includeStaticPages: sitemap.includeStaticPages !== false,
+      defaultChangefreq: sitemap.defaultChangefreq || "daily",
+      homePriority: sitemap.homePriority || "1.0",
+      categoryPriority: sitemap.categoryPriority || "0.8",
+      productPriority: sitemap.productPriority || "0.7",
+    };
   } catch {
-    return LANGUAGES;
+    return {
+      languages: LANGUAGES,
+      includeImages: true,
+      includeVideos: true,
+      includeHreflang: true,
+      includeOutOfStock: true,
+      includeCategories: true,
+      includeStaticPages: true,
+      defaultChangefreq: "daily",
+      homePriority: "1.0",
+      categoryPriority: "0.8",
+      productPriority: "0.7",
+    };
   }
 }
 
@@ -86,60 +111,94 @@ function videosOf(product, base) {
 }
 
 async function buildSitemap(base) {
-  const [languages, categories, products] = await Promise.all([
-    storeLanguages(),
-    Category.find({ isActive: { $ne: false }, is_active: { $ne: false } }).select("slug updatedAt").lean(),
+  const cfg = await loadSitemapConfig();
+  const stockFilter = cfg.includeOutOfStock
+    ? {}
+    : { $or: [{ track_inventory: false }, { stock: { $gt: 0 } }] };
+
+  const [categories, products] = await Promise.all([
+    cfg.includeCategories
+      ? Category.find({ isActive: { $ne: false }, is_active: { $ne: false } }).select("slug updatedAt").lean()
+      : Promise.resolve([]),
     // Products hidden from the store ("Hide products without a photo") stay out of it too
-    photoFilter().then((extra) => Product.find({ is_active: { $ne: false }, ...extra }).select("id slug updated_at created_at name description image images").sort({ id: 1 }).lean()),
+    photoFilter().then((extra) =>
+      Product.find({ is_active: { $ne: false }, ...extra, ...stockFilter })
+        .select("id slug updated_at created_at name description image images")
+        .sort({ id: 1 })
+        .lean()
+    ),
   ]);
 
   const pages = [
-    ...STATIC_PAGES.map((path) => ({ path })),
-    ...categories.filter((c) => c.slug).map((c) => ({ path: `/category/${encodeURIComponent(c.slug)}`, lastmod: day(c.updatedAt) })),
-    ...products.filter((p) => p.id !== undefined && p.id !== null).map((p) => {
-      const images = photosOf(p, base);
-      return {
-        path: p.slug ? `/product/${p.id}/${encodeURIComponent(p.slug)}` : `/product/${p.id}`,
-        lastmod: day(p.updated_at),
-        images,
-        videos: videosOf(p, base),
-        poster: images[0] || "", // a video entry needs a still picture (thumbnail_loc)
-        name: p.name,
-        description: p.description,
-        published: isoDate(p.created_at || p.updated_at),
-      };
-    }),
+    ...(cfg.includeStaticPages
+      ? STATIC_PAGES.map((path) => ({
+          path,
+          changefreq: path === "/" || path === "/offers" || path === "/shop" ? cfg.defaultChangefreq : "weekly",
+          priority: path === "/" ? cfg.homePriority : path === "/shop" || path === "/sitemap" ? "0.9" : "0.6",
+        }))
+      : [{ path: "/", changefreq: cfg.defaultChangefreq, priority: cfg.homePriority }]),
+    ...categories
+      .filter((c) => c.slug)
+      .map((c) => ({
+        path: `/category/${encodeURIComponent(c.slug)}`,
+        lastmod: day(c.updatedAt),
+        changefreq: cfg.defaultChangefreq,
+        priority: cfg.categoryPriority,
+      })),
+    ...products
+      .filter((p) => p.id !== undefined && p.id !== null)
+      .map((p) => {
+        const images = cfg.includeImages ? photosOf(p, base) : [];
+        const videos = cfg.includeVideos ? videosOf(p, base) : [];
+        return {
+          path: p.slug ? `/product/${p.id}/${encodeURIComponent(p.slug)}` : `/product/${p.id}`,
+          lastmod: day(p.updated_at),
+          changefreq: cfg.defaultChangefreq,
+          priority: cfg.productPriority,
+          images,
+          videos,
+          poster: images[0] || "",
+          name: p.name,
+          description: p.description,
+          published: isoDate(p.created_at || p.updated_at),
+        };
+      }),
   ];
 
   const urlFor = (path, lang) => `${base}${path}${lang ? `?lang=${lang}` : ""}`;
+  const langVariants = cfg.includeHreflang ? ["", ...cfg.languages] : [""];
   const entries = [];
-  for (const { path, lastmod, images = [], videos = [], poster = "", name, description, published } of pages) {
-    const alternates = [
-      ...languages.map((lang) => `    <xhtml:link rel="alternate" hreflang="${lang}" href="${escapeXml(urlFor(path, lang))}"/>`),
-      `    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(urlFor(path, ""))}"/>`,
-    ].join("\n");
-    for (const lang of ["", ...languages]) {
-      // The video's title and text in this address's language (English on the plain one);
-      // the same name captions the product's photos (image sitemap)
+  for (const { path, lastmod, changefreq, priority, images = [], videos = [], poster = "", name, description, published } of pages) {
+    const alternates = cfg.includeHreflang
+      ? [
+          ...cfg.languages.map((lang) => `    <xhtml:link rel="alternate" hreflang="${lang}" href="${escapeXml(urlFor(path, lang))}"/>`),
+          `    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(urlFor(path, ""))}"/>`,
+        ].join("\n")
+      : "";
+    for (const lang of langVariants) {
       const videoTitle = textOf(name, lang) || path;
       const caption = textOf(name, lang);
       const videoText = oneLineText(textOf(description, lang)).slice(0, 2048);
-      const videoEntries = videos.length && poster ? videos.map((src) => [
-        "    <video:video>",
-        `      <video:thumbnail_loc>${escapeXml(poster)}</video:thumbnail_loc>`,
-        `      <video:title>${escapeXml(videoTitle)}</video:title>`,
-        videoText ? `      <video:description>${escapeXml(videoText)}</video:description>` : null,
-        `      <video:content_loc>${escapeXml(src)}</video:content_loc>`,
-        published ? `      <video:publication_date>${published}</video:publication_date>` : null,
-        "      <video:family_friendly>yes</video:family_friendly>",
-        "    </video:video>",
-      ].filter(Boolean).join("\n")) : [];
+      const videoEntries = cfg.includeVideos && videos.length && poster
+        ? videos.map((src) => [
+            "    <video:video>",
+            `      <video:thumbnail_loc>${escapeXml(poster)}</video:thumbnail_loc>`,
+            `      <video:title>${escapeXml(videoTitle)}</video:title>`,
+            videoText ? `      <video:description>${escapeXml(videoText)}</video:description>` : null,
+            `      <video:content_loc>${escapeXml(src)}</video:content_loc>`,
+            published ? `      <video:publication_date>${published}</video:publication_date>` : null,
+            "      <video:family_friendly>yes</video:family_friendly>",
+            "    </video:video>",
+          ].filter(Boolean).join("\n"))
+        : [];
       entries.push([
         "  <url>",
         `    <loc>${escapeXml(urlFor(path, lang))}</loc>`,
         lastmod ? `    <lastmod>${lastmod}</lastmod>` : null,
-        alternates,
-        ...images.map((src) => `    <image:image><image:loc>${escapeXml(src)}</image:loc>${caption ? `<image:caption>${escapeXml(caption)}</image:caption>` : ""}</image:image>`),
+        changefreq ? `    <changefreq>${changefreq}</changefreq>` : null,
+        priority ? `    <priority>${priority}</priority>` : null,
+        alternates || null,
+        ...(cfg.includeImages ? images.map((src) => `    <image:image><image:loc>${escapeXml(src)}</image:loc>${caption ? `<image:caption>${escapeXml(caption)}</image:caption>` : ""}</image:image>`) : []),
         ...videoEntries,
         "  </url>",
       ].filter(Boolean).join("\n"));
@@ -156,6 +215,9 @@ async function buildSitemap(base) {
 }
 
 const cache = new Map(); // base URL -> { xml, at }
+if (events && typeof events.on === "function") {
+  events.on("settings:updated", () => cache.clear());
+}
 
 async function getSitemap(req, res) {
   const base = siteUrl(req);
@@ -169,4 +231,4 @@ async function getSitemap(req, res) {
   res.send(hit.xml);
 }
 
-module.exports = { getSitemap };
+module.exports = { getSitemap, buildSitemap };

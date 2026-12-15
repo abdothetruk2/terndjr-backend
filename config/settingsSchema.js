@@ -34,7 +34,7 @@ const f = {
   font: (d) => ({ type: "font", default: d }),
   links: (max) => ({ type: "links", max, default: [] }), // [{ label: { en, … }, url: "/x" | "https://…" }]
   sections: (ids) => ({ type: "sections", ids, default: ids.map((id) => ({ id, enabled: true })) }),
-  multi: (options, d) => ({ type: "multi", options, default: d }),
+  multi: (options, d, allowEmpty = false) => ({ type: "multi", options, default: d, allowEmpty }),
   // [{ product: <public product id>, minOrder: <euros> }], sorted by minOrder
   giftList: (max) => ({ type: "giftList", max, default: [] }),
 };
@@ -91,6 +91,8 @@ const SCHEMA = {
   home: {
     sections: f.sections(["categories", "banner", "bestSellers", "newArrivals", "products", "trust", "bogo", "flashDeals", "promoGift", "teaser"]),
     productsTitle: f.loc(80),
+    autoSlideSections: f.multi(["bestSellers", "newArrivals", "products", "bogo", "flashDeals"], ["bestSellers"], true),
+    sliderInterval: f.int(2, 15, 4),
   },
   product: {
     perPage: f.int(8, 60, 20),
@@ -140,6 +142,20 @@ const SCHEMA = {
     description: f.loc(300),
     ogImage: f.image(),
     noindex: f.bool(false),
+    googleSiteVerification: f.text("", 120, /^([A-Za-z0-9_-]{10,120})?$/, "must be a Google Search Console verification token"),
+  },
+  // XML Sitemap & Google Search Console options (Admin > Sitemap & SEO)
+  sitemap: {
+    includeImages: f.bool(true),
+    includeVideos: f.bool(true),
+    includeHreflang: f.bool(true),
+    includeOutOfStock: f.bool(true),
+    includeCategories: f.bool(true),
+    includeStaticPages: f.bool(true),
+    defaultChangefreq: f.oneOf(["always", "hourly", "daily", "weekly", "monthly", "yearly", "never"], "daily"),
+    homePriority: f.oneOf(["1.0", "0.9", "0.8", "0.7", "0.5"], "1.0"),
+    categoryPriority: f.oneOf(["1.0", "0.9", "0.8", "0.7", "0.6", "0.5"], "0.8"),
+    productPriority: f.oneOf(["1.0", "0.9", "0.8", "0.7", "0.6", "0.5"], "0.7"),
   },
   // Sign-in options (Login / Register pages). googleClientId: OAuth client ID from
   // Google Cloud Console > APIs & Services > Credentials (type "Web application").
@@ -259,6 +275,7 @@ const SCHEMA = {
   // applies: config/offers.js giftFrom, and the packing team picks the gift. utils/gifts.js.
   gifts: {
     enabled: f.bool(true),
+    placement: f.oneOf(["checkout", "after_checkout"], "checkout"),
     items: f.giftList(12),
   },
 };

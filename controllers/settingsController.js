@@ -47,6 +47,8 @@ const DEFAULTS = Object.freeze({
   // Text overrides (Admin > Appearance > Texts): { [lang]: { "about.title": "…" } }
   // Any storefront text (src/locales/<lang>/common.json) can be replaced per language.
   texts: {},
+  // Live Visual Editor overrides, custom blocks, and real-time jQuery/React/JS scripts
+  visualEditor: { enabled: true, overrides: {}, blocks: [], scripts: [], customCss: "" },
 });
 
 const COLOR = /^#[0-9a-f]{6}$/i;
@@ -151,7 +153,7 @@ function cleanValue(spec, value, field) {
     case "multi": {
       if (!Array.isArray(value)) throw httpError(400, `${field} must be a list`);
       const out = spec.options.filter((o) => value.includes(o));
-      if (!out.length) throw httpError(400, `${field}: choose at least one`);
+      if (!out.length && !spec.allowEmpty) throw httpError(400, `${field}: choose at least one`);
       return out;
     }
     case "giftList": {
@@ -258,11 +260,130 @@ function cleanTexts(body) {
   return out;
 }
 
+function cleanVisualEditor(body) {
+  if (!v.isPlainObject(body)) throw httpError(400, "visualEditor must be an object");
+  const str = (val, max = 500) => (typeof val === "string" ? val.trim().slice(0, max) : "");
+  const safeSel = (val) => {
+    const s = str(val, 240);
+    if (!s || /[{};<>`]/.test(s) || /javascript:|expression\(/i.test(s)) return "";
+    return s;
+  };
+  const safeUrl = (val) => {
+    const u = str(val, 1000);
+    if (!u) return "";
+    if (/^(javascript|vbscript|data):/i.test(u)) return "";
+    if (/^(\/(?!\/)|https?:\/\/|mailto:|tel:|#)/i.test(u)) return u;
+    return "";
+  };
+
+  const overrides = {};
+  const rawMap = v.isPlainObject(body.overrides) ? body.overrides : (v.isPlainObject(body.elements) ? body.elements : null);
+  if (rawMap) {
+    for (const [rawSel, rawCfg] of Object.entries(rawMap).slice(0, 120)) {
+      const sel = safeSel(rawSel);
+      if (!sel || !v.isPlainObject(rawCfg)) continue;
+      const clean = {};
+      for (const key of [
+        "route", "text", "width", "height", "fontSize", "fontWeight",
+        "color", "bgColor", "borderRadius", "padding", "opacity", "animation",
+      ]) {
+        if (rawCfg[key] !== undefined && rawCfg[key] !== null) {
+          clean[key] = typeof rawCfg[key] === "number" ? String(rawCfg[key]) : str(String(rawCfg[key]), key === "text" ? 2000 : 120);
+        }
+      }
+      if (rawCfg.animDuration !== undefined) clean.animDuration = Math.min(10, Math.max(0.15, Number(rawCfg.animDuration) || 0.6));
+      if (rawCfg.animDelay !== undefined) clean.animDelay = Math.min(5, Math.max(0, Number(rawCfg.animDelay) || 0));
+      if (rawCfg.animLoop !== undefined) clean.animLoop = Boolean(rawCfg.animLoop);
+      if (rawCfg.className !== undefined) {
+        clean.className = str(String(rawCfg.className), 600)
+          .split(/\s+/)
+          .filter((tok) => tok && /^[a-zA-Z0-9_\-:/.[\]#%(),!]+$/.test(tok))
+          .join(" ");
+      }
+      if (rawCfg.imgSrc !== undefined) clean.imgSrc = safeUrl(rawCfg.imgSrc);
+      if (rawCfg.href !== undefined) clean.href = safeUrl(rawCfg.href);
+      if (rawCfg.hidden !== undefined) clean.hidden = Boolean(rawCfg.hidden);
+      overrides[sel] = clean;
+    }
+  }
+
+  const blocks = [];
+  if (Array.isArray(body.blocks)) {
+    for (const b of body.blocks.slice(0, 60)) {
+      if (!v.isPlainObject(b)) continue;
+      const id = str(b.id, 60) || `blk_${blocks.length + 1}`;
+      const type = ["text", "button", "shape", "image"].includes(b.type) ? b.type : "text";
+      const placement = ["before", "after", "inside-start", "inside-end", "floating"].includes(b.placement) ? b.placement : "after";
+      blocks.push({
+        id,
+        type,
+        route: str(b.route || "*", 120) || "*",
+        anchorSelector: safeSel(b.anchorSelector || "main") || "main",
+        placement,
+        text: str(b.text, 2000),
+        alt: str(b.alt, 200),
+        href: safeUrl(b.href),
+        imgSrc: safeUrl(b.imgSrc || b.imageSrc),
+        shape: ["pill", "rectangle", "circle", "badge", "card", "divider"].includes(b.shape) ? b.shape : "rectangle",
+        width: str(b.width || "auto", 40),
+        height: str(b.height || "auto", 40),
+        x: Math.max(0, Math.min(3000, Number(b.x) || 24)),
+        y: Math.max(0, Math.min(6000, Number(b.y) || 120)),
+        fontSize: str(b.fontSize || "15px", 24),
+        fontWeight: str(b.fontWeight || "600", 12),
+        color: str(b.color || "#161124", 40),
+        bgColor: str(b.bgColor || "transparent", 40),
+        borderColor: str(b.borderColor || "transparent", 40),
+        borderRadius: str(b.borderRadius || "14px", 24),
+        padding: str(b.padding || "12px 18px", 40),
+        shadow: ["none", "soft", "strong"].includes(b.shadow) ? b.shadow : "soft",
+        animation: str(b.animation || "none", 40) || "none",
+        animDuration: Math.min(10, Math.max(0.15, Number(b.animDuration) || 0.6)),
+        animDelay: Math.min(5, Math.max(0, Number(b.animDelay) || 0)),
+        animLoop: Boolean(b.animLoop),
+      });
+    }
+  }
+
+  const scripts = [];
+  if (Array.isArray(body.scripts)) {
+    for (const s of body.scripts.slice(0, 40)) {
+      if (!v.isPlainObject(s)) continue;
+      const code = typeof s.code === "string" ? s.code.slice(0, 12000) : "";
+      scripts.push({
+        id: str(s.id, 60) || `scr_${scripts.length + 1}`,
+        name: str(s.name || "Custom Script", 80) || "Custom Script",
+        engine: ["jquery", "react", "js"].includes(s.engine) ? s.engine : "jquery",
+        route: str(s.route || "*", 120) || "*",
+        selector: safeSel(s.selector || s.targetSelector),
+        enabled: s.enabled !== false,
+        code,
+      });
+    }
+  }
+
+  const rawCss = typeof body.customCss === "string" ? body.customCss.slice(0, 24000) : "";
+  const customCss = rawCss
+    .replace(/<\/?style[^>]*>/gi, "")
+    .replace(/<\/?script[^>]*>/gi, "")
+    .replace(/expression\s*\(/gi, "/* blocked */(")
+    .replace(/javascript\s*:/gi, "/* blocked */:");
+
+  return {
+    enabled: body.enabled !== false,
+    overrides,
+    blocks,
+    scripts,
+    customCss,
+  };
+}
+
 const CLEANERS = {
   ...Object.fromEntries(Object.keys(SCHEMA).map((section) => [section, (body) => cleanSection(section, body)])),
   banner: cleanBanner,
   customCode: cleanCustomCode,
   texts: cleanTexts,
+  visualEditor: cleanVisualEditor,
 };
 
 // Secret settings (type "secret"): [[section, key], …]
