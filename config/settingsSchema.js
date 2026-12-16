@@ -89,13 +89,15 @@ const SCHEMA = {
     showTagline: f.bool(true),
   },
   home: {
-    sections: f.sections(["categories", "banner", "bestSellers", "newArrivals", "products", "trust", "bogo", "flashDeals", "promoGift", "teaser"]),
+    sections: f.sections(["banner", "trust", "categories", "bestSellers", "bogo", "newArrivals", "products", "flashDeals", "promoGift", "teaser"]),
+    categoryDisplayMode: f.oneOf(["photo_filter", "photo_links", "filter_bar"], "photo_filter"),
     productsTitle: f.loc(80),
     autoSlideSections: f.multi(["bestSellers", "newArrivals", "products", "bogo", "flashDeals"], ["bestSellers"], true),
     sliderInterval: f.int(2, 15, 4),
   },
   product: {
     perPage: f.int(8, 60, 20),
+    shopCategoryFilterStyle: f.oneOf(["photo_circles", "classic"], "photo_circles"),
     gridColumns: f.oneOf(["auto", "3", "4", "5", "6"], "auto"),
     gridColumnsPhone: f.oneOf(["1", "2"], "2"),
     // Products without a main photo are left out of store lists (utils/storeVisibility.js)
