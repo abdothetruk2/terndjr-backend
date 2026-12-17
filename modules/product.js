@@ -93,9 +93,11 @@ const productSchema = new mongoose.Schema(
 
     flash_sale: { type: Boolean, default: false },
 
-    // In the "1+1 free" (buy one, get one) offer: shown in the home page's 1+1 row with a
-    // "1+1" badge. Only a flag: the checkout does not price the offer yet.
-    bogo: { type: Boolean, default: false },
+    // In the "1+1 free" (buy one, get one) offer: "1+1" badge on its cards, listed in the home
+    // page's 1+1 row and on /shop?offer=1plus1. Only a flag: the checkout does not price the
+    // offer yet. Was called `bogo` until 2026-12-17 (scripts/bogo-to-isbogo-2026-12-17.js
+    // moves the old values).
+    isBogo: { type: Boolean, default: false },
 
     reward_points: { type: Number, default: 0 },
 

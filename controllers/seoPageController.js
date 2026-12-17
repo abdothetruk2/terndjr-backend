@@ -146,7 +146,7 @@ function t(settings, lang, key, vars = {}) {
   return text.replace(/\{\{\s*(\w+)\s*\}\}/g, (m, name) => (vars[name] !== undefined ? String(vars[name]) : m));
 }
 
-const DEFAULT_SHARE_IMAGE_PATH = "/assets/aistudio/WhatsApp_Image_2026-12-14_at_8.43.34_PM_4817c900.jpeg";
+const DEFAULT_SHARE_IMAGE_PATH = "/WhatsApp_Image_2026-12-14_at_8.43.34_PM_4817c900.jpeg";
 const INDEX_ROBOTS = "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1";
 
 const siteNameOf = (settings) => settings.branding?.siteName?.trim() || SITE_NAME;

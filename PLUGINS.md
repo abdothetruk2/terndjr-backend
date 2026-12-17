@@ -183,7 +183,7 @@ import { definePlugin, usePluginApi, usePluginData, useCart, formatPrice } from 
 
 function FreeShippingHint({ config, subtotal }) {           // a slot component
   const missing = Number(config.threshold) - subtotal;
-  return missing > 0 ? <p>Add {formatPrice(missing)} for Free shipping on orders over 49 €</p> : null;
+  return missing > 0 ? <p>Add {formatPrice(missing)} for Free shipping on orders over over 49 €</p> : null;
 }
 
 function LookbookPage() {                                    // a whole store page
@@ -199,7 +199,7 @@ function AdminPage({ config }) {                             // its own dashboar
 export default definePlugin({
   name: "my-plugin",
   title: "My plugin",
-  settings: [{ key: "threshold", label: "Free shipping on orders over 49 € from", type: "number", default: 49 }],
+  settings: [{ key: "threshold", label: "Free shipping on orders over over 49 € from", type: "number", default: 49 }],
   slots: { "cart.summary": FreeShippingHint },
   routes: [{ path: "/lookbook", element: LookbookPage }],
   adminPage: AdminPage,

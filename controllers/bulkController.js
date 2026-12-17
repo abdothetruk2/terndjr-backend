@@ -142,7 +142,7 @@ async function bulkProducts(req, res) {
     feature: { featured: true }, unfeature: { featured: false },
     bestSellerOn: { best_seller: true }, bestSellerOff: { best_seller: false },
     flashOn: { flash_sale: true }, flashOff: { flash_sale: false },
-    bogoOn: { bogo: true }, bogoOff: { bogo: false },
+    bogoOn: { isBogo: true }, bogoOff: { isBogo: false },
   };
 
   let filled = 0;

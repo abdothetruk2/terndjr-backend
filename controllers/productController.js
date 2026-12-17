@@ -227,7 +227,7 @@ async function cleanProductInput(body, { partial }) {
     out.image = image;
   }
   if (body.images !== undefined) out.images = cleanImages(body.images);
-  for (const flag of ["featured", "best_seller", "flash_sale", "bogo", "is_active", "track_inventory"]) {
+  for (const flag of ["featured", "best_seller", "flash_sale", "isBogo", "is_active", "track_inventory"]) {
     const value = v.boolean(body[flag], flag);
     if (value !== undefined) out[flag] = value;
   }
@@ -251,10 +251,10 @@ async function uniqueSlug(base, id) {
   return `${slug}-${id}`;
 }
 
-// GET /api/products?brand=&featured=true&best_seller=true&bogo=true&search=
+// GET /api/products?brand=&featured=true&best_seller=true&offer=1plus1&search=
 //   &category=&discounted=true&maxPrice=&ids=&sort=&page=&limit=
 async function getAllProducts(req, res) {
-  const { brand, featured, best_seller, bogo, search, category, discounted, maxPrice, ids, sort, page, limit } = req.query;
+  const { brand, featured, best_seller, offer, isBogo, bogo, search, category, discounted, maxPrice, ids, sort, page, limit } = req.query;
   const filter = { is_active: { $ne: false } };
 
   // ?ids=12,15,40 -> only these products (the cart refreshes its prices with it)
@@ -271,8 +271,10 @@ async function getAllProducts(req, res) {
   if (brand) filter.brand = String(brand);
   if (featured !== undefined) filter.featured = featured === "true";
   if (best_seller !== undefined) filter.best_seller = best_seller === "true";
-  // ?bogo=true -> only the products in the 1+1 offer (the home page's 1+1 row)
-  if (bogo === "true") filter.bogo = true;
+  // ?offer=1plus1 (or ?isBogo=true) -> only the products in the 1+1 offer (the home page's
+  // 1+1 row and /shop?offer=1plus1). ?bogo=true is the old name, for pages loaded before
+  // 2026-12-17.
+  if (offer === "1plus1" || isBogo === "true" || bogo === "true") filter.isBogo = true;
   // Case-insensitive part of a word or phrase. Every store language is searched, so a
   // German or Arabic word finds the product too.
   const searchRx = search ? new RegExp(v.escapeRegex(String(search).trim()), "i") : null;
@@ -381,7 +383,7 @@ async function adminFilter(query = {}) {
   if (flag === "featured") and.push({ featured: true });
   if (flag === "best_seller") and.push({ best_seller: true });
   if (flag === "flash") and.push({ flash_sale: true });
-  if (flag === "bogo") and.push({ bogo: true });
+  if (flag === "bogo") and.push({ isBogo: true });
   if (flag === "discounted") and.push({ discount: { $gt: 0 } });
   if (translation) and.push(TRANSLATION_FILTERS[translation]);
   return and.length ? { $and: and } : {};

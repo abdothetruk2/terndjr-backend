@@ -1,0 +1,1502 @@
+{
+ "about": "Proposed product text fixes of 2026-12-17 (items 8 and 9). Nothing here is in the database yet; scripts/product-text-fixes-2026-12-17.js writes it after approval.",
+ "descriptions": {
+  "116": {
+   "en": "Smart Pet Location Tracker\n\n• Helps you keep track of where your pet is, on the move or out on a walk\n\n• Easy to attach to the collar or tag, without bothering or weighing down your pet\n\n• Helps you find your pet quickly and worry less about losing it, at home or outside\n\nOrder now from our website 🛒",
+   "de": "Intelligenter Ortungs-Tracker für Haustiere\n\n• Hilft dir, den Standort deines Haustiers unterwegs oder beim Spaziergang im Blick zu behalten\n\n• Lässt sich einfach am Halsband oder an der Hundemarke befestigen, ohne dein Tier zu stören oder zu belasten\n\n• Hilft dir, dein Tier schnell zu finden, und nimmt dir die Sorge, es zu Hause oder draußen zu verlieren\n\nJetzt auf unserer Website bestellen 🛒",
+   "from_en": "",
+   "from_de": "",
+   "ar": "جهاز تحديد موقع الحيوانات الأليفة الذكي\n\n• يساعد على متابعة موقع الحيوانات الأليفة بسهولة أثناء الحركة أو التنزه\n\n• يساعد على تثبيته عملياً على الياقة أو الميدالية دون إزعاج أو ثقل على الحيوان الأليف\n\n• يساعد على تسهيل الوصول السريع وتقليل قلق الفقد في المنزل أو في الخارج\n\nاطلبه من موقعنا الآن 🛒"
+  },
+  "117": {
+   "en": "Electrical Pulse Sleep-Aid Device\n\n• Helps you fall asleep faster, in just a few minutes\n\n• Smart EMS pulses, comfortable to hold in your hand\n\n• Helps you unwind from stress and tension after a long day, so you wake up full of energy\n\n• One size fits all, with a practical, comfortable and lightweight design\n\nOrder now from our website 🛒",
+   "de": "Einschlafhilfe mit elektrischen Impulsen\n\n• Hilft dir, schneller einzuschlafen – in nur wenigen Minuten\n\n• Intelligente EMS-Impulse, angenehm in der Hand zu halten\n\n• Hilft dir, nach einem langen Tag Stress und Anspannung abzubauen, damit du voller Energie aufwachst\n\n• Passt für alle Größen, mit praktischem, bequemem und leichtem Design\n\nJetzt auf unserer Website bestellen 🛒",
+   "note": "Softened: the Arabic says it \"helps treat insomnia\"; a cure claim like that is risky in German advertising (HWG/UWG).",
+   "from_en": "",
+   "from_de": "",
+   "ar": "جهاز المساعدة على النوم السريع بالنبضات الكهربائية \n\n• يساعد على علاج الأرق والنوم السريع في دقائق \n\n• نبضات EMS الذكية لراحة اليد\n\n• يساعد على تهدئة التوتر والقلق بعد يوم طويل لتستيقظ بكامل طاقتك ونشاطك\n\n• ملائم لجميع المقاسات بتصميم عملي مريح وخفيف الوزن\n\nاطلبه الآن من موقعنا 🛒"
+  },
+  "118": {
+   "en": "Skincare Pen for Removing Spots and Blemishes (15 Levels)\n\n• For a clearer, more even-looking complexion\n\n• Helps remove dark spots and small surface skin tags precisely\n\n• Built-in light clearly shows the spots while you use it\n\n• Digital display with 15 levels to suit different skin needs\n\nOrder now from our website 🛒",
+   "de": "Hautpflege-Stift zum Entfernen von Flecken und Unreinheiten (15 Stufen)\n\n• Für ein klareres, ebenmäßigeres Hautbild\n\n• Hilft, dunkle Flecken und kleine oberflächliche Hautanhängsel präzise zu entfernen\n\n• Integriertes Licht zeigt dir die Stellen bei der Anwendung deutlich\n\n• Digitales Display mit 15 Stufen für unterschiedliche Hautbedürfnisse\n\nJetzt auf unserer Website bestellen 🛒",
+   "note": "Softened: the Arabic promises \"clear, even skin from the first day and a much bigger difference within 30 days\".",
+   "from_en": "",
+   "from_de": "",
+   "ar": "قلم العناية بالبشرة وإزالة البقع والشوائب (15 مستوى)\n\n• ​بشرة صافية وموحدة من أول يوم، وفرق أكبر بكتير خلال 30 يوم!\n\n• ​يساعد على إزالة البقع الداكنة والزوائد الجلدية السطحية بدقة\n\n• ​مزود بإضاءة مدمجة لتحديد أماكن البقع بوضوح أثناء الاستخدام\n\n• ​شاشة رقمية مع 15 مستوى تحكم لتناسب مختلف احتياجات البشرة\n\nاطلبه الآن من موقعنا 🛒"
+  },
+  "119": {
+   "en": "Nail Filing and Polishing Device\n\nComplete nail care at home – quick, easy and effortless.\n\nFeatures:\n\n3 adjustable speeds (L / M / H): the LED display shows the speed and battery level, so you can set it to suit your nail type.\n\nComplete set of attachments: various heads and sanding bands for filing, polishing and smoothing the nail surface.\n\nCordless with USB-C charging: holder base and a 500 mAh battery for up to 2 hours of comfortable use.\n\nOrder now from our website.",
+   "de": "Gerät zum Feilen und Polieren von Nägeln\n\nRundum-Nagelpflege zu Hause – schnell, einfach und mühelos.\n\nEigenschaften:\n\n3 einstellbare Geschwindigkeiten (L / M / H): Das LED-Display zeigt Geschwindigkeit und Akkustand, damit du das Gerät passend zu deinem Nageltyp einstellen kannst.\n\nKomplettes Zubehör-Set: verschiedene Aufsätze und Schleifbänder zum Feilen, Polieren und Glätten der Nageloberfläche.\n\nKabellos mit USB-C-Ladung: Halterung und 500-mAh-Akku für bis zu 2 Stunden bequeme Anwendung.\n\nJetzt auf unserer Website bestellen.",
+   "from_en": "",
+   "from_de": "",
+   "ar": "جهاز برد وتلميع الأظافر\n\n​عناية متكاملة بأظافرك في البيت بسرعة وسهولة بدون مجهود.\n\n المميزات : \n\n​3 سرعات قابلة للتعديل (L / M / H): شاشة LED توضح السرعة والبطارية للتحكم السهل حسب نوع الظفر.\n\n​مجموعة ملحقات متكاملة: رؤوس متنوعة وحلقات صنفرة للبرد والتلميع وتنعيم سطح الظفر.\n\n​لاسلكي مع شحن Type-C: قاعدة تثبيت وبطارية 500mAh لاستخدام مريح حتى ساعتين.\n\n​اطلبيه الآن عبر الموقع:"
+  },
+  "120": {
+   "en": "Sports Shoes with Wheels and LED Lights\n\n• Faster steps and more fun wherever you go\n\n• Built-in wheels and LED lights add movement and a modern touch\n\n• Comfortable and easy to use on everyday outings\n\nOrder now from our website.",
+   "de": "Sportschuhe mit Rollen und LED-Licht\n\n• Schneller unterwegs und mehr Spaß – überall\n\n• Integrierte Rollen und LED-Licht sorgen für Bewegung und einen modernen Look\n\n• Bequem und einfach zu nutzen bei täglichen Ausflügen\n\nJetzt auf unserer Website bestellen.",
+   "from_en": "",
+   "from_de": "",
+   "ar": "حذاء رياضي بعجلات وإضاءة LED\n\n• خطوات أسرع وحماس أكبر في كل مكان\n\n• ​عجلات مدمجة وإضاءة LED تضيف حركة ولمسة عصرية\n\n•​مريح وسهل الاستخدام في الطلعات والخروجات اليومية\n\n​\nاطلبه الآن من موقعنا"
+  },
+  "121": {
+   "en": "360° Hot-Air Shoe Dryer and Sterilizer\n\nDry, sanitized, odor-free shoes and socks – any time! 👞\n\nFast 360° drying: hot air from every direction dries shoes and socks efficiently. 👟\n\nSanitizes and removes odors\n\nFoldable air outlets\n\nHow to use: unfold the air outlets, put the shoe or boot on them, switch it on and choose the time you need.\n\nOrder now from our website.",
+   "de": "360°-Heißluft-Schuhtrockner und -Sterilisator\n\nTrockene, hygienische Schuhe und Socken ohne Gerüche – jederzeit! 👞\n\nSchnelles Trocknen in 360°: Warme Luft aus allen Richtungen trocknet Schuhe und Socken effizient. 👟\n\nDesinfiziert und entfernt Gerüche\n\nKlappbare Luftauslässe\n\nAnwendung: Klapp die Luftauslässe auf, steck den Schuh oder Stiefel darauf, schalte das Gerät ein und wähle die passende Zeit.\n\nJetzt auf unserer Website bestellen.",
+   "from_en": "",
+   "from_de": "",
+   "ar": "جهاز تجفيف وتعقيم الأحذية  بالهواء الساخن 360 درجة  🧦\n\n​أحذية وجوارب جافة ومعقمة بدون روائح في أي وقت!  👞\n\n​تجفيف سريع 360 درجة: توزيع هواء ساخن من جميع الاتجاهات لتجفيف الأحذية والجوارب بكفاءة.  👟\n\n​تعقيم وإزالة الروائح\n\n​منافذ هواء قابلة للطي\n\n​طريقة الاستخدام: افتح منافذ الهواء وثبّت الحذاء أو البوت عليها، ثم اضبط التشغيل واختر الوقت المناسب.  \n\n​اطلبوا الآن من موقعنا"
+  },
+  "122": {
+   "en": "3-in-1 Automatic Hair Curler\n\nGet beautiful waves easily and in less time!\n\n✨ Features:\nInnovative design for creating waves.\nHelps you style your hair with ease.\nComfortable handle for easy use.\nPractical, elegant design.\n\n🛒 Order now from our website.",
+   "de": "Automatischer 3-in-1-Lockenstab\n\nSchöne Wellen – ganz einfach und in kürzerer Zeit!\n\n✨ Eigenschaften:\nInnovatives Design für Wellen im Haar.\nHilft dir, deine Haare mühelos zu stylen.\nBequemer Griff für einfache Handhabung.\nPraktisches, elegantes Design.\n\n🛒 Jetzt auf unserer Website bestellen.",
+   "from_en": "",
+   "from_de": "",
+   "ar": "جهاز تجعيد الشعر الأوتوماتيكي 3 في 1 💇‍♀️\n\nاحصلي على تموجات جذابة بسهولة وفي وقت أقل!\n\n✨ المميزات:\nتصميم مبتكر لعمل تموجات الشعر.\nيساعد على تنسيق خصلات الشعر بسهولة.\nمقبض مريح لسهولة الاستخدام.\nتصميم عملي وأنيق.\n\n🛒 اطلبِيه الآن من موقعنا:"
+  },
+  "123": {
+   "en": "Magnetic Levitation Lamp\n\nAdd a touch of technology and luxury to your home with a lamp that floats in the air!\n\n✨ The bulb floats thanks to magnetic levitation.\n✨ Warm light in an eye-catching design.\n✨ Elegant wooden-look base.\n✨ Wireless power transfer to the bulb.\n\n🛒 Order now from our website.",
+   "de": "Magnetische Schwebelampe\n\nBring einen Hauch Technik und Luxus in dein Zuhause – mit einer Lampe, die in der Luft schwebt!\n\n✨ Die Glühbirne schwebt dank Magnetschwebetechnik.\n✨ Warmes Licht in einem auffälligen Design.\n✨ Elegante Basis in Holzoptik.\n✨ Kabellose Energieübertragung zur Glühbirne.\n\n🛒 Jetzt auf unserer Website bestellen.",
+   "from_en": "",
+   "from_de": "",
+   "ar": "مصباح الرفع المغناطيسي 💡🤎\n\nأضف لمسة من التكنولوجيا والفخامة إلى ديكور منزلك بمصباح يطفو في الهواء!\n\n✨ يطفو المصباح بتقنية الرفع المغناطيسي.\n✨ إضاءة دافئة بتصميم جذاب.\n✨ قاعدة أنيقة بتصميم خشبي.\n✨ نقل طاقة لاسلكي للمصباح.\n\n🛒 اطلبه الآن من موقعنا:"
+  },
+  "124": {
+   "en": "• LED light therapy face mask\n\n• Professional skincare mask for anti-aging care and blemish-prone skin\n\n• Three LED colors plus infrared\n\n• Helps improve the look of sagging skin and helps firm it\n\n• Supports the care of acne-prone skin\n\nHow to use:\n\nCleanse and dry your skin thoroughly before use.\nPut on the mask and adjust it so it sits comfortably on your face.\nChoose the right light mode on the controller, as described in the manual.\n\nKeep to the session time given in the instructions, then take the mask off.\n\n🛍️ Order now from our website and enjoy a different kind of skincare!",
+   "de": "• LED-Lichttherapie-Gesichtsmaske\n\n• Professionelle Pflegemaske für Anti-Aging-Pflege und unreine Haut\n\n• Drei LED-Farben plus Infrarot\n\n• Hilft, das Erscheinungsbild schlaffer Haut zu verbessern, und unterstützt die Straffung\n\n• Unterstützt die Pflege von zu Akne neigender Haut\n\nAnwendung:\n\nReinige und trockne deine Haut vor der Anwendung gründlich.\nSetz die Maske auf und richte sie so aus, dass sie bequem auf dem Gesicht sitzt.\nWähle an der Steuerung den passenden Lichtmodus, wie in der Anleitung beschrieben.\n\nHalte die in der Anleitung angegebene Anwendungsdauer ein und nimm die Maske danach ab.\n\n🛍️ Jetzt auf unserer Website bestellen und eine neue Art der Hautpflege erleben!",
+   "from_en": "",
+   "from_de": "",
+   "ar": "• قناع الوجه للعلاج بضوء LED .\n\n• قناع احترافي للعناية بالبشرة مضاد للشيخوخة وحب الشباب.\n\n• مزود بثلاثة ألوان من LED والأشعة تحت الحمراء.\n\n• يساعد على تحسين مظهر ترهلات البشرة ويساعد علي شد البشره.\n\n• يدعم العناية بالبشرة المعرضة لحب الشباب.\n\nطريقة الاستخدام:\n\nنظّفي البشرة جيدًا وجففيها قبل الاستخدام.\nارتدي القناع وثبّتيه بشكل مريح على الوجه.\nاختاري وضع الإضاءة المناسب من وحدة التحكم وفقًا لدليل الجهاز.\n\nالتزمي بمدة الجلسة المحددة في كتيب التعليمات، ثم أزيلي القناع.\n\n🛍️ اطلبيه الآن من موقعنا واستمتعي بتجربة عناية مختلفة!"
+  },
+  "125": {
+   "en": "Maternity Belly and Back Support Belt with Shoulder Straps\n\nSupports the belly and back and eases the strain of moving and standing every day during pregnancy\n\nSpreads the support comfortably and securely thanks to the shoulder straps and the adjustable elastic belt\n\nMakes everyday movement easier at home or on the go; sizes M to XXL\n\nOrder now from our website 🛒",
+   "de": "Schwangerschafts-Stützgürtel für Bauch und Rücken mit Schulterträgern\n\nStützt Bauch und Rücken und entlastet dich in der Schwangerschaft beim Gehen und Stehen im Alltag\n\nVerteilt die Stütze bequem und sicher dank der Schulterträger und des verstellbaren elastischen Gürtels\n\nErleichtert die Bewegung im Alltag, zu Hause oder unterwegs; Größen M bis XXL\n\nJetzt auf unserer Website bestellen 🛒",
+   "from_en": "",
+   "from_de": "",
+   "ar": "حزام دعم البطن والظهر للحوامل بأشرطة كتف\n\n​يساعد على دعم البطن والظهر وتخفيف ضغط الحركة والوقوف اليومي أثناء الحمل\n\n​يساعد على توزيع الدعم ب راحه وثبات بفضل الأشرطة العلوية والحزام المرن القابل للضبط\n\n​يساعد على تسهيل الحركة اليومية في المنزل أو أثناء التنقل بمقاسات متعددة من M حتى XXL\n\nاطلبه من موقعنا الآن 🛒"
+  },
+  "126": {
+   "en": "Automatic Shoe Cover Dispenser\n\nPuts a shoe cover on automatically as soon as you step in – no bending down\n\nKeeps floors clean and reduces the dirt and moisture brought in at the door\n\nMakes welcoming guests and moving around homes, clinics and offices quick and easy\n\nOrder now from our website 🛒",
+   "de": "Automatischer Schuhüberzieher-Spender\n\nZieht dir automatisch einen Überschuh an, sobald du hineintrittst – ganz ohne Bücken\n\nHält Böden sauber und verringert Schmutz und Nässe, die beim Hereinkommen ins Haus getragen werden\n\nPraktisch für Gäste zu Hause sowie in Praxen und Büros – schnell und einfach\n\nJetzt auf unserer Website bestellen 🛒",
+   "from_en": "",
+   "from_de": "",
+   "ar": "جهاز تلبيس أغطية الأحذية التلقائي\n\n​يساعد على تلبيس غطاء الحذاء تلقائياً بمجرد وضع القدم دون الحاجة للانحناء\n\n​يساعد على الحفاظ على نظافة الأرضيات وتقليل انتقال الأتربة والرطوبة عند الدخول\n\n​يساعد على تسهيل استقبال الضيوف أو التنقل داخل المنزل والعيادات والمكاتب بسرعة وسهولة\n\n​\nاطلبه من موقعنا الآن 🛒"
+  },
+  "127": {
+   "en": "LED Hair Care Cap with Red and Blue Light\n\n• Red and blue light care for your scalp and hair\n\n• For stronger-looking hair from the roots, with regular use at home\n\n• Cordless, rechargeable design – no annoying cables\n\n• Gradual results with regular use\n\n• Order now from our website 🛒",
+   "de": "LED-Haarpflegekappe mit Rot- und Blaulicht\n\n• Rot- und Blaulicht-Pflege für Kopfhaut und Haare\n\n• Für kräftiger wirkendes Haar ab der Wurzel, bei regelmäßiger Anwendung zu Hause\n\n• Kabelloses, wiederaufladbares Design – ohne störende Kabel\n\n• Schrittweise Ergebnisse bei regelmäßiger Anwendung\n\n• Jetzt auf unserer Website bestellen 🛒",
+   "note": "Softened: the Arabic says it \"supports hair growth\", \"prevents hair loss\" and promises \"a noticeable difference within 30 days\".",
+   "from_en": "",
+   "from_de": "",
+   "ar": "قبعة LED للعناية بالشعر بالضوء الأحمر والأزرق\n\n• ​تساعد على دعم نمو الشعر وتنشيط فروة الرأس بفضل تقنية الضوء الأحمر والأزرق\n\n• ​تساعد على منع تساقط الشعر وتقويته من الجذور\nمع الاستخدام المنتظم في المنزل\n\n• ​تصميم لاسلكي قابل للشحن دون أسلاك مزعجة\n\n​• ملاحظة فرق تدريجي وملموس خلال 30 يوماً \n\n• اطلبه من موقعنا الآن 🛒"
+  },
+  "128": {
+   "en": "2-in-1 Pet Hair Dryer and Grooming Brush\n\nDries and brushes at the same time, with one hand, so grooming your pet's coat is easy\n\nDirects the air precisely to reach small areas and makes grooming after a bath easier\n\nHeads come off and change with one press, for quick cleaning or another use\n\nOrder now from our website 🛒",
+   "de": "2-in-1-Haartrockner und Pflegebürste für Haustiere\n\nTrocknet und bürstet gleichzeitig mit einer Hand – so pflegst du das Fell deines Tieres ganz einfach\n\nLenkt die Luft gezielt auch an kleine Stellen und erleichtert das Bürsten nach dem Baden\n\nAufsätze lassen sich mit einem Druck abnehmen und wechseln – zum schnellen Reinigen oder für eine andere Anwendung\n\nJetzt auf unserer Website bestellen 🛒",
+   "from_en": "",
+   "from_de": "",
+   "ar": "مجفف ومشط شعر الحيوانات الأليفة 2 في 1\n\n​يجمع بين التجفيف والتمشيط بيد واحدة لتسريح فرو الحيوان بسهولة دون تعقيد\n\n​يوجه الهواء بدقة للوصول إلى الأجزاء الدقيقة وتسهيل التصفيف بعد الاستحمام\n\n​يسهل فك وتبديل الرؤوس بضغطة واحدة لتنظيف أو تغيير الاستخدام بسرعة وراحة\n\nاطلبه من موقعنا الآن 🛒"
+  },
+  "129": {
+   "en": "Handheld Corded Car Vacuum Cleaner with Cleaning Attachments\n\nEasily removes dust from seats and floors thanks to its practical handheld design\n\nReaches tight corners and small gaps with the long nozzle and the flexible hose\n\nCleans surfaces and vents gently, without scratching, with the multi-purpose brush\n\nOrder now from our website 🛒",
+   "de": "Kabelgebundener Hand-Autostaubsauger mit Reinigungszubehör\n\nEntfernt Staub ganz einfach von Sitzen und Böden – dank des praktischen Handgeräts\n\nErreicht enge Ecken und schmale Ritzen mit der langen Düse und dem flexiblen Schlauch\n\nReinigt Oberflächen und Lüftungsschlitze sanft und ohne Kratzer mit der Multifunktionsbürste\n\nJetzt auf unserer Website bestellen 🛒",
+   "note": "Left out the last Arabic line \"Direct product link:\", which has no link after it.",
+   "from_en": "",
+   "from_de": "",
+   "ar": "مكنسة سيارة محمولة سلكية مع ملحقات التنظيف\n\n​يساعد على إزالة الأتربة بسهولة من المقاعد والأرضيات بفضل التصميم اليدوي العملي\n\n​يساعد على الوصول إلى الزوايا الضيقة والشقوق الدقيقة عبر الفوهة الطويلة والخرطوم المرن\n\n​يساعد على تنظيف الأسطح والفتحات بلطف دون خدش باستخدام الفرشاة متعددة الوظائف\n\nاطلبه من موقعنا الآن 🛒\nرابط المنتج المباشر:"
+  },
+  "130": {
+   "en": "22.5W Fast-Charging Power Bank with Built-in Cables and Digital Display\n\nCharges all kinds of phones and devices at up to 22.5 W – no extra cables to carry, thanks to several built-in cables\n\nThe clear digital display shows the exact charge level at any moment\n\nCovers your everyday and travel charging needs, with several ports, in practical colors (white, black and green)\n\nOrder now from our website 🛒",
+   "de": "22,5-W-Schnelllade-Powerbank mit integrierten Kabeln und Digitalanzeige\n\nLädt verschiedenste Handys und Geräte mit bis zu 22,5 W – dank mehrerer integrierter Kabel brauchst du keine zusätzlichen Kabel\n\nDie gut lesbare Digitalanzeige zeigt dir jederzeit den genauen Ladestand\n\nFür den Alltag und auf Reisen, mit mehreren Anschlüssen und in praktischen Farben (Weiß, Schwarz und Grün)\n\nJetzt auf unserer Website bestellen 🛒",
+   "from_en": "",
+   "from_de": "",
+   "ar": "باور بانك شحن سريع 22.5W مع كابلات مدمجة وشاشة رقمية\n​يساعد على شحن مختلف الهواتف والأجهزة بسرعة تصل إلى 22.5 واط دون الحاجة لحمل كابلات إضافية بفضل الكابلات المدمجة المتعددة\n\n​يساعد على معرفة نسبة الشحن بدقة لحظة بلحظة عبر الشاشة الرقمية الواضحة\n\n​يساعد على تغطية احتياجات الشحن اليومية والسفر بمرونة بفضل توافقه مع مداخل متعددة وتوفره بألوان عملية (الأبيض والأسود والأخضر )\n\nاطلبه من موقعنا الآن 🛒"
+  },
+  "131": {
+   "en": "Red Light and Heat Brace for Joints, Shoulder and Knee with Digital Display\n\nSoothing warmth and red light for your knee, shoulder and elbow\n\nFits several areas: strap it to the shoulder, knee or arm\n\nEasy to adjust; the built-in digital display clearly shows the settings\n\nHelps you relax after effort and exercise\n\nOrder now from our website 🛒",
+   "de": "Rotlicht- und Wärmebandage für Gelenke, Schulter und Knie mit Digitalanzeige\n\nWohltuende Wärme und Rotlicht für Knie, Schulter und Ellbogen\n\nFür mehrere Körperstellen: einfach an Schulter, Knie oder Arm festschnallen\n\nEinfach einzustellen; die integrierte Digitalanzeige zeigt die Einstellungen deutlich\n\nHilft dir, nach Anstrengung und Training zu entspannen\n\nJetzt auf unserer Website bestellen 🛒",
+   "note": "Softened: the Arabic says it \"relieves joint stiffness\" and promises comfort \"from the first use … within 30 days\".",
+   "from_en": "",
+   "from_de": "",
+   "ar": "مشد علاج ضوئي أحمر وحراري للمفاصل والكتف والركبة بشاشة رقمية\n\n​يساعد على تخفيف تيبس المفاصل والشعور بالراحة في الركبة والكتف والكوع بفضل العلاج بالضوء الأحمر والحرارة الدافئه \n\n​يساعد على تغطية مناطق متعددة بمرونة عالية بفضل التصميم القابل للتثبيت بأحزمة على الكتف أو الركبة أو الذراع\n\n​يساعد على التحكم السهل في الإعدادات ومتابعة التشغيل بوضوح عبر الشاشة الرقمية المدمجة\n\n​يساعد على دعم الاسترخاء بعد المجهود والتمارين من أول استخدام وبراحة عملية خلال 30 يوماً\n\nاطلبه من موقعنا الآن 🛒"
+  },
+  "159": {
+   "en": "Dual-Mode Nasal Light and Pulse Therapy Device with Multiple Control Levels 👃✨\n\n• Laser and pulse modes with 6 intensity levels to suit your needs\n• Clear display and timer for easy monitoring\n• Comfortable, portable design with nose attachments and a clip for secure hold\n\nHow to Use:\n\n• Insert 3 AAA batteries and connect the laser or pulse attachment to the designated port\n• Press the power button and select the appropriate mode (Laser or Pulse)\n• Adjust the intensity (up to 6 levels) and duration (5, 10, or 15 minutes)\n• Secure the nose piece and use the clip to hold it in place during the session, then turn off the device when finished",
+   "de": "Dual-Mode-Gerät für Licht- und Impulstherapie in der Nase mit mehreren Intensitätsstufen 👃✨\n\n• Laser- und Pulsmodus mit 6 Intensitätsstufen, ganz nach Ihren Bedürfnissen\n• Übersichtliches Display und Timer zur einfachen Überwachung\n• Komfortables, tragbares Design mit Nasenaufsätzen und einem Clip für sicheren Halt\n\nAnwendung:\n\n• Legen Sie 3 AAA-Batterien ein und schließen Sie den Laser- oder Pulsaufsatz an den dafür vorgesehenen Anschluss an\n• Drücken Sie den Einschaltknopf und wählen Sie den gewünschten Modus (Laser oder Puls)\n• Stellen Sie die Intensität (bis zu 6 Stufen) und die Dauer (5, 10 oder 15 Minuten) ein\n• Befestigen Sie das Nasenstück und sichern Sie es während der Behandlung mit dem Clip. Schalten Sie das Gerät anschließend aus, wenn Sie fertig sind",
+   "note": "Only the Arabic separator line (ـــــ) under \"How to use\" is removed; the rest stays as it is.",
+   "from_en": "Dual-Mode Nasal Light and Pulse Therapy Device with Multiple Control Levels 👃✨\n\n• Laser and pulse modes with 6 intensity levels to suit your needs\n• Clear display and timer for easy monitoring\n• Comfortable, portable design with nose attachments and a clip for secure hold\n\nHow to Use:\nــــــــــــــــــــــــــــــ\n\n• Insert 3 AAA batteries and connect the laser or pulse attachment to the designated port\n• Press the power button and select the appropriate mode (Laser or Pulse)\n• Adjust the intensity (up to 6 levels) and duration (5, 10, or 15 minutes)\n• Secure the nose piece and use the clip to hold it in place during the session, then turn off the device when finished",
+   "from_de": "Dual-Mode-Gerät für Licht- und Impulstherapie in der Nase mit mehreren Intensitätsstufen 👃✨\n\n• Laser- und Pulsmodus mit 6 Intensitätsstufen, ganz nach Ihren Bedürfnissen\n• Übersichtliches Display und Timer zur einfachen Überwachung\n• Komfortables, tragbares Design mit Nasenaufsätzen und einem Clip für sicheren Halt\n\nAnwendung:\nــــــــــــــــــــــــــــــ\n\n• Legen Sie 3 AAA-Batterien ein und schließen Sie den Laser- oder Pulsaufsatz an den dafür vorgesehenen Anschluss an\n• Drücken Sie den Einschaltknopf und wählen Sie den gewünschten Modus (Laser oder Puls)\n• Stellen Sie die Intensität (bis zu 6 Stufen) und die Dauer (5, 10 oder 15 Minuten) ein\n• Befestigen Sie das Nasenstück und sichern Sie es während der Behandlung mit dem Clip. Schalten Sie das Gerät anschließend aus, wenn Sie fertig sind",
+   "ar": "جهاز العلاج الضوئي والنبضي للأنف بوضعين ومستويات تحكم متعددة 👃✨\n\n• ​وضع الليزر والنبض مع 6 مستويات شدة تناسب احتياجك\n• ​شاشة واضحة ومؤقت وقت لسهولة المتابعة\n• ​تصميم محمول مريح مع ملحقات للأنف ومشبك تثبيت\n\nطريقه الاستخدام :\nــــــــــــــــــــــــــــــ\n\n• ركب 3 بطاريات AAA ووصل ملحق الليزر أو النبض في المنفذ المخصص\n• اضغط زر التشغيل، واختر الوضع المناسب (Laser أو Pulse)\n• أظبط الشدة (حتى 6 مستويات) والوقت (5، 10، أو 15 دقيقة)\n• ثبت الملحق بالأنف واستخدم مشبك التثبيت أثناء الجلسة، ثم أوقف التشغيل بعد الانتهاء  \n\nاطلبه من موقعنا الأن"
+  }
+ },
+ "names": {
+  "1": {
+   "why": "emoji; DE/FR/ES title is only the word \"transparent\"",
+   "en": {
+    "from": "Transparent Pet Umbrella ☔🐾",
+    "to": "Transparent Pet Umbrella"
+   },
+   "de": {
+    "from": "transparent",
+    "to": "Transparenter Regenschirm für Haustiere"
+   },
+   "fr": {
+    "from": "transparent",
+    "to": "Parapluie transparent pour animaux"
+   },
+   "es": {
+    "from": "transparente",
+    "to": "Paraguas transparente para mascotas"
+   },
+   "ar": {
+    "from": "مظلة الحيوانات الأليفة الشفافة ☔🐾",
+    "to": "مظلة الحيوانات الأليفة الشفافة"
+   }
+  },
+  "2": {
+   "why": "emoji; lowercase",
+   "en": {
+    "from": "magnetic lighting mirror phone holder",
+    "to": "Magnetic Lighting Mirror Phone Holder"
+   },
+   "fr": {
+    "from": "support magnétique pour téléphone avec miroir et éclairage",
+    "to": "Support magnétique pour téléphone avec miroir et éclairage"
+   },
+   "es": {
+    "from": "soporte magnético para el móvil con espejo e iluminación",
+    "to": "Soporte magnético para el móvil con espejo e iluminación"
+   },
+   "ar": {
+    "from": "مصباح الإضاءة المغناطيسي المرن وحامل الهاتف الذكي. 🔦",
+    "to": "مصباح الإضاءة المغناطيسي المرن وحامل الهاتف الذكي"
+   }
+  },
+  "3": {
+   "why": "one lowercase word (\"carvacuumcleaner\")",
+   "en": {
+    "from": "carvacuumcleaner",
+    "to": "Car Vacuum Cleaner"
+   },
+   "fr": {
+    "from": "aspirateur pour voiture",
+    "to": "Aspirateur pour voiture"
+   },
+   "es": {
+    "from": "aspiradora para el coche",
+    "to": "Aspiradora para el coche"
+   }
+  },
+  "4": {
+   "why": "emoji; lowercase",
+   "en": {
+    "from": "pet tracker smart collar",
+    "to": "Pet Tracker Smart Collar"
+   },
+   "fr": {
+    "from": "collier intelligent avec traceur pour animaux de compagnie",
+    "to": "Collier intelligent avec traceur pour animaux de compagnie"
+   },
+   "es": {
+    "from": "collar inteligente con localizador para mascotas",
+    "to": "Collar inteligente con localizador para mascotas"
+   },
+   "ar": {
+    "from": "جهاز تتبع الحيوانات الأليفة مع طوق ذكي 🐶",
+    "to": "جهاز تتبع الحيوانات الأليفة مع طوق ذكي"
+   }
+  },
+  "5": {
+   "why": "\"tripping\" typo; DE/FR/ES titles do not say what it is",
+   "en": {
+    "from": "metal corn tripping tool",
+    "to": "Metal Corn Stripping Tool"
+   },
+   "de": {
+    "from": "Metall-Mais-Auslösungswerkzeug",
+    "to": "Mais-Entkerner aus Metall"
+   },
+   "fr": {
+    "from": "outil métallique de récolte du maïs",
+    "to": "Égreneur de maïs en métal"
+   },
+   "es": {
+    "from": "herramienta metálica para la cosecha del maíz",
+    "to": "Desgranador de maíz de metal"
+   }
+  },
+  "6": {
+   "why": "lowercase",
+   "en": {
+    "from": "electric handheld cleaning brush",
+    "to": "Electric Handheld Cleaning Brush"
+   },
+   "de": {
+    "from": "elektrische Handreinigungsbürste",
+    "to": "Elektrische Handreinigungsbürste"
+   },
+   "fr": {
+    "from": "brosse de nettoyage électrique à main",
+    "to": "Brosse de nettoyage électrique à main"
+   },
+   "es": {
+    "from": "cepillo eléctrico de mano para la limpieza",
+    "to": "Cepillo eléctrico de mano para la limpieza"
+   }
+  },
+  "7": {
+   "why": "lowercase, \"in1\"",
+   "en": {
+    "from": "2 in 1 manual spoon",
+    "to": "2-in-1 Manual Spoon"
+   }
+  },
+  "8": {
+   "why": "lowercase",
+   "en": {
+    "from": "electric callus remover",
+    "to": "Electric Callus Remover"
+   },
+   "fr": {
+    "from": "appareil électrique pour éliminer les callosités",
+    "to": "Appareil électrique pour éliminer les callosités"
+   },
+   "es": {
+    "from": "aparato eléctrico para eliminar callos",
+    "to": "Aparato eléctrico para eliminar callos"
+   }
+  },
+  "9": {
+   "why": "lowercase",
+   "en": {
+    "from": "fast charger phone cooler",
+    "to": "Fast Charger and Phone Cooler"
+   },
+   "fr": {
+    "from": "chargeur rapide et refroidisseur de téléphone",
+    "to": "Chargeur rapide et refroidisseur de téléphone"
+   },
+   "es": {
+    "from": "cargador rápido y refrigerador para el móvil",
+    "to": "Cargador rápido y refrigerador para el móvil"
+   }
+  },
+  "10": {
+   "why": "lowercase",
+   "en": {
+    "from": "65w ultra fast power bank",
+    "to": "65W Ultra-Fast Power Bank"
+   }
+  },
+  "12": {
+   "why": "emoji; EN/DE/FR/ES name is another product's (\"pet tracking device\"); photo, Arabic name and description: UV/LED nail lamp",
+   "en": {
+    "from": "pet tracking device",
+    "to": "UV/LED Nail Lamp"
+   },
+   "de": {
+    "from": "Ortungsgerät für Haustiere",
+    "to": "UV/LED-Nagellampe"
+   },
+   "fr": {
+    "from": "dispositif de localisation pour animaux de compagnie",
+    "to": "Lampe à ongles UV/LED"
+   },
+   "es": {
+    "from": "dispositivo de localización para mascotas",
+    "to": "Lámpara de uñas UV/LED"
+   },
+   "ar": {
+    "from": "جهاز تجفيف طلاء الأظافر بالأشعة UV/LED – Nail Lamp 💅🌸",
+    "to": "جهاز تجفيف طلاء الأظافر بالأشعة UV/LED – Nail Lamp"
+   }
+  },
+  "13": {
+   "why": "emoji; EN/DE/FR/ES name is another product's (\"magnetic levitation lamp\"); photo, Arabic name and description: galaxy projector / night light",
+   "en": {
+    "from": "magnetic levitation lamp",
+    "to": "2-in-1 Galaxy Projector and Night Light"
+   },
+   "de": {
+    "from": "Magnetschwebelampe",
+    "to": "2-in-1-Galaxie-Projektor und Nachtlicht"
+   },
+   "fr": {
+    "from": "lampe à lévitation magnétique",
+    "to": "Projecteur galaxie et veilleuse 2 en 1"
+   },
+   "es": {
+    "from": "lámpara de levitación magnética",
+    "to": "Proyector de galaxias y luz nocturna 2 en 1"
+   },
+   "ar": {
+    "from": "جهاز عرض النجوم والمجرات 🌌✨",
+    "to": "جهاز عرض النجوم والمجرات"
+   }
+  },
+  "14": {
+   "why": "emoji; EN/DE/FR/ES name is another product's (\"pet carrier weatshirt\"); photo, Arabic name and description: levitating lamp",
+   "en": {
+    "from": "pet carrier weatshirt",
+    "to": "Magnetic Levitation Lamp"
+   },
+   "de": {
+    "from": "T-Shirt mit Tiermotiv",
+    "to": "Magnetische Schwebelampe"
+   },
+   "fr": {
+    "from": "sweat-shirt pour transport d'animaux de compagnie",
+    "to": "Lampe à lévitation magnétique"
+   },
+   "es": {
+    "from": "sudadera con bolsillo para mascotas",
+    "to": "Lámpara de levitación magnética"
+   },
+   "ar": {
+    "from": "مصباح الرفع المغناطيسي 💡🤎",
+    "to": "مصباح الرفع المغناطيسي"
+   }
+  },
+  "15": {
+   "why": "emoji; lowercase; DE \"Sweatshirt mit Tiermotiv\" means \"with an animal print\"",
+   "en": {
+    "from": "pet carrier sweatshirt",
+    "to": "Pet Carrier Sweatshirt"
+   },
+   "de": {
+    "from": "Sweatshirt mit Tiermotiv",
+    "to": "Sweatshirt mit Haustier-Tragetasche"
+   },
+   "fr": {
+    "from": "sweat-shirt avec pochette pour animal de compagnie",
+    "to": "Sweat-shirt avec pochette pour animal de compagnie"
+   },
+   "es": {
+    "from": "sudadera con transportín para mascotas",
+    "to": "Sudadera con transportín para mascotas"
+   },
+   "ar": {
+    "from": "سويت شيرت حمل الحيوانات الأليفة 🐾",
+    "to": "سويت شيرت حمل الحيوانات الأليفة"
+   }
+  },
+  "16": {
+   "why": "emoji; lowercase",
+   "en": {
+    "from": "blackhead remover pore cleaner",
+    "to": "Blackhead Remover and Pore Cleaner"
+   },
+   "fr": {
+    "from": "produit pour éliminer les points noirs et nettoyer les pores",
+    "to": "Produit pour éliminer les points noirs et nettoyer les pores"
+   },
+   "es": {
+    "from": "limpiador de poros y eliminador de puntos negros",
+    "to": "Limpiador de poros y eliminador de puntos negros"
+   },
+   "ar": {
+    "from": "جهاز إزالة الرؤوس السوداء وتنظيف المسام ✨",
+    "to": "جهاز إزالة الرؤوس السوداء وتنظيف المسام"
+   }
+  },
+  "17": {
+   "why": "emoji; lowercase",
+   "en": {
+    "from": "3 in1 hair curler",
+    "to": "3-in-1 Hair Curler"
+   },
+   "ar": {
+    "from": "جهاز تجعيد الشعر الأوتوماتيكي 3 في 1 💇‍♀️",
+    "to": "جهاز تجعيد الشعر الأوتوماتيكي 3 في 1"
+   }
+  },
+  "18": {
+   "why": "lowercase",
+   "en": {
+    "from": "nail filing polishing device",
+    "to": "Nail Filing and Polishing Device"
+   },
+   "fr": {
+    "from": "appareil pour limer et polir les ongles",
+    "to": "Appareil pour limer et polir les ongles"
+   },
+   "es": {
+    "from": "dispositivo para limar y pulir las uñas",
+    "to": "Dispositivo para limar y pulir las uñas"
+   }
+  },
+  "19": {
+   "why": "lowercase",
+   "en": {
+    "from": "led roller skates",
+    "to": "LED Roller Skates"
+   },
+   "fr": {
+    "from": "patins à roulettes à LED",
+    "to": "Patins à roulettes à LED"
+   },
+   "es": {
+    "from": "patines con luces LED",
+    "to": "Patines con luces LED"
+   }
+  },
+  "20": {
+   "why": "lowercase",
+   "en": {
+    "from": "multifunctional neck massager",
+    "to": "Multifunctional Neck Massager"
+   },
+   "fr": {
+    "from": "appareil de massage multifonctionnel pour la nuque",
+    "to": "Appareil de massage multifonctionnel pour la nuque"
+   },
+   "es": {
+    "from": "masajeador multifuncional para el cuello",
+    "to": "Masajeador multifuncional para el cuello"
+   }
+  },
+  "21": {
+   "why": "lowercase",
+   "en": {
+    "from": "face chin lifting belt",
+    "to": "Face and Chin Lifting Belt"
+   },
+   "fr": {
+    "from": "ceinture de lifting du visage et du menton",
+    "to": "Ceinture de lifting du visage et du menton"
+   },
+   "es": {
+    "from": "cinturón para levantar la barbilla y el rostro",
+    "to": "Cinturón para levantar la barbilla y el rostro"
+   }
+  },
+  "22": {
+   "why": "emoji; lowercase",
+   "en": {
+    "from": "shoe dryer sterilizer",
+    "to": "Shoe Dryer and Sterilizer"
+   },
+   "fr": {
+    "from": "sèche-chaussures et stérilisateur",
+    "to": "Sèche-chaussures et stérilisateur"
+   },
+   "es": {
+    "from": "secador y esterilizador de zapatos",
+    "to": "Secador y esterilizador de zapatos"
+   },
+   "ar": {
+    "from": "جهاز تجفيف وتعقيم الأحذية والبيوت بالهواء الساخن 360 درجة  🧦",
+    "to": "جهاز تجفيف وتعقيم الأحذية والبيوت بالهواء الساخن 360 درجة"
+   }
+  },
+  "23": {
+   "why": "\"led\" twice",
+   "en": {
+    "from": "LED electric ceramic nail file led",
+    "to": "LED Electric Ceramic Nail File"
+   },
+   "ar": {
+    "from": "• مبرد أظافر كهربائي برأس سيراميك وإضاءة LED",
+    "to": "مبرد أظافر كهربائي برأس سيراميك وإضاءة LED"
+   }
+  },
+  "24": {
+   "why": "lowercase",
+   "en": {
+    "from": "7 color led facial mask",
+    "to": "7-Color LED Facial Mask"
+   },
+   "ar": {
+    "from": "• قناع الوجه الضوئي LED بـ 7 ألوان و90 لمبة للعناية بالبشرة",
+    "to": "قناع الوجه الضوئي LED بـ 7 ألوان و90 لمبة للعناية بالبشرة"
+   }
+  },
+  "25": {
+   "why": "lowercase",
+   "en": {
+    "from": "touchscreen compatible heated gloves",
+    "to": "Touchscreen-Compatible Heated Gloves"
+   },
+   "fr": {
+    "from": "gants chauffants compatibles avec les écrans tactiles",
+    "to": "Gants chauffants compatibles avec les écrans tactiles"
+   },
+   "es": {
+    "from": "guantes calefactables compatibles con pantallas táctiles",
+    "to": "Guantes calefactables compatibles con pantallas táctiles"
+   }
+  },
+  "26": {
+   "why": "lowercase",
+   "en": {
+    "from": "blackhead removal device",
+    "to": "Blackhead Removal Device"
+   },
+   "fr": {
+    "from": "appareil pour éliminer les points noirs",
+    "to": "Appareil pour éliminer les points noirs"
+   },
+   "es": {
+    "from": "aparato para eliminar los puntos negros",
+    "to": "Aparato para eliminar los puntos negros"
+   },
+   "ar": {
+    "from": "ـ جهاز شفط الرؤوس السوداء وتنظيف المسام بتقنية الشفط الطردي",
+    "to": "جهاز شفط الرؤوس السوداء وتنظيف المسام بتقنية الشفط الطردي"
+   }
+  },
+  "27": {
+   "why": "lowercase",
+   "en": {
+    "from": "body massage device vibration heat",
+    "to": "Body Massager with Vibration and Heat"
+   },
+   "fr": {
+    "from": "appareil de massage corporel à vibrations et chaleur",
+    "to": "Appareil de massage corporel à vibrations et chaleur"
+   },
+   "es": {
+    "from": "aparato de masaje corporal con vibración y calor",
+    "to": "Aparato de masaje corporal con vibración y calor"
+   },
+   "ar": {
+    "from": "• جهاز مساج وتدليك الجسم بالاهتزاز والحرارة",
+    "to": "جهاز مساج وتدليك الجسم بالاهتزاز والحرارة"
+   }
+  },
+  "28": {
+   "why": "lowercase",
+   "en": {
+    "from": "body massage heating mattress",
+    "to": "Body Massage Heating Mattress"
+   },
+   "fr": {
+    "from": "matelas chauffant pour massage corporel",
+    "to": "Matelas chauffant pour massage corporel"
+   },
+   "es": {
+    "from": "colchón térmico para masaje corporal",
+    "to": "Colchón térmico para masaje corporal"
+   }
+  },
+  "29": {
+   "why": "typo \"menstrual- ain\"",
+   "en": {
+    "from": "menstrual- ain relief device",
+    "to": "Menstrual Pain Relief Device"
+   },
+   "fr": {
+    "from": "dispositif de soulagement des douleurs menstruelles",
+    "to": "Dispositif de soulagement des douleurs menstruelles"
+   },
+   "es": {
+    "from": "dispositivo para aliviar el dolor menstrual",
+    "to": "Dispositivo para aliviar el dolor menstrual"
+   },
+   "ar": {
+    "from": "• ​جهاز تخيف ألام الدوره الشهريه",
+    "to": "​جهاز تخيف ألام الدوره الشهريه"
+   }
+  },
+  "30": {
+   "why": "lowercase",
+   "en": {
+    "from": "facial neck massage beauty device",
+    "to": "Face and Neck Massage Beauty Device"
+   },
+   "fr": {
+    "from": "appareil de beauté pour le massage du visage et du cou",
+    "to": "Appareil de beauté pour le massage du visage et du cou"
+   },
+   "es": {
+    "from": "aparato de belleza para masaje facial y del cuello",
+    "to": "Aparato de belleza para masaje facial y del cuello"
+   },
+   "ar": {
+    "from": "• جهاز مساج وتجميل الوجه والرقبة والعينين 3 في 1",
+    "to": "جهاز مساج وتجميل الوجه والرقبة والعينين 3 في 1"
+   }
+  },
+  "31": {
+   "why": "lowercase",
+   "en": {
+    "from": "nail dryer",
+    "to": "Nail Dryer"
+   },
+   "fr": {
+    "from": "sèche-ongles",
+    "to": "Sèche-ongles"
+   },
+   "es": {
+    "from": "secador de uñas",
+    "to": "Secador de uñas"
+   }
+  },
+  "32": {
+   "why": "lowercase",
+   "en": {
+    "from": "skincare face mask",
+    "to": "Skincare Face Mask"
+   },
+   "fr": {
+    "from": "soin du visage : masque",
+    "to": "Masque de soin du visage"
+   },
+   "es": {
+    "from": "máscara facial para el cuidado de la piel",
+    "to": "Máscara facial para el cuidado de la piel"
+   },
+   "ar": {
+    "from": "• قناع الوجه للعلاج بضوء LED، 576",
+    "to": "قناع الوجه للعلاج بضوء LED، 576"
+   }
+  },
+  "33": {
+   "why": "lowercase",
+   "en": {
+    "from": "576 led skincare face mask",
+    "to": "576-LED Skincare Face Mask"
+   }
+  },
+  "34": {
+   "why": "lowercase",
+   "en": {
+    "from": "cosmetic-skin-care-pen",
+    "to": "Cosmetic Skin Care Pen"
+   },
+   "fr": {
+    "from": "stylo-de-soins-cosmétiques-pour-la-peau",
+    "to": "Stylo de soin cosmétique pour la peau"
+   },
+   "es": {
+    "from": "lápiz-cosmético-para-el-cuidado-de-la-piel",
+    "to": "Lápiz cosmético para el cuidado de la piel"
+   },
+   "ar": {
+    "from": "• قلم ازاله البقع والشامات الصغيره",
+    "to": "قلم ازاله البقع والشامات الصغيره"
+   }
+  },
+  "35": {
+   "why": "lowercase",
+   "en": {
+    "from": "thermal vibration massage device",
+    "to": "Thermal Vibration Massage Device"
+   },
+   "fr": {
+    "from": "appareil de massage par vibrations thermiques",
+    "to": "Appareil de massage par vibrations thermiques"
+   },
+   "es": {
+    "from": "dispositivo de masaje por vibración térmica",
+    "to": "Dispositivo de masaje por vibración térmica"
+   }
+  },
+  "36": {
+   "why": "emoji; lowercase",
+   "en": {
+    "from": "multi head massager",
+    "to": "Multi-Head Massager"
+   },
+   "fr": {
+    "from": "appareil de massage à plusieurs têtes",
+    "to": "Appareil de massage à plusieurs têtes"
+   },
+   "es": {
+    "from": "masajeador de múltiples cabezales",
+    "to": "Masajeador de múltiples cabezales"
+   },
+   "ar": {
+    "from": "• جهاز مساج متعدد الرؤوس 🙂‍↔️",
+    "to": "جهاز مساج متعدد الرؤوس"
+   }
+  },
+  "37": {
+   "why": "lowercase",
+   "en": {
+    "from": "back support cushion",
+    "to": "Back Support Cushion"
+   },
+   "fr": {
+    "from": "coussin de soutien dorsal",
+    "to": "Coussin de soutien dorsal"
+   },
+   "es": {
+    "from": "cojín de apoyo para la espalda",
+    "to": "Cojín de apoyo para la espalda"
+   },
+   "ar": {
+    "from": "• وسادة دعم الظهر والخصر القابلة للتعديل (Le.Dou)",
+    "to": "وسادة دعم الظهر والخصر القابلة للتعديل (Le.Dou)"
+   }
+  },
+  "38": {
+   "why": "lowercase",
+   "en": {
+    "from": "disc storage case",
+    "to": "Disc Storage Case"
+   },
+   "fr": {
+    "from": "étui de rangement pour disques",
+    "to": "Étui de rangement pour disques"
+   },
+   "es": {
+    "from": "estuche para discos",
+    "to": "Estuche para discos"
+   },
+   "ar": {
+    "from": "• علبة تقسيم وحفظ الأقراص المدمجة",
+    "to": "علبة تقسيم وحفظ الأقراص المدمجة"
+   }
+  },
+  "39": {
+   "why": "lowercase",
+   "en": {
+    "from": "menstrual pain relief device",
+    "to": "Menstrual Pain Relief Device"
+   },
+   "fr": {
+    "from": "dispositif destiné à soulager les douleurs menstruelles",
+    "to": "Dispositif destiné à soulager les douleurs menstruelles"
+   },
+   "es": {
+    "from": "dispositivo para aliviar los dolores menstruales",
+    "to": "Dispositivo para aliviar los dolores menstruales"
+   }
+  },
+  "41": {
+   "why": "lowercase",
+   "en": {
+    "from": "dead skin removal foot smoother",
+    "to": "Foot Smoother for Dead Skin Removal"
+   },
+   "fr": {
+    "from": "lime pour les pieds pour éliminer les peaux mortes",
+    "to": "Lime pour les pieds pour éliminer les peaux mortes"
+   },
+   "es": {
+    "from": "limpiador de pies para eliminar la piel muerta",
+    "to": "Limpiador de pies para eliminar la piel muerta"
+   },
+   "ar": {
+    "from": "• جهاز إزالة الجلد الميت وتنعيم القدمين الكهربائي",
+    "to": "جهاز إزالة الجلد الميت وتنعيم القدمين الكهربائي"
+   }
+  },
+  "42": {
+   "why": "lowercase",
+   "en": {
+    "from": "shoe dryer sterilizer device",
+    "to": "Shoe Dryer and Sterilizer Device"
+   },
+   "fr": {
+    "from": "appareil sèche-chaussures stérilisateur",
+    "to": "Appareil sèche-chaussures stérilisateur"
+   },
+   "es": {
+    "from": "dispositivo secador y esterilizador de calzado",
+    "to": "Dispositivo secador y esterilizador de calzado"
+   }
+  },
+  "43": {
+   "why": "lowercase",
+   "en": {
+    "from": "comprehensive skin care device",
+    "to": "Comprehensive Skin Care Device"
+   },
+   "fr": {
+    "from": "appareil de soin complet de la peau",
+    "to": "Appareil de soin complet de la peau"
+   },
+   "es": {
+    "from": "dispositivo de cuidado integral de la piel",
+    "to": "Dispositivo de cuidado integral de la piel"
+   },
+   "ar": {
+    "from": "- جهاز عناية متكامل لبشرة صافية ومشدودة",
+    "to": "جهاز عناية متكامل لبشرة صافية ومشدودة"
+   }
+  },
+  "44": {
+   "why": "lowercase",
+   "en": {
+    "from": "neck tightening beautification device",
+    "to": "Neck Tightening Beauty Device"
+   },
+   "es": {
+    "from": "dispositivo de embellecimiento para reafirmar el cuello",
+    "to": "Dispositivo de embellecimiento para reafirmar el cuello"
+   }
+  },
+  "45": {
+   "why": "stray words \"the routine\" / \"Die Routine\" / \"la routine\" / \"la rutina\"",
+   "en": {
+    "from": "menstrual pain relief device the routine",
+    "to": "Menstrual Pain Relief Device"
+   },
+   "de": {
+    "from": "Gerät zur Linderung von Menstruationsschmerzen Die Routine",
+    "to": "Gerät zur Linderung von Menstruationsschmerzen"
+   },
+   "fr": {
+    "from": "dispositif de soulagement des douleurs menstruelles la routine",
+    "to": "Dispositif de soulagement des douleurs menstruelles"
+   },
+   "es": {
+    "from": "dispositivo para aliviar el dolor menstrual la rutina",
+    "to": "Dispositivo para aliviar el dolor menstrual"
+   }
+  },
+  "47": {
+   "why": "emoji",
+   "ar": {
+    "from": "💆‍♀️ مشط المساج الذكي لفروة الرأس بالرذاذ المغذي",
+    "to": "مشط المساج الذكي لفروة الرأس بالرذاذ المغذي"
+   }
+  },
+  "48": {
+   "why": "lowercase; full stop",
+   "en": {
+    "from": "cordless water flosser",
+    "to": "Cordless Water Flosser"
+   },
+   "de": {
+    "from": "kabellose Munddusche",
+    "to": "Kabellose Munddusche"
+   },
+   "fr": {
+    "from": "hydropulseur sans fil",
+    "to": "Hydropulseur sans fil"
+   },
+   "es": {
+    "from": "irrigador bucal inalámbrico",
+    "to": "Irrigador bucal inalámbrico"
+   },
+   "ar": {
+    "from": "ـ جهاز تنظيف الاسنان المائي اللاسلكي.",
+    "to": "جهاز تنظيف الاسنان المائي اللاسلكي"
+   }
+  },
+  "49": {
+   "why": "lowercase",
+   "en": {
+    "from": "smart dog training collar",
+    "to": "Smart Dog Training Collar"
+   },
+   "fr": {
+    "from": "collier d'éducation intelligent pour chien",
+    "to": "Collier d'éducation intelligent pour chien"
+   },
+   "es": {
+    "from": "collar inteligente para adiestrar perros",
+    "to": "Collar inteligente para adiestrar perros"
+   },
+   "ar": {
+    "from": "- طوق تدريب الكلاب الذكي بالصوت والاهتزاز مع ريموت تحكم",
+    "to": "طوق تدريب الكلاب الذكي بالصوت والاهتزاز مع ريموت تحكم"
+   }
+  },
+  "50": {
+   "why": "typos \"coller\", no \"for … and\"",
+   "en": {
+    "from": "flea coller dogs cats",
+    "to": "Flea Collar for Dogs and Cats"
+   }
+  },
+  "51": {
+   "why": "lowercase",
+   "en": {
+    "from": "pet hair clipper",
+    "to": "Pet Hair Clipper"
+   },
+   "fr": {
+    "from": "tondeuse pour animaux de compagnie",
+    "to": "Tondeuse pour animaux de compagnie"
+   },
+   "es": {
+    "from": "máquina para cortar el pelo de mascotas",
+    "to": "Máquina para cortar el pelo de mascotas"
+   }
+  },
+  "52": {
+   "why": "lowercase; FR/ES say \"automatic stop of the fast charger\"",
+   "en": {
+    "from": "fast charger automatic shut off",
+    "to": "Fast Charger with Automatic Shut-Off"
+   },
+   "fr": {
+    "from": "arrêt automatique du chargeur rapide",
+    "to": "Chargeur rapide à arrêt automatique"
+   },
+   "es": {
+    "from": "apagado automático del cargador rápido",
+    "to": "Cargador rápido con apagado automático"
+   },
+   "ar": {
+    "from": "- شاحن سريع بفصل تلقائي عند اكتمال الشحن",
+    "to": "شاحن سريع بفصل تلقائي عند اكتمال الشحن"
+   }
+  },
+  "55": {
+   "why": "typo \"ED\" instead of \"LED\"",
+   "en": {
+    "from": "ED Face and Neck Light Therapy Mask – 3 Colors & Infrared Anti-Aging & Acne Skincare",
+    "to": "LED Face and Neck Light Therapy Mask – 3 Colors & Infrared, Anti-Aging & Acne Skincare"
+   },
+   "fr": {
+    "from": "Masque de luminothérapie pour le visage et le cou ED – 3 couleurs et infrarouge, anti-âge et soin de la peau contre l’acné",
+    "to": "Masque de luminothérapie LED pour le visage et le cou – 3 couleurs et infrarouge, anti-âge et soin de la peau contre l’acné"
+   },
+   "es": {
+    "from": "Mascarilla de fototerapia para rostro y cuello ED – 3 colores e infrarrojos, antienvejecimiento y para el cuidado de la piel con acné",
+    "to": "Mascarilla de fototerapia LED para rostro y cuello – 3 colores e infrarrojos, antienvejecimiento y para el cuidado de la piel con acné"
+   }
+  },
+  "72": {
+   "why": "lowercase",
+   "en": {
+    "from": "360-degree hot-air shoe and sock dryer and sterilizer",
+    "to": "360-Degree Hot-Air Shoe and Sock Dryer and Sterilizer"
+   }
+  },
+  "77": {
+   "why": "emoji",
+   "ar": {
+    "from": "✨ **قناع الوجه بتقنيه LED 7 ألوان ضوئية و90 مصباح LED**",
+    "to": "قناع الوجه بتقنيه LED 7 ألوان ضوئية و90 مصباح LED"
+   }
+  },
+  "78": {
+   "why": "emoji",
+   "en": {
+    "from": "Flexible magnetic light and smartphone holder. 🔦",
+    "to": "Flexible magnetic light and smartphone holder"
+   },
+   "de": {
+    "from": "Flexibler magnetischer Lampen- und Smartphone-Halter. 🔦",
+    "to": "Flexibler magnetischer Lampen- und Smartphone-Halter"
+   },
+   "fr": {
+    "from": "Support magnétique flexible pour lampe et smartphone. 🔦",
+    "to": "Support magnétique flexible pour lampe et smartphone"
+   },
+   "es": {
+    "from": "Soporte magnético flexible para lámpara y móvil. 🔦",
+    "to": "Soporte magnético flexible para lámpara y móvil"
+   },
+   "ar": {
+    "from": "مصباح الإضاءة المغناطيسي المرن وحامل الهاتف الذكي. 🔦",
+    "to": "مصباح الإضاءة المغناطيسي المرن وحامل الهاتف الذكي"
+   }
+  },
+  "79": {
+   "why": "spacing",
+   "en": {
+    "from": "• A practical red-light device for your daily skincare routine",
+    "to": "A practical red-light device for your daily skincare routine"
+   },
+   "de": {
+    "from": "• Ein praktisches Rotlichtgerät für Ihre tägliche Hautpflege",
+    "to": "Ein praktisches Rotlichtgerät für Ihre tägliche Hautpflege"
+   },
+   "fr": {
+    "from": "• Un appareil à lumière rouge pratique à intégrer à votre routine quotidienne de soins de la peau",
+    "to": "Un appareil à lumière rouge pratique à intégrer à votre routine quotidienne de soins de la peau"
+   },
+   "es": {
+    "from": "• Un práctico dispositivo de luz roja para tu rutina diaria de cuidado de la piel",
+    "to": "Un práctico dispositivo de luz roja para tu rutina diaria de cuidado de la piel"
+   },
+   "ar": {
+    "from": "• جهاز ضوء أحمر عملي لروتين عنايتكِ اليومي",
+    "to": "جهاز ضوء أحمر عملي لروتين عنايتكِ اليومي"
+   }
+  },
+  "85": {
+   "why": "spacing",
+   "ar": {
+    "from": "جهاز  تخفيف آلام الدورة الشهرية",
+    "to": "جهاز تخفيف آلام الدورة الشهرية"
+   }
+  },
+  "88": {
+   "why": "emoji",
+   "en": {
+    "from": "Star and Galaxy Projector 🌌✨",
+    "to": "Star and Galaxy Projector"
+   },
+   "de": {
+    "from": "Stern- und Galaxienprojektor 🌌✨",
+    "to": "Stern- und Galaxienprojektor"
+   },
+   "fr": {
+    "from": "Projecteur d'étoiles et de galaxies 🌌✨",
+    "to": "Projecteur d'étoiles et de galaxies"
+   },
+   "es": {
+    "from": "Proyector de estrellas y galaxias 🌌✨",
+    "to": "Proyector de estrellas y galaxias"
+   },
+   "ar": {
+    "from": "جهاز عرض النجوم والمجرات 🌌✨",
+    "to": "جهاز عرض النجوم والمجرات"
+   }
+  },
+  "90": {
+   "why": "lowercase",
+   "en": {
+    "from": "360-degree hot-air shoe drying and sterilization device",
+    "to": "360-Degree Hot-Air Shoe Drying and Sterilization Device"
+   }
+  },
+  "121": {
+   "why": "emoji",
+   "en": {
+    "from": "360° Hot-Air Shoe Dryer and Sterilizer 🧦",
+    "to": "360° Hot-Air Shoe Dryer and Sterilizer"
+   },
+   "de": {
+    "from": "360°-Heißluft-Schuhtrockner und -Sterilisator 🧦",
+    "to": "360°-Heißluft-Schuhtrockner und -Sterilisator"
+   },
+   "fr": {
+    "from": "Sèche-chaussures et stérilisateur à air chaud à 360° 🧦",
+    "to": "Sèche-chaussures et stérilisateur à air chaud à 360°"
+   },
+   "es": {
+    "from": "Secador y esterilizador de zapatos de aire caliente de 360° 🧦",
+    "to": "Secador y esterilizador de zapatos de aire caliente de 360°"
+   },
+   "ar": {
+    "from": "جهاز تجفيف وتعقيم الأحذية  بالهواء الساخن 360 درجة  🧦",
+    "to": "جهاز تجفيف وتعقيم الأحذية بالهواء الساخن 360 درجة"
+   }
+  },
+  "122": {
+   "why": "emoji",
+   "en": {
+    "from": "3-in-1 Automatic Hair Curler 💇‍♀️",
+    "to": "3-in-1 Automatic Hair Curler"
+   },
+   "de": {
+    "from": "3-in-1-Lockenstab 💇‍♀️",
+    "to": "3-in-1-Lockenstab"
+   },
+   "fr": {
+    "from": "Fer à friser automatique 3 en 1 💇‍♀️",
+    "to": "Fer à friser automatique 3 en 1"
+   },
+   "es": {
+    "from": "Rizador automático 3 en 1 💇‍♀️",
+    "to": "Rizador automático 3 en 1"
+   },
+   "ar": {
+    "from": "جهاز تجعيد الشعر الأوتوماتيكي 3 في 1 💇‍♀️",
+    "to": "جهاز تجعيد الشعر الأوتوماتيكي 3 في 1"
+   }
+  },
+  "123": {
+   "why": "emoji",
+   "en": {
+    "from": "Levitation Lamp 💡🤎",
+    "to": "Levitation Lamp"
+   },
+   "de": {
+    "from": "Schwebelampe 💡🤎",
+    "to": "Schwebelampe"
+   },
+   "fr": {
+    "from": "Lampe flottante 💡🤎",
+    "to": "Lampe flottante"
+   },
+   "es": {
+    "from": "Lámpara levitante 💡🤎",
+    "to": "Lámpara levitante"
+   },
+   "ar": {
+    "from": "مصباح الرفع المغناطيسي 💡🤎",
+    "to": "مصباح الرفع المغناطيسي"
+   }
+  },
+  "124": {
+   "why": "full stop",
+   "en": {
+    "from": "LED light therapy face mask.",
+    "to": "LED light therapy face mask"
+   },
+   "de": {
+    "from": "LED-Lichttherapie-Gesichtsmaske.",
+    "to": "LED-Lichttherapie-Gesichtsmaske"
+   },
+   "fr": {
+    "from": "Masque facial de luminothérapie LED.",
+    "to": "Masque facial de luminothérapie LED"
+   },
+   "es": {
+    "from": "Máscara facial de terapia con luz LED.",
+    "to": "Máscara facial de terapia con luz LED"
+   },
+   "ar": {
+    "from": "قناع الوجه للعلاج بالضوء LED.",
+    "to": "قناع الوجه للعلاج بالضوء LED"
+   }
+  },
+  "133": {
+   "why": "emoji",
+   "en": {
+    "from": "Remote Control Stunt Robot Dog 🐕",
+    "to": "Remote Control Stunt Robot Dog"
+   },
+   "de": {
+    "from": "Ferngesteuerter Stunt-Roboterhund 🐕",
+    "to": "Ferngesteuerter Stunt-Roboterhund"
+   },
+   "fr": {
+    "from": "Chien robot acrobate télécommandé 🐕",
+    "to": "Chien robot acrobate télécommandé"
+   },
+   "es": {
+    "from": "Perro robot acrobático con mando a distancia 🐕",
+    "to": "Perro robot acrobático con mando a distancia"
+   },
+   "ar": {
+    "from": "كلب آلي للألعاب البهلوانية يُدار عن بُعد 🐕",
+    "to": "كلب آلي للألعاب البهلوانية يُدار عن بُعد"
+   }
+  },
+  "135": {
+   "why": "emoji",
+   "en": {
+    "from": "Stunt Robot Dog 🐕",
+    "to": "Stunt Robot Dog"
+   },
+   "de": {
+    "from": "Stunt-Roboterhund 🐕",
+    "to": "Stunt-Roboterhund"
+   },
+   "fr": {
+    "from": "Chien robot cascadeur 🐕",
+    "to": "Chien robot cascadeur"
+   },
+   "es": {
+    "from": "Perro robot de acrobacias 🐕",
+    "to": "Perro robot de acrobacias"
+   },
+   "ar": {
+    "from": "كلب آلي للأداء البهلواني 🐕",
+    "to": "كلب آلي للأداء البهلواني"
+   }
+  },
+  "151": {
+   "why": "lowercase",
+   "en": {
+    "from": "4-arm electric shoe dryer with a digital display and 360° heat distribution",
+    "to": "4-Arm Electric Shoe Dryer with Digital Display and 360° Heat Distribution"
+   }
+  },
+  "157": {
+   "why": "emoji",
+   "en": {
+    "from": "Smart AI-powered translation glasses for over 100 languages—it's that easy 👓🌐",
+    "to": "Smart AI-powered translation glasses for over 100 languages—it's that easy"
+   },
+   "de": {
+    "from": "Intelligente, KI-gestützte Übersetzungsbrille für über 100 Sprachen – so einfach geht’s 👓🌐",
+    "to": "Intelligente, KI-gestützte Übersetzungsbrille für über 100 Sprachen – so einfach geht’s"
+   },
+   "fr": {
+    "from": "Des lunettes de traduction intelligentes dotées d'une IA et prenant en charge plus de 100 langues : rien de plus simple 👓🌐",
+    "to": "Des lunettes de traduction intelligentes dotées d'une IA et prenant en charge plus de 100 langues : rien de plus simple"
+   },
+   "es": {
+    "from": "Gafas inteligentes con traducción basada en IA para más de 100 idiomas: así de fácil 👓🌐",
+    "to": "Gafas inteligentes con traducción basada en IA para más de 100 idiomas: así de fácil"
+   },
+   "ar": {
+    "from": "نظارات ترجمة ذكية بالذكاء الاصطناعي لأكثر من 100 لغة بكل سهولة 👓🌐",
+    "to": "نظارات ترجمة ذكية بالذكاء الاصطناعي لأكثر من 100 لغة بكل سهولة"
+   }
+  },
+  "158": {
+   "why": "emoji",
+   "en": {
+    "from": "The Watch5 Pro smartwatch features a sleek design and practical everyday features ⌚✨",
+    "to": "The Watch5 Pro smartwatch features a sleek design and practical everyday features"
+   },
+   "de": {
+    "from": "Die Smartwatch Watch5 Pro – elegantes Design und praktische Funktionen für den Alltag ⌚✨",
+    "to": "Die Smartwatch Watch5 Pro – elegantes Design und praktische Funktionen für den Alltag"
+   },
+   "fr": {
+    "from": "La montre connectée Watch5 Pro : un design élégant et des fonctionnalités pratiques au quotidien ⌚✨",
+    "to": "La montre connectée Watch5 Pro : un design élégant et des fonctionnalités pratiques au quotidien"
+   },
+   "es": {
+    "from": "El reloj inteligente Watch5 Pro, con un diseño elegante y funciones prácticas para el día a día ⌚✨",
+    "to": "El reloj inteligente Watch5 Pro, con un diseño elegante y funciones prácticas para el día a día"
+   },
+   "ar": {
+    "from": "ساعة Watch5 Pro الذكية بتصميم أنيق ومزايا يومية عملية ⌚✨",
+    "to": "ساعة Watch5 Pro الذكية بتصميم أنيق ومزايا يومية عملية"
+   }
+  },
+  "159": {
+   "why": "emoji",
+   "en": {
+    "from": "Dual-Mode Nasal Light and Pulse Therapy Device with Multiple Control Levels 👃✨",
+    "to": "Dual-Mode Nasal Light and Pulse Therapy Device with Multiple Control Levels"
+   },
+   "de": {
+    "from": "Licht- und Pulstherapiegerät für die Nase mit zwei Modi und mehreren Einstellungsstufen 👃✨",
+    "to": "Licht- und Pulstherapiegerät für die Nase mit zwei Modi und mehreren Einstellungsstufen"
+   },
+   "fr": {
+    "from": "Appareil de luminothérapie et de thérapie par impulsions pour le nez, avec deux modes et plusieurs niveaux de réglage 👃✨",
+    "to": "Appareil de luminothérapie et de thérapie par impulsions pour le nez, avec deux modes et plusieurs niveaux de réglage"
+   },
+   "es": {
+    "from": "Aparato de fototerapia y terapia pulsada para la nariz con dos modos y varios niveles de control 👃✨",
+    "to": "Aparato de fototerapia y terapia pulsada para la nariz con dos modos y varios niveles de control"
+   },
+   "ar": {
+    "from": "جهاز العلاج الضوئي والنبضي للأنف بوضعين ومستويات تحكم متعددة 👃✨",
+    "to": "جهاز العلاج الضوئي والنبضي للأنف بوضعين ومستويات تحكم متعددة"
+   }
+  },
+  "160": {
+   "why": "emoji",
+   "en": {
+    "from": "An eye care device with microcurrent and red light for a relaxing daily routine ✨👁️",
+    "to": "An eye care device with microcurrent and red light for a relaxing daily routine"
+   },
+   "de": {
+    "from": "Ein Gerät zur Augenpflege mit Mikrostrom und rotem Licht für eine angenehme tägliche Routine ✨👁️",
+    "to": "Ein Gerät zur Augenpflege mit Mikrostrom und rotem Licht für eine angenehme tägliche Routine"
+   },
+   "fr": {
+    "from": "Appareil de soins pour le contour des yeux à micro-courant et lumière rouge, pour une routine quotidienne apaisante ✨👁️",
+    "to": "Appareil de soins pour le contour des yeux à micro-courant et lumière rouge, pour une routine quotidienne apaisante"
+   },
+   "es": {
+    "from": "Aparato para el cuidado del contorno de los ojos con corriente suave y luz roja, ideal para una rutina diaria relajante ✨👁️",
+    "to": "Aparato para el cuidado del contorno de los ojos con corriente suave y luz roja, ideal para una rutina diaria relajante"
+   },
+   "ar": {
+    "from": "جهاز عناية حول العين بتيار دقيق وضوء أحمر لروتين يومي مريح ✨👁️",
+    "to": "جهاز عناية حول العين بتيار دقيق وضوء أحمر لروتين يومي مريح"
+   }
+  },
+  "161": {
+   "why": "emoji",
+   "en": {
+    "from": "Electric multi-head cleaning brush for fast and convenient results 🧽✨",
+    "to": "Electric multi-head cleaning brush for fast and convenient results"
+   },
+   "de": {
+    "from": "Elektrische Mehrkopf-Reinigungsbürste für schnelle und bequeme Ergebnisse 🧽✨",
+    "to": "Elektrische Mehrkopf-Reinigungsbürste für schnelle und bequeme Ergebnisse"
+   },
+   "fr": {
+    "from": "Brosse de nettoyage électrique à têtes multiples pour des résultats rapides et pratiques 🧽✨",
+    "to": "Brosse de nettoyage électrique à têtes multiples pour des résultats rapides et pratiques"
+   },
+   "es": {
+    "from": "Cepillo eléctrico de limpieza con varios cabezales para obtener resultados rápidos y prácticos 🧽✨",
+    "to": "Cepillo eléctrico de limpieza con varios cabezales para obtener resultados rápidos y prácticos"
+   },
+   "ar": {
+    "from": "فرشاة تنظيف كهربائية متعددة الرؤوس لنتائج سريعة ومريحة 🧽✨",
+    "to": "فرشاة تنظيف كهربائية متعددة الرؤوس لنتائج سريعة ومريحة"
+   }
+  },
+  "162": {
+   "why": "emoji; lowercase",
+   "en": {
+    "from": "deos Deodorant Capsules for practical daily freshness with just one capsule 🌿✨",
+    "to": "Deos Deodorant Capsules for Practical Daily Freshness with Just One Capsule"
+   },
+   "de": {
+    "from": "Deos-Antitranspirant-Kapseln für praktische tägliche Frische mit nur einer Kapsel 🌿✨",
+    "to": "Deos-Antitranspirant-Kapseln für praktische tägliche Frische mit nur einer Kapsel"
+   },
+   "fr": {
+    "from": "Les gélules déodorantes deos pour une fraîcheur au quotidien grâce à une seule gélule 🌿✨",
+    "to": "Les gélules déodorantes deos pour une fraîcheur au quotidien grâce à une seule gélule"
+   },
+   "es": {
+    "from": "Cápsulas desodorantes deos para un frescor práctico en el día a día con una sola cápsula 🌿✨",
+    "to": "Cápsulas desodorantes deos para un frescor práctico en el día a día con una sola cápsula"
+   },
+   "ar": {
+    "from": "كبسولات مزيل العرق deos لانتعاش عملي يومي بكبسولة واحدة 🌿✨",
+    "to": "كبسولات مزيل العرق deos لانتعاش عملي يومي بكبسولة واحدة"
+   }
+  }
+ },
+ "clearBrands": {
+  "values": [
+   "G",
+   "Generic"
+  ],
+  "products": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29,
+   30,
+   31,
+   32,
+   33,
+   34,
+   35,
+   36,
+   37,
+   38,
+   39,
+   40,
+   41,
+   42,
+   43,
+   44,
+   45,
+   46,
+   47,
+   48,
+   49,
+   50,
+   51,
+   52,
+   53,
+   54,
+   55,
+   56,
+   57,
+   58,
+   59,
+   60,
+   61,
+   62,
+   63,
+   64,
+   65,
+   66,
+   67,
+   68,
+   69,
+   70,
+   71,
+   72,
+   73,
+   74,
+   75,
+   76,
+   77,
+   78,
+   79,
+   80,
+   81,
+   82,
+   83,
+   84,
+   85,
+   86,
+   87,
+   88,
+   89,
+   90,
+   91,
+   92,
+   93,
+   94,
+   95,
+   96,
+   97,
+   98,
+   99,
+   100,
+   101,
+   102,
+   103,
+   104,
+   105,
+   106,
+   107,
+   108,
+   109,
+   110,
+   111,
+   112,
+   113,
+   114,
+   116,
+   117,
+   118,
+   119,
+   120,
+   121,
+   122,
+   123,
+   124,
+   125,
+   126,
+   127,
+   128,
+   129,
+   130,
+   131,
+   132,
+   133,
+   134,
+   135,
+   136,
+   137,
+   138,
+   139,
+   140,
+   141,
+   142,
+   143,
+   144,
+   145,
+   146,
+   147,
+   148,
+   149,
+   150,
+   151,
+   152,
+   153,
+   154,
+   155,
+   156,
+   157,
+   158,
+   159,
+   160,
+   161,
+   162
+  ]
+ }
+}
