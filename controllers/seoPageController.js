@@ -175,6 +175,41 @@ function absoluteImage(base, value) {
   return /^https:\/\//i.test(raw) ? raw : "";
 }
 
+// The product page's first gallery photo, as the storefront asks for it (src/components/
+// ProductGallery.jsx: ProductImage with the WebP copies of src/utils/product.js webpCopies() and
+// these sizes). Announced in the page's <head>, the phone starts downloading it with the page
+// instead of after the app has loaded the product: that photo is the page's Largest Contentful
+// Paint. The URLs must stay exactly those of the storefront, or the photo loads twice.
+const GALLERY_SIZES = "(min-width: 1024px) 600px, 100vw";
+const encodeFileName = (name) => {
+  try { return encodeURIComponent(decodeURIComponent(name)); } catch { return encodeURIComponent(name); }
+};
+function galleryPreload(base, product) {
+  const main = typeof product.image === "string" ? product.image : product.image?.url;
+  const raw = typeof main === "string" ? main.trim() : "";
+  if (!raw || /\.(mp4|webm|mov|m4v)([?#]|$)/i.test(raw) || /^(data|blob):/.test(raw)) return null;
+  // the storefront's API address (VITE_API_URL) is this API's public address
+  const api = String(process.env.PUBLIC_API_URL || "").trim().replace(/\/+$/, "") || base;
+  if (/^\/?uploads\//.test(raw)) {
+    const file = /^([^/?#]+)\.(jpe?g|png|webp|gif)$/i.exec(raw.replace(/^\/?uploads\//, ""));
+    if (!file) return { href: `${api}/${raw.replace(/^\//, "")}` };
+    const name = encodeFileName(file[1]);
+    return {
+      href: `${api}/uploads/w960/${name}.webp`,
+      srcset: [320, 480, 640, 960].map((w) => `${api}/uploads/w${w}/${name}.webp ${w}w`).join(", "),
+      sizes: GALLERY_SIZES,
+    };
+  }
+  const fileName = raw.split(/[?#]/)[0].split("/").pop();
+  const media = /^([^/]+)\.(jpe?g|png|webp)$/i.exec(fileName || "");
+  if (!media) return fileName ? { href: `/media/${fileName}` } : null;
+  return {
+    href: `/media/w960/${media[1]}.webp`,
+    srcset: `/media/w480/${media[1]}.webp 480w, /media/w960/${media[1]}.webp 960w`,
+    sizes: GALLERY_SIZES,
+  };
+}
+
 // The languages the store offers and its main one (Admin > Currency & language)
 function storeLanguages(settings) {
   const loc = settings.localization || {};
@@ -342,6 +377,7 @@ async function describePage(req, settings, lang, base, generation) {
         ? clip(own(product.seo?.description), SEO_DESCRIPTION_MAX)
         : clip(text, DESCRIPTION_MAX),
       image: images[0] || "",
+      preloadImage: galleryPreload(base, product),
     });
     page.jsonLd = [
       {
@@ -487,6 +523,10 @@ function headFor(page, { settings, lang, languages, explicit, base }) {
   const tags = [];
   const meta = (attr, key, content) => { if (content) tags.push(`<meta ${attr}="${key}" content="${escapeHtml(content)}" />`); };
 
+  if (page.preloadImage?.href) {
+    const p = page.preloadImage;
+    tags.push(`<link rel="preload" as="image" fetchpriority="high" href="${escapeHtml(p.href)}"${p.srcset ? ` imagesrcset="${escapeHtml(p.srcset)}" imagesizes="${escapeHtml(p.sizes)}"` : ""} />`);
+  }
   meta("name", "robots", noindex ? "noindex, nofollow" : INDEX_ROBOTS);
   const gsc = typeof settings.seo?.googleSiteVerification === "string" ? settings.seo.googleSiteVerification.trim() : "";
   if (/^[A-Za-z0-9_-]{10,120}$/.test(gsc)) meta("name", "google-site-verification", gsc);
